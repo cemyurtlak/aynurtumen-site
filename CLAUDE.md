@@ -35,7 +35,7 @@ Bu klasör **canlı sitenin kaynağıdır** (www.aynurtumen.com.tr, Hostinger). 
 ## Arama motorları ve yapay zekâ aramaları
 - robots.txt tüm botlara açık (yalnız /admin, randevu/ödeme adımları kapalı); yapay zekâ botları engellenmiyor.
 - `/llms.txt`: yapay zekâ araçları için site özeti; settings, services ve posts'tan otomatik üretilir.
-- IndexNow (Bing, Yandex vb.): anahtar `app/indexnow-key.php`, doğrulama dosyası `/<anahtar>.txt` (router). guncelle.php içerik değiştiyse sitemap'teki tüm adresleri api.indexnow.org'a bildirir; son durum `app/data/indexnow-son.txt`.
+- IndexNow (Bing, Yandex vb.): anahtar `app/indexnow-key.php`, doğrulama dosyası `/<anahtar>.txt` (router). guncelle.php içerik değiştiyse sitemap'teki tüm adresleri Bing'in IndexNow adresine bildirir (diğer IndexNow motorlarıyla paylaşılır); son durum `app/data/indexnow-son.txt`.
 - Google Search Console: alan mülkü aynurtumen.com.tr (Cem'in hesabı). Yazılara isteğe bağlı `seoTitle`/`seoDesc` (yalnız Türkçe sayfada başlık/açıklama; çeviri eşleşmesini bozmaz).
 
 ## WhatsApp asistanı

@@ -42,7 +42,7 @@ function indexnow_bildir(): string {
   $iz = $harita; foreach (ICERIK as $f) { $iz .= @file_get_contents(__DIR__ . '/' . $f); }
   $iz = sha1($iz); $durum = __DIR__ . '/app/data/indexnow-son.txt';
   if (is_file($durum) && trim((string)file_get_contents($durum)) === $iz) { return 'IndexNow: içerik değişmedi, bildirim gerekmedi.'; }
-  $ch = curl_init('https://api.indexnow.org/indexnow');
+  $ch = curl_init('https://www.bing.com/indexnow');
   curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_POST => true,
     CURLOPT_HTTPHEADER => ['Content-Type: application/json; charset=utf-8'],
     CURLOPT_POSTFIELDS => json_encode(['host' => 'www.aynurtumen.com.tr', 'key' => $key, 'keyLocation' => "$site/$key.txt", 'urlList' => $urls], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)]);
