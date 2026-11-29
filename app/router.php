@@ -281,6 +281,20 @@ switch (true) {
   case $route === 'GET /robots.txt':
     header('Content-Type: text/plain; charset=utf-8');
     echo "User-agent: *\nDisallow: /admin\nDisallow: /randevu/\nDisallow: /gorusme/\nDisallow: /odeme/\nDisallow: /takvim/\nSitemap: $base/sitemap.xml\n"; break;
+  case $route === 'GET /' . (include APP_DIR . '/indexnow-key.php') . '.txt':
+    // IndexNow doğrulama dosyası (Bing, Yandex vb. bu anahtarla bildirimleri doğrular)
+    header('Content-Type: text/plain; charset=utf-8'); echo include APP_DIR . '/indexnow-key.php'; break;
+  case $route === 'GET /llms.txt':
+    // Yapay zekâ arama araçları için kısa site özeti (llmstxt.org biçimi)
+    $s = settings(); $svc = Store::read('services', []);
+    $o = "# Aynur Tümen\n\n> " . ($s['roles'] ?? '') . ". Aile dizimi (konstelasyon) ile ilişki, ebeveyn, para ve kayıp konularında bireysel, çift ve grup çalışmaları; online ve yüz yüze (" . ($s['city'] ?? '') . "). Kitabı: " . ($s['book']['title'] ?? '') . ".\n\n"
+       . "Family constellation facilitator and life coach based in Istanbul, Turkey. Individual, couple and group sessions online and in person. Site languages: Turkish, English, Russian, German.\n\n"
+       . "Randevu ve iletişim: WhatsApp " . ($s['phoneDisplay'] ?? '') . " ($base/iletisim)\n\n## Sayfalar\n\n"
+       . "- [Aile dizimi nedir]($base/aile-dizimi)\n- [Çalışmalar]($base/hizmetler)\n- [Etkinlikler]($base/etkinlikler)\n- [Kitap]($base/kitap)\n- [Videolar]($base/videolar)\n- [Hakkında]($base/hakkinda)\n- [İletişim]($base/iletisim)\n- [English]($base/en) · [Русский]($base/ru) · [Deutsch]($base/de)\n\n## Çalışmalar\n\n";
+    foreach ($svc as $v) $o .= "- " . ($v['name'] ?? '') . ": " . ($v['short'] ?? '') . "\n";
+    $o .= "\n## Yazılar\n\n";
+    foreach (posts() as $p) $o .= "- [" . $p['title'] . "]($base/yazilar/" . $p['slug'] . ")\n";
+    header('Content-Type: text/plain; charset=utf-8'); echo $o; break;
   case $route === 'GET /sitemap.xml':
     $urls = ['/', '/aile-dizimi', '/hizmetler', '/etkinlikler', '/videolar', '/kitap', '/yazilar', '/hakkinda', '/galeri', '/iletisim'];
     $alt = fn($u) => join_map(I18n::LANGS, fn($l) => '<xhtml:link rel="alternate" hreflang="' . $l . '" href="' . $base . I18n::prefix($u, $l) . '"/>');

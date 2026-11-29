@@ -18,3 +18,4 @@ app/locales/otomatik/
 *.yeni
 ILK_KURULUM.bat
 guncelle-is-akisi.yml
+app/data/indexnow-son.txt

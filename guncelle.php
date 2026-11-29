@@ -33,6 +33,23 @@ function indir(string $url, int $sure = 60): string {
   if ($v === false || $kod !== 200) { throw new RuntimeException("indirilemedi ($kod): $url"); }
   return (string)$v;
 }
+function indexnow_bildir(): string {
+  $site = 'https://www.aynurtumen.com.tr';
+  $key = (string)(include __DIR__ . '/app/indexnow-key.php');
+  $harita = indir($site . '/sitemap.xml?t=' . time(), 30);
+  preg_match_all('#<loc>([^<]+)</loc>#', $harita, $m);
+  $urls = array_values(array_unique(array_map('html_entity_decode', $m[1])));
+  $iz = $harita; foreach (ICERIK as $f) { $iz .= @file_get_contents(__DIR__ . '/' . $f); }
+  $iz = sha1($iz); $durum = __DIR__ . '/app/data/indexnow-son.txt';
+  if (is_file($durum) && trim((string)file_get_contents($durum)) === $iz) { return 'IndexNow: içerik değişmedi, bildirim gerekmedi.'; }
+  $ch = curl_init('https://api.indexnow.org/indexnow');
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_POST => true,
+    CURLOPT_HTTPHEADER => ['Content-Type: application/json; charset=utf-8'],
+    CURLOPT_POSTFIELDS => json_encode(['host' => 'www.aynurtumen.com.tr', 'key' => $key, 'keyLocation' => "$site/$key.txt", 'urlList' => $urls], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)]);
+  curl_exec($ch); $kod = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); curl_close($ch);
+  if ($kod === 200 || $kod === 202) { @file_put_contents($durum, $iz); return 'IndexNow: ' . count($urls) . " adres bildirildi ($kod)."; }
+  return "IndexNow: bildirim kabul edilmedi ($kod), sonraki güncellemede tekrar denenecek.";
+}
 function temizle(string $d): void {
   if (!is_dir($d)) { return; }
   $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($d, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
@@ -97,6 +114,8 @@ try {
   if (function_exists('opcache_reset')) { @opcache_reset(); }
   echo "\n$yazilan dosya güncellendi, $ayni dosya zaten aynıydı, $atlanan dosya atlandı (ayarlar, randevular, mesajlar ve panel kayıtları).\n";
   echo $panel_de ? "Etkinlik ve hizmet listesi de güncellendi (eski hâli app/data/yedek/ içinde).\n" : "Randevular, mesajlar ve panelden girilenler değiştirilmedi.\n";
+  // IndexNow: içerik değiştiyse Bing/Yandex vb. arama motorlarına sitemap'teki adresleri bildir
+  try { echo indexnow_bildir() . "\n"; } catch (Throwable $e) { echo "IndexNow atlandı: " . $e->getMessage() . "\n"; }
   echo "BİTTİ ✓\n";
 } catch (Throwable $e) {
   http_response_code(500);
