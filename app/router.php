@@ -95,11 +95,16 @@ switch (true) {
   case $route === 'GET /iletisim': html(page_iletisim()); break;
   case $route === 'POST /iletisim':
     $b = $_POST;
-    if (!empty($b['website'])) { html(page_iletisim(true)); break; } // bot tuzağı
+    if (!empty($b['website'])) { Spam::engelle('bot tuzağı (gizli alan dolduruldu)'); html(page_iletisim(true)); break; } // bot tuzağı
     $waForm = !mail_on() && form_wa_on();
     if (empty($b['name']) || (mail_on() && empty($b['email'])) || ($waForm && strlen(preg_replace('/\D/', '', (string)($b['phone'] ?? ''))) < 10) || empty($b['message']) || empty($b['kvkk'])) { html(page_iletisim(false, mail_on() ? 'Lütfen ad, e-posta ve mesaj alanlarını doldurup KVKK onayını işaretleyin.' : ($waForm ? 'Lütfen ad, telefon ve mesaj alanlarını doldurup KVKK onayını işaretleyin.' : 'Lütfen ad ve mesaj alanlarını doldurup KVKK onayını işaretleyin.')), 400); break; }
     $msg = ['id' => rand_hex(4), 'at' => gmdate('Y-m-d\TH:i:s.v\Z'), 'name' => (string)$b['name'], 'email' => (string)($b['email'] ?? ''), 'phone' => (string)($b['phone'] ?? ''), 'topic' => (string)($b['topic'] ?? ''), 'message' => mb_substr((string)$b['message'], 0, 3000), 'read' => false];
+    // Spam kalkanı: reklam/SEO teklifi/dolandırıcılık ise kaydedilir ama bildirim gitmez, gönderen IP'si engellenir (gönderene "iletildi" görünür)
+    $sp = Spam::denetle(['Ad' => $msg['name'], 'E-posta' => $msg['email'], 'Telefon' => $msg['phone'], 'Konu' => $msg['topic'], 'Mesaj' => $msg['message']], $msg['phone'],
+      'aynurtumen.com.tr', 'Aynur Tümen: aile dizimi ve konstelasyon uzmanı; bireysel seans, grup çalışması, kamp ve akademi eğitimleri. Form; randevu, kayıt ve bilgi isteyen danışanlar içindir (Türkçe, İngilizce, Rusça, Almanca yazabilirler)', 'aynurtumen.com.tr');
+    if ($sp['spam']) { $msg += ['spam' => $sp['neden'], 'ipk' => Spam::anahtar()]; $msg['read'] = true; }
     Store::update('messages', [], function ($l) use ($msg) { $l[] = $msg; return $l; });
+    if (!empty($msg['spam'])) { html(page_iletisim(true)); break; }
     if ($waForm) { // mesaj doğrudan ekibin WhatsApp'ına bildirim olarak gider; ziyaretçinin WhatsApp'ı açılmaz
       $tel = preg_replace('/\D/', '', $msg['phone']);
       if (strlen($tel) === 10 && $tel[0] === '5') $tel = '90' . $tel; elseif (strlen($tel) === 11 && $tel[0] === '0') $tel = '9' . $tel;
@@ -124,6 +129,7 @@ switch (true) {
   case $route === 'POST /api/sohbet':
     $b = body();
     if (!WhatsApp::on() && env('ANTHROPIC_API_KEY') === '') { json_out(['ok' => false], 503); break; }
+    if (Spam::engelli()) { json_out(['ok' => true, 'cevap' => 'Mesajınızı aldık.']); break; } // spam gönderen adres: yapay zekâ çalıştırılmaz
     $lang = in_array($b['lang'] ?? '', I18n::LANGS, true) ? $b['lang'] : 'tr';
     json_out(Asistan::web((string)($b['sid'] ?? ''), (string)($b['mesaj'] ?? ''), $lang, (string)($_SERVER['REMOTE_ADDR'] ?? ''), (string)($b['sayfa'] ?? ''))); break;
   case $route === 'GET /api/whatsapp':
@@ -205,6 +211,18 @@ switch (true) {
     session_regenerate_id(true);
     $_SESSION['admin'] = time() + 12 * 3600; unset($_SESSION['fails']);
     redirect('/admin/randevular', 303); break;
+  case $route === 'POST /admin/spam-degil':
+    if (!need_admin()) break;
+    $id = (string)($_POST['id'] ?? ''); $bul = null;
+    Store::update('messages', [], function ($l) use ($id, &$bul) {
+      foreach ($l as &$x) if (($x['id'] ?? '') === $id && !empty($x['spam'])) { if (!empty($x['ipk'])) Spam::kaldir($x['ipk']); unset($x['spam'], $x['ipk']); $x['spam_degil'] = true; $bul = $x; }
+      return $l;
+    });
+    if ($bul && form_wa_on()) Asistan::team('📩 Siteden yeni mesaj (spam değil olarak işaretlendi)', $bul['name'] . ' · ' . $bul['phone'], 'Konu: ' . $bul['topic'] . "\n" . $bul['message']);
+    redirect('/admin/mesajlar', 303); break;
+  case $route === 'POST /admin/engel-kaldir':
+    if (!need_admin()) break;
+    Spam::kaldir((string)($_POST['k'] ?? '')); redirect('/admin/mesajlar', 303); break;
   case $route === 'GET /admin/cikis': admin_ok(); $_SESSION = []; session_destroy(); redirect('/admin'); break;
   case $route === 'GET /admin/randevular': if (need_admin()) html(admin_bookings()); break;
   case $method === 'POST' && (bool)preg_match('#^/admin/randevular/(\w+)/onayla$#', $path, $m):

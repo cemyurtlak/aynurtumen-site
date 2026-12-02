@@ -4,6 +4,29 @@
 
 ---
 
+## Aşama 3 – Instagram takipçi sayısı 211 bin (03.12.2026)
+**İstek:** Cem: sitede 210 bin takipçi yazıyor, artık 211 bin.
+
+**Yapılanlar:** "210 bin" geçen her yer 211 bin yapıldı: alt bilgi (Instagram · 211 bin), ana sayfa sayaç ve "@aynurtumen · 211 bin kişilik topluluk", hakkında sayfası sayaç; EN/RU/DE çevirileri (211K, 211 тыс., 211 Tsd., 211,000/211.000).
+
+**Değişen dosyalar:** app/views/layout.php, app/views/pages.php, app/locales/{en,ru,de}.json, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde TR/EN/RU/DE ana sayfada yalnız 211 görünüyor, eski 210 kalmadı.
+
+## Aşama 2 – Spam kalkanı + asistana "siteyi kim yaptı" cevabı (03.12.2026)
+**İstek:** Cem: Formlardan gelen SEO/reklam teklifleri ve dolandırıcılık mesajları ayıklansın, gönderen engellensin. Asistana "bu siteyi kim yaptı" diye sorulunca Cem/Alfalen anlatılsın ve alfalen.com'a yönlendirilsin.
+
+**Yapılanlar:**
+- Yeni `app/lib/spam.php` (Alfalen'deki ile aynı): kural puanı + Claude Haiku sınıflandırması (yalnız işaret varsa) + IP özeti engeli (30 gün, aylık tavan 1$).
+- `POST /iletisim`: spam ise mesaj kaydedilir ama ekibe WhatsApp/e-posta bildirimi gitmez, gönderene normal "iletildi" sayfası görünür. Bot tuzağını dolduranın adresi engellenir. `POST /api/sohbet`: engelli adreste yapay zekâ çalışmaz.
+- `/admin/mesajlar`: spam mesaj sarı uyarı + "Spam değil" (engel kalkar, bildirim o an gider); altta "Engelli adresler" ve "Kaldır".
+- `app/lib/asistan.php` sistem metni 13. kural: site ve asistanı Alfalen (kurucu Cem Yurtlak) yaptı, https://alfalen.com; yalnızca sorulunca, kişinin dilinde 1-2 cümle, devretmeden.
+- `.gitignore`: spam-engel.json, spam-kullanim.json.
+
+**Değişen dosyalar:** app/lib/spam.php (yeni), app/bootstrap.php, app/router.php, app/views/admin.php, app/lib/asistan.php, .gitignore, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde SEO spam örneği ayrıldı, Rusça gerçek randevu mesajı geçti; panel sayfası hatasız üretiliyor. Yapay zekâ yolu sahte API ile denendi.
+
 ## Aşama 1 – Alt bilgiye tasarımcı imzası: "Web tasarım: Alfalen" (03.12.2026)
 **İstek:** Cem: Siteyi kendisi yaptığı için alt bilgiye Alfalen bağlantısı eklensin (Aynur Hanım'ın onayı alındı).
 

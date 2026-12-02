@@ -118,5 +118,12 @@ function admin_services(): string {
 
 function admin_messages(): string {
   $list = array_reverse(Store::read('messages', []));
-  return admin_shell('<h1>Mesajlar</h1>' . ($list ? join_map($list, fn($m) => '<article class="msg ' . (!empty($m['read']) ? '' : 'msg-new') . '"><header><b>' . esc($m['name']) . '</b> · ' . esc($m['topic']) . ' · <small>' . intl_fmt(strtotime($m['at']), 'tr-TR', 'dMyHms') . '</small></header><p>' . esc($m['message']) . '</p><small>' . esc($m['email']) . ' ' . ($m['phone'] ? '· ' . esc($m['phone']) : '') . '</small></article>') : '<p class="muted">Mesaj yok.</p>'), 'mesajlar');
+  $spam = fn($m) => empty($m['spam']) ? '' : '<p style="margin:.4rem 0;padding:.5rem .7rem;border-radius:8px;background:#fff3cd;color:#7a5a00;font-size:.85rem">🚫 <b>Spam olarak ayrıldı</b> (bildirim gönderilmedi, gönderen adres engellendi): ' . esc($m['spam'])
+    . ' <form method="post" action="/admin/spam-degil" style="display:inline"><input type="hidden" name="id" value="' . esc($m['id'] ?? '') . '"><button type="submit">Spam değil</button></form></p>';
+  $eng = Spam::liste(); $engHtml = '';
+  if ($eng) {
+    foreach ($eng as $k => $e) $engHtml .= '<li><code>' . esc(substr($k, 0, 8)) . '…</code> · ' . esc($e['son'] ?? '') . ' · ' . (int)($e['sayi'] ?? 1) . ' deneme · ' . esc(mb_substr($e['neden'] ?? '', 0, 120)) . ' <form method="post" action="/admin/engel-kaldir" style="display:inline"><input type="hidden" name="k" value="' . esc($k) . '"><button type="submit">Kaldır</button></form></li>';
+    $engHtml = '<h2>Engelli adresler (' . count($eng) . ')</h2><p class="muted">Spam gönderen adreslerden gelen form mesajları bildirim göndermeden kaydedilir, sohbet asistanı çalışmaz. Engel ' . (int)(env('SPAM_ENGEL_GUN') ?: 30) . ' gün sonra kendiliğinden kalkar.</p><ul>' . $engHtml . '</ul>';
+  }
+  return admin_shell('<h1>Mesajlar</h1>' . ($list ? join_map($list, fn($m) => '<article class="msg ' . (!empty($m['read']) ? '' : 'msg-new') . '"' . (!empty($m['spam']) ? ' style="opacity:.7"' : '') . '><header><b>' . esc($m['name']) . '</b> · ' . esc($m['topic']) . ' · <small>' . intl_fmt(strtotime($m['at']), 'tr-TR', 'dMyHms') . '</small></header>' . $spam($m) . '<p>' . esc($m['message']) . '</p><small>' . esc($m['email']) . ' ' . ($m['phone'] ? '· ' . esc($m['phone']) : '') . '</small></article>') : '<p class="muted">Mesaj yok.</p>') . $engHtml, 'mesajlar');
 }

@@ -132,7 +132,7 @@ $body
       <li><a href="/galeri">Fotoğraf galerisi</a></li>
       <li><a href="/iletisim">İletişim</a></li></ul></div>
     <div><h3>Takip edin</h3><ul class="social">
-      {$_($socialLi('instagram', 'Instagram · 210 bin'))}
+      {$_($socialLi('instagram', 'Instagram · 211 bin'))}
       {$_($socialLi('youtube', 'YouTube'))}
       {$_($socialLi('akademi', 'Instagram · Akademi'))}
       {$_($socialLi('tiktok', 'TikTok'))}

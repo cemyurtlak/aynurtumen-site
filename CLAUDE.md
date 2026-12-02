@@ -8,6 +8,7 @@ Bu klasör **canlı sitenin kaynağıdır** (www.aynurtumen.com.tr, Hostinger). 
 - Ödeme / satın alma yok. Randevular WhatsApp'a, bilgiler önceden doldurulmuş mesajla gider.
 - **Kayıt:** her değişiklik `GELISTIRME_GUNLUGU.md`'ye yeni aşama olarak (en yeni en üstte) yazılır.
 - Alt bilgide tasarımcı imzası var: "Web tasarım: Alfalen" (`footer-credit`, ortadaki span; çeviri anahtarı "Web tasarım:"). Son span'ı (KVKK bağlantıları) yerinden oynatmayın, CSS `span:last-child`'a bağlı.
+- **Spam kalkanı** (`app/lib/spam.php`, Alfalen ile aynı dosya): iletişim formunda kural + Claude sınıflandırması; spam bildirim göndermez, IP özeti 30 gün engellenir, /admin/mesajlar'da "Spam değil". Asistan "siteyi kim yaptı" sorusunda Alfalen'i anlatır (sistem metni 13. kural).
 - Gizli dosyalar GitHub'a gitmez: `app/ayarlar.env`, `app/guncelle_anahtar.php`, `GUNCELLEME_ANAHTARI.txt`, `SITEYI_GUNCELLE.html` (`.gitignore` içinde). Depo herkese açıktır; içine şifre/anahtar yazılmaz.
 
 ## Yapı
