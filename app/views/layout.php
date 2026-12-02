@@ -141,6 +141,7 @@ $body
   </div>
   <div class="wrap footer-bottom">
     <span>© $year Aynur Tümen</span>
+    <span class="footer-credit">Web tasarım: <a href="https://alfalen.com/?utm_source=aynurtumen&amp;utm_medium=footer" target="_blank" rel="noopener">Alfalen</a></span>
     <span><a href="/yasal#kvkk">KVKK</a><a href="/yasal#cerez">Çerez politikası</a><a href="/yasal#iade">İptal ve erteleme</a></span>
   </div>
 </footer>

@@ -6,6 +6,8 @@ Bu klasör **canlı sitenin kaynağıdır** (www.aynurtumen.com.tr, Hostinger). 
 - Her değişiklik **4 dilde** yapılır: Türkçe, İngilizce, Rusça, Almanca (`app/locales/` ve sayfa metinleri). Biri unutulmaz.
 - Her değişiklikten sonra **mobil görünüm** kontrol edilir (dar ekran, ~380 px).
 - Ödeme / satın alma yok. Randevular WhatsApp'a, bilgiler önceden doldurulmuş mesajla gider.
+- **Kayıt:** her değişiklik `GELISTIRME_GUNLUGU.md`'ye yeni aşama olarak (en yeni en üstte) yazılır.
+- Alt bilgide tasarımcı imzası var: "Web tasarım: Alfalen" (`footer-credit`, ortadaki span; çeviri anahtarı "Web tasarım:"). Son span'ı (KVKK bağlantıları) yerinden oynatmayın, CSS `span:last-child`'a bağlı.
 - Gizli dosyalar GitHub'a gitmez: `app/ayarlar.env`, `app/guncelle_anahtar.php`, `GUNCELLEME_ANAHTARI.txt`, `SITEYI_GUNCELLE.html` (`.gitignore` içinde). Depo herkese açıktır; içine şifre/anahtar yazılmaz.
 
 ## Yapı
