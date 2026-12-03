@@ -48,3 +48,12 @@ ASISTAN_AYLIK_TAVAN_USD=5
 ASISTAN_BILDIRIM_NUMARASI=
 # ASISTAN_TAKIP=0   ertesi gün takip mesajını kapatır
 # ASISTAN_KAPALI=1  asistanı tamamen susturur (mesajlar yine kaydedilir)
+
+# ----- Spam kalkanı (isteğe bağlı; hepsinin varsayılanı uygundur) -----
+# SPAM_KALKANI=0          kalkanı kapatır
+# SPAM_YZ=0               yapay zekâ değerlendirmesini kapatır (yalnız kurallar)
+# SPAM_ENGEL_GUN=30       spam gönderen adresin engel süresi
+# SPAM_AYLIK_TAVAN_USD=1  spam değerlendirmesinin aylık yapay zekâ tavanı
+# SPAM_BILDIRIM_EPOSTA=cemyurtlak@gmail.com   spam engellenince e-postanın gideceği adres
+# SPAM_EPOSTA=0           spam e-postasını kapatır
+# SPAM_EPOSTA_GUNLUK=20   günde en fazla kaç spam e-postası

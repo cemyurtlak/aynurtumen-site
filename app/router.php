@@ -101,7 +101,7 @@ switch (true) {
     $msg = ['id' => rand_hex(4), 'at' => gmdate('Y-m-d\TH:i:s.v\Z'), 'name' => (string)$b['name'], 'email' => (string)($b['email'] ?? ''), 'phone' => (string)($b['phone'] ?? ''), 'topic' => (string)($b['topic'] ?? ''), 'message' => mb_substr((string)$b['message'], 0, 3000), 'read' => false];
     // Spam kalkanı: reklam/SEO teklifi/dolandırıcılık ise kaydedilir ama bildirim gitmez, gönderen IP'si engellenir (gönderene "iletildi" görünür)
     $sp = Spam::denetle(['Ad' => $msg['name'], 'E-posta' => $msg['email'], 'Telefon' => $msg['phone'], 'Konu' => $msg['topic'], 'Mesaj' => $msg['message']], $msg['phone'],
-      'aynurtumen.com.tr', 'Aynur Tümen: aile dizimi ve konstelasyon uzmanı; bireysel seans, grup çalışması, kamp ve akademi eğitimleri. Form; randevu, kayıt ve bilgi isteyen danışanlar içindir (Türkçe, İngilizce, Rusça, Almanca yazabilirler)', 'aynurtumen.com.tr');
+      'aynurtumen.com.tr', 'Aynur Tümen: aile dizimi ve konstelasyon uzmanı; bireysel seans, grup çalışması, kamp ve akademi eğitimleri. Form; randevu, kayıt ve bilgi isteyen danışanlar içindir (Türkçe, İngilizce, Rusça, Almanca yazabilirler)', 'aynurtumen.com.tr', '/admin/mesajlar');
     if ($sp['spam']) { $msg += ['spam' => $sp['neden'], 'ipk' => Spam::anahtar()]; $msg['read'] = true; }
     Store::update('messages', [], function ($l) use ($msg) { $l[] = $msg; return $l; });
     if (!empty($msg['spam'])) { html(page_iletisim(true)); break; }
@@ -215,14 +215,14 @@ switch (true) {
     if (!need_admin()) break;
     $id = (string)($_POST['id'] ?? ''); $bul = null;
     Store::update('messages', [], function ($l) use ($id, &$bul) {
-      foreach ($l as &$x) if (($x['id'] ?? '') === $id && !empty($x['spam'])) { if (!empty($x['ipk'])) Spam::kaldir($x['ipk']); unset($x['spam'], $x['ipk']); $x['spam_degil'] = true; $bul = $x; }
+      foreach ($l as &$x) if (($x['id'] ?? '') === $id && !empty($x['spam'])) { if (!empty($x['ipk'])) Spam::spamDegil($x['ipk']); unset($x['spam'], $x['ipk']); $x['spam_degil'] = true; $bul = $x; }
       return $l;
     });
     if ($bul && form_wa_on()) Asistan::team('📩 Siteden yeni mesaj (spam değil olarak işaretlendi)', $bul['name'] . ' · ' . $bul['phone'], 'Konu: ' . $bul['topic'] . "\n" . $bul['message']);
     redirect('/admin/mesajlar', 303); break;
   case $route === 'POST /admin/engel-kaldir':
     if (!need_admin()) break;
-    Spam::kaldir((string)($_POST['k'] ?? '')); redirect('/admin/mesajlar', 303); break;
+    Spam::spamDegil((string)($_POST['k'] ?? '')); redirect('/admin/mesajlar', 303); break;
   case $route === 'GET /admin/cikis': admin_ok(); $_SESSION = []; session_destroy(); redirect('/admin'); break;
   case $route === 'GET /admin/randevular': if (need_admin()) html(admin_bookings()); break;
   case $method === 'POST' && (bool)preg_match('#^/admin/randevular/(\w+)/onayla$#', $path, $m):
