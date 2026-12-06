@@ -4,6 +4,19 @@
 
 ---
 
+## Aşama 5 – Site bildirimleri ayrı numaraya (06.12.2026)
+**İstek:** Cem: Sitedeki WhatsApp numarası (0530) aynen kalsın, siteden gelen bildirimler 0533 612 75 31'e gitsin.
+
+**Yapılanlar:**
+- `app/lib/asistan.php`: yeni isteğe bağlı ayar `ASISTAN_BILDIRIM_HEDEF` (virgülle birden çok numara). `Asistan::team()` bildirimleri buraya gönderir, yoksa eskisi gibi `ASISTAN_BILDIRIM_NUMARASI`'na. Her numaraya önce düz mesaj, olmazsa `WA_SABLON_BILDIRIM` şablonu; hiçbirine gitmezse ADMIN_EMAIL yedeği.
+- Ekip sayılan numaralar ("." kodu, komutlar) iki ayarın birleşimi. Etkinlik botu değişmedi (ETKINLIK_YETKILI_NUMARA / ASISTAN_BILDIRIM_NUMARASI).
+- `app/views/helpers.php`: `form_wa_on()` bildirim hedefine bakıyor. `AYARLAR-ORNEK.txt`, `CLAUDE.md` güncellendi.
+- Sunucudaki `app/ayarlar.env`'e eklenecek: `ASISTAN_BILDIRIM_HEDEF=905336127531` ve `WA_SABLON_BILDIRIM=ekip_bildirimi`.
+
+**Değişen dosyalar:** app/lib/asistan.php, app/views/helpers.php, app/AYARLAR-ORNEK.txt, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; numara ayrıştırma yerelde denendi (boşluklu/+90'lı yazım tek numara olarak okunuyor; ekip listesi iki numarayı içeriyor).
+
 ## Aşama 4 – Spam engellenince e-posta + «spam değil» ile öğrenme (03.12.2026)
 **İstek:** Cem: Spam engellenince cemyurtlak@gmail.com'a e-posta gelsin; panelde «spam değil» derse engel kalksın ve yapay zekâ öğrensin.
 

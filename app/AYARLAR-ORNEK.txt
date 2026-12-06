@@ -46,6 +46,8 @@ WHATSAPP_API_VERSION=v21.0
 ANTHROPIC_API_KEY=
 ASISTAN_AYLIK_TAVAN_USD=5
 ASISTAN_BILDIRIM_NUMARASI=
+# Bildirimler başka numaraya gitsin isterseniz (virgülle birden çok):
+ASISTAN_BILDIRIM_HEDEF=
 # ASISTAN_TAKIP=0   ertesi gün takip mesajını kapatır
 # ASISTAN_KAPALI=1  asistanı tamamen susturur (mesajlar yine kaydedilir)
 

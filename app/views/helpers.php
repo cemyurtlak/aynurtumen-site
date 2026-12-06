@@ -48,5 +48,5 @@ function join_map(array $list, callable $fn): string { $o = ''; foreach (array_v
 const OFF = '<!--i18n-off-->';
 const ON = '<!--i18n-on-->';
 // İletişim formu doğrudan ekibin WhatsApp'ına gidebilir mi (asistan ayarlı ve bildirim numarası var)
-function form_wa_on(): bool { return WhatsApp::on() && preg_replace('/\D/', '', env('ASISTAN_BILDIRIM_NUMARASI')) !== ''; }
+function form_wa_on(): bool { return WhatsApp::on() && Asistan::hedefler() !== []; }
 function chat_on(): bool { return env('ANTHROPIC_API_KEY') !== '' && env('ASISTAN_KAPALI') !== '1' && env('SOHBET_KAPALI') !== '1'; }

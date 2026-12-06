@@ -5,7 +5,8 @@
 //   ANTHROPIC_API_KEY=...            Claude API anahtarı (Console → API Keys)
 //   ASISTAN_MODEL=claude-haiku-5-5   (isteğe bağlı)
 //   ASISTAN_AYLIK_TAVAN_USD=5        Bu tutar aşılırsa yapay zekâ susar, mesajlar insana kalır
-//   ASISTAN_BILDIRIM_NUMARASI=90...  Devir bildirimi gidecek WhatsApp numarası (Meryem Hanım ya da Cem)
+//   ASISTAN_BILDIRIM_NUMARASI=90...  Ekip numarası (komutlar, "." pencere kodu, etkinlik botu; HEDEF yoksa bildirim de buraya)
+//   ASISTAN_BILDIRIM_HEDEF=90...     (isteğe bağlı) Bildirimlerin gideceği numara(lar), virgülle birden çok olabilir
 //   ASISTAN_TAKIP=1                  Cevap vermeyenlere ertesi gün (24 saat dolmadan) nazik takip mesajı
 //   ASISTAN_KAPALI=1                 Acil durumda asistanı tamamen susturur (mesajlar yine kaydedilir)
 final class Asistan {
@@ -180,8 +181,20 @@ TXT . "\n" . self::bilgi() . "\n\nBugünün tarihi: " . date('d.m.Y');
   }
 
   /* ---------- bildirim ---------- */
+  // Numara listesi: "90532..., 90533..." → ['90532...','90533...']
+  static function nums(string $raw): array {
+    return array_values(array_filter(array_map(fn($n) => preg_replace('/\D/', '', $n), explode(',', str_replace(';', ',', $raw)))));
+  }
+  // Bildirimlerin gideceği numaralar: ASISTAN_BILDIRIM_HEDEF, yoksa ASISTAN_BILDIRIM_NUMARASI
+  static function hedefler(): array {
+    return self::nums(env('ASISTAN_BILDIRIM_HEDEF') ?: env('ASISTAN_BILDIRIM_NUMARASI'));
+  }
+  // Ekip sayılan numaralar (komut ve "." kodu): ikisinin birleşimi
+  static function ekip(): array {
+    return array_values(array_unique(array_merge(self::nums(env('ASISTAN_BILDIRIM_NUMARASI')), self::nums(env('ASISTAN_BILDIRIM_HEDEF')))));
+  }
+
   static function notify(array $c, string $why, string $last, string $ozet = ''): void {
-    $to = preg_replace('/\D/', '', env('ASISTAN_BILDIRIM_NUMARASI'));
     $label = ['kayit' => 'Kayıt isteği', 'kayıt' => 'Kayıt isteği', 'dekont' => 'Dekont geldi', 'kisisel' => 'Kişisel konu', 'kişisel' => 'Kişisel konu',
       'acil' => '⚠️ ACİL', 'bilinmiyor' => 'Cevabı bilinmeyen soru', 'butce' => 'Asistan bütçesi doldu', 'medya' => 'Dosya/ses geldi', 'güncelleme' => 'Kişi tercihini değiştirdi', 'guncelleme' => 'Kişi tercihini değiştirdi'][$why] ?? 'İnsan cevabı gerekiyor';
     self::log("DEVIR {$c['phone']} $why");
@@ -193,17 +206,21 @@ TXT . "\n" . self::bilgi() . "\n\nBugünün tarihi: " . date('d.m.Y');
   // Ekibe WhatsApp bildirimi: önce düz mesaj (ücretsiz, 24 saatlik pencere içindeyse gider);
   // olmazsa onaylı şablon (WA_SABLON_BILDIRIM ayarlıysa). Şablon gövdesi: {{1}} başlık, {{2}} kişi, {{3}} ayrıntı.
   static function team(string $title, string $person, string $detail, string $footer = ''): bool {
-    $to = preg_replace('/\D/', '', env('ASISTAN_BILDIRIM_NUMARASI'));
-    if ($to === '' || !WhatsApp::on()) return false;
-    $r = WhatsApp::sendText($to, "$title\n$person\n$detail" . ($footer !== '' ? "\n\n$footer" : ''));
-    if ($r['ok']) return true;
-    $tpl = env('WA_SABLON_BILDIRIM');
-    if ($tpl !== '') {
-      $r2 = WhatsApp::sendTemplate($to, $tpl, [$title, $person, $detail]);
-      if ($r2['ok']) return true;
-      self::log('SABLON GONDERILEMEDI ' . $r2['error']);
+    $tos = self::hedefler();
+    if (!$tos || !WhatsApp::on()) return false;
+    $ok = false;
+    foreach ($tos as $to) {
+      $r = WhatsApp::sendText($to, "$title\n$person\n$detail" . ($footer !== '' ? "\n\n$footer" : ''));
+      if ($r['ok']) { $ok = true; continue; }
+      $tpl = env('WA_SABLON_BILDIRIM');
+      if ($tpl !== '') {
+        $r2 = WhatsApp::sendTemplate($to, $tpl, [$title, $person, $detail]);
+        if ($r2['ok']) { $ok = true; continue; }
+        self::log("SABLON GONDERILEMEDI $to " . $r2['error']);
+      }
+      self::log("EKIP BILDIRIMI GONDERILEMEDI $to " . $r['error']);
     }
-    self::log('EKIP BILDIRIMI GONDERILEMEDI ' . $r['error']);
+    if ($ok) return true;
     // WhatsApp'a ulaşılamadı: aynı bilgiler ADMIN_EMAIL adresine e-postayla gider (e-posta sistemi kapalı olsa da)
     if (($admin = env('ADMIN_EMAIL')) !== '') {
       $html = '<p><b>' . esc($title) . '</b></p><p>' . esc($person) . '</p><p>' . nl2br(esc($detail)) . '</p>'
@@ -305,7 +322,7 @@ TXT . "\n" . self::bilgi() . "\n\nBugünün tarihi: " . date('d.m.Y');
     $reply = null; $handoff = null;
     if (env('ASISTAN_KAPALI') === '1' || !WhatsApp::on()) { self::save($c); return; }
     // Ekip (bildirim) numarası yazdı: günün ilk mesajında pencerenin açıldığını bildir; komutlara cevap ver
-    $team = array_filter(preg_split('/[\s,;]+/', preg_replace('/[^\d,; ]/', '', env('ASISTAN_BILDIRIM_NUMARASI'))) ?: []);
+    $team = self::ekip();
     if (in_array($m['from'], $team, true)) {
       $low = mb_strtolower($m['text']);
       $teamF = self::dir() . '/_ekip.json';
