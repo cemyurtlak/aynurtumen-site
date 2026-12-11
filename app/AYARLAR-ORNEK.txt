@@ -48,6 +48,8 @@ ASISTAN_AYLIK_TAVAN_USD=5
 ASISTAN_BILDIRIM_NUMARASI=
 # Bildirimler ek numaralara da gitsin isterseniz (virgülle birden çok; ASISTAN_BILDIRIM_NUMARASI'na da gider):
 ASISTAN_BILDIRIM_HEDEF=
+# Ücretsiz WhatsApp bildirimi gidemezse içerik bu adrese e-postayla gelir (varsayılan cemyurtlak@gmail.com; 0 kapatır):
+# BILDIRIM_EPOSTA=cemyurtlak@gmail.com
 # ASISTAN_TAKIP=0   ertesi gün takip mesajını kapatır
 # ASISTAN_KAPALI=1  asistanı tamamen susturur (mesajlar yine kaydedilir)
 

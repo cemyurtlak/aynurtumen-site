@@ -208,29 +208,35 @@ TXT . "\n" . self::bilgi() . "\n\nBugünün tarihi: " . date('d.m.Y');
   static function team(string $title, string $person, string $detail, string $footer = ''): bool {
     $tos = self::hedefler();
     if (!$tos || !WhatsApp::on()) return false;
-    $ok = false;
+    $ok = false; $durum = [];
     foreach ($tos as $to) {
       $r = WhatsApp::sendText($to, "$title\n$person\n$detail" . ($footer !== '' ? "\n\n$footer" : ''));
       if ($r['ok']) { $ok = true; continue; }
-      $tpl = env('WA_SABLON_BILDIRIM');
+      // Ücretsiz mesaj gitmedi (24 saatlik pencere kapalı): şablonu dene, durumu e-postaya yaz
+      $tpl = env('WA_SABLON_BILDIRIM'); $sablon = false;
       if ($tpl !== '') {
         $r2 = WhatsApp::sendTemplate($to, $tpl, [$title, $person, $detail]);
-        if ($r2['ok']) { $ok = true; continue; }
-        self::log("SABLON GONDERILEMEDI $to " . $r2['error']);
+        $sablon = $r2['ok'];
+        if ($sablon) $ok = true; else self::log("SABLON GONDERILEMEDI $to " . $r2['error']);
       }
-      self::log("EKIP BILDIRIMI GONDERILEMEDI $to " . $r['error']);
+      if (!$sablon) self::log("EKIP BILDIRIMI GONDERILEMEDI $to " . $r['error']);
+      $durum[] = '+' . $to . ': ' . ($sablon ? 'ücretsiz mesaj gitmedi, ücretli şablonla gönderildi' : 'WhatsApp bildirimi gönderilemedi');
     }
-    if ($ok) return true;
-    // WhatsApp'a ulaşılamadı: aynı bilgiler ADMIN_EMAIL adresine e-postayla gider (e-posta sistemi kapalı olsa da)
-    if (($admin = env('ADMIN_EMAIL')) !== '') {
+    // Herhangi bir numaraya ücretsiz mesaj gidemediyse bildirimin içeriği e-postayla da gelir
+    // (BILDIRIM_EPOSTA, yoksa cemyurtlak@gmail.com; BILDIRIM_EPOSTA=0 kapatır)
+    $mail = env('BILDIRIM_EPOSTA') ?: 'cemyurtlak@gmail.com';
+    if ($durum && $mail !== '0') {
       $html = '<p><b>' . esc($title) . '</b></p><p>' . esc($person) . '</p><p>' . nl2br(esc($detail)) . '</p>'
         . ($footer !== '' ? '<p style="color:#666">' . esc($footer) . '</p>' : '')
-        . '<p style="color:#666;font-size:12px">Bu e-posta, WhatsApp bildirimi gönderilemediği için yedek olarak gönderildi.</p>';
+        . '<p style="color:#666;font-size:12px">WhatsApp durumu:<br>' . implode('<br>', array_map('esc', $durum))
+        . '<br>Ücretsiz bildirim için ilgili numaradan WhatsApp asistan hattına günde bir kez "." yazmanız yeterli.</p>';
       $html = preg_replace('#wa\.me/(\d+)#', '<a href="https://wa.me/$1">wa.me/$1</a>', $html);
-      $ok = Mailer::send($admin, trim(preg_replace('/[^\p{L}\p{N} \-:·]/u', '', $title)) . ' · ' . $person, $html, true);
-      self::log('YEDEK E-POSTA ' . ($ok ? 'gonderildi' : 'gonderilemedi'));
+      $sent = Mailer::send($mail, '🔔 Yeni site bildirimi: ' . trim(preg_replace('/[^\p{L}\p{N} \-:·()]/u', '', $title)) . ' · ' . $person, $html, true);
+      self::log('BILDIRIM E-POSTASI ' . ($sent ? 'gonderildi' : 'gonderilemedi'));
+      // Hiçbir WhatsApp'a ulaşılamadıysa ADMIN_EMAIL'e de (farklıysa)
+      if (!$ok && ($admin = env('ADMIN_EMAIL')) !== '' && strcasecmp($admin, $mail) !== 0) Mailer::send($admin, '🔔 ' . $title . ' · ' . $person, $html, true);
     }
-    return false;
+    return $ok;
   }
 
   /* ---------- web sitesi sohbet penceresi ---------- */

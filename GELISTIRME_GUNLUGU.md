@@ -4,6 +4,24 @@
 
 ---
 
+## Aşama 9 – Instagram takipçi sayısı 212 bin (11.12.2026)
+**İstek:** Cem: 211 bin'i 212 bin yap.
+
+**Yapılanlar:** "211" geçen her yer 212 yapıldı: alt bilgi, ana sayfa sayaç ve topluluk satırı, hakkında sayacı; EN/RU/DE çevirileri (212K, 212 тыс., 212 Tsd., 212,000/212.000).
+
+**Değişen dosyalar:** app/views/layout.php, app/views/pages.php, app/locales/{en,ru,de}.json, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde 211 kalmadı; PHP ve JSON geçerli. Canlıda dört dilde kontrol edilecek.
+
+## Aşama 8 – WhatsApp gidemezse e-posta (11.12.2026)
+**İstek:** Cem: Bildirim WhatsApp'tan gönderilemediğinde (günlük "." yazılmadığı için) cemyurtlak@gmail.com'a bildirim ve içeriği e-postayla gelsin.
+
+**Yapılanlar:** `Asistan::team()`: herhangi bir numaraya ücretsiz düz mesaj gidemezse (şablon denense de) bildirimin tamamı ve her numaranın durumu (şablonla gitti / gönderilemedi) `BILDIRIM_EPOSTA` adresine (varsayılan cemyurtlak@gmail.com, `0` kapatır) e-postayla gider; e-posta sistemi kapalı olsa da (`force`). Hiçbir WhatsApp'a ulaşılamazsa ayrıca ADMIN_EMAIL'e (farklıysa). Form mesajları ve asistan devirleri aynı yoldan geçer.
+
+**Değişen dosyalar:** app/lib/asistan.php, app/AYARLAR-ORNEK.txt, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; sahte WhatsApp/Mailer ile yerel deneme aşağıda.
+
 ## Aşama 7 – Panelde talep ve mesaj silme (11.12.2026)
 **İstek:** Cem: Yönetim panelindeki talepleri kimseye bildirim gitmeden silebilmek.
 
