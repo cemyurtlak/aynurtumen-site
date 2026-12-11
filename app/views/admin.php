@@ -40,6 +40,7 @@ function admin_bookings(): string {
         <a class="btn btn-wa btn-xs" href="' . esc($wa) . '" target="_blank">WhatsApp</a>
         ' . ($b['status'] === 'request' || $b['status'] === 'pending' ? '<form method="post" action="/admin/randevular/' . $b['id'] . '/onayla" onsubmit="return confirm(\'Görüşme kesinleşti mi? Onaylanınca danışana onay e-postası gider.\')"><button class="btn btn-violet btn-xs">Onayla</button></form>' : '') . '
         ' . ($b['status'] !== 'cancelled' ? '<form method="post" action="/admin/randevular/' . $b['id'] . '/iptal" onsubmit="return confirm(\'Bu randevu iptal edilsin mi?\')"><button class="btn btn-line btn-xs">İptal et</button></form>' : '') . '
+        <form method="post" action="/admin/randevular/' . $b['id'] . '/sil" onsubmit="return confirm(\'Bu kayıt tamamen silinsin mi? Kimseye bildirim gitmez, geri alınamaz.\')"><button class="btn btn-line btn-xs">Sil</button></form>
       </div></td></tr>';
   };
   $table = fn($rows) => $rows ? '<div class="table-wrap"><table class="admin-table"><thead><tr><th>Zaman</th><th>Çalışma</th><th>Danışan</th><th>Durum</th><th></th></tr></thead><tbody>' . join_map($rows, $row) . '</tbody></table></div>' : '<p class="muted">Kayıt yok.</p>';
@@ -116,6 +117,9 @@ function admin_services(): string {
   </form>', 'hizmetler');
 }
 
+// Mesajın kalıcı anahtarı (silme için): id varsa o, yoksa zaman+ad özeti
+function msg_key(array $m): string { return (string)($m['id'] ?? '') !== '' ? (string)$m['id'] : substr(md5(($m['at'] ?? '') . '|' . ($m['name'] ?? '') . '|' . ($m['message'] ?? '')), 0, 16); }
+
 function admin_messages(): string {
   $list = array_reverse(Store::read('messages', []));
   $spam = fn($m) => empty($m['spam']) ? '' : '<p style="margin:.4rem 0;padding:.5rem .7rem;border-radius:8px;background:#fff3cd;color:#7a5a00;font-size:.85rem">🚫 <b>Spam olarak ayrıldı</b> (bildirim gönderilmedi, gönderen adres engellendi): ' . esc($m['spam'])
@@ -125,5 +129,5 @@ function admin_messages(): string {
     foreach ($eng as $k => $e) $engHtml .= '<li><code>' . esc(substr($k, 0, 8)) . '…</code> · ' . esc($e['son'] ?? '') . ' · ' . (int)($e['sayi'] ?? 1) . ' deneme · ' . esc(mb_substr($e['neden'] ?? '', 0, 120)) . ' <form method="post" action="/admin/engel-kaldir" style="display:inline"><input type="hidden" name="k" value="' . esc($k) . '"><button type="submit">Kaldır</button></form></li>';
     $engHtml = '<h2>Engelli adresler (' . count($eng) . ')</h2><p class="muted">Spam gönderen adreslerden gelen form mesajları bildirim göndermeden kaydedilir, sohbet asistanı çalışmaz. Engel ' . (int)(env('SPAM_ENGEL_GUN') ?: 30) . ' gün sonra kendiliğinden kalkar.</p><ul>' . $engHtml . '</ul>';
   }
-  return admin_shell('<h1>Mesajlar</h1>' . ($list ? join_map($list, fn($m) => '<article class="msg ' . (!empty($m['read']) ? '' : 'msg-new') . '"' . (!empty($m['spam']) ? ' style="opacity:.7"' : '') . '><header><b>' . esc($m['name']) . '</b> · ' . esc($m['topic']) . ' · <small>' . intl_fmt(strtotime($m['at']), 'tr-TR', 'dMyHms') . '</small></header>' . $spam($m) . '<p>' . esc($m['message']) . '</p><small>' . esc($m['email']) . ' ' . ($m['phone'] ? '· ' . esc($m['phone']) : '') . '</small></article>') : '<p class="muted">Mesaj yok.</p>') . $engHtml, 'mesajlar');
+  return admin_shell('<h1>Mesajlar</h1>' . ($list ? join_map($list, fn($m) => '<article class="msg ' . (!empty($m['read']) ? '' : 'msg-new') . '"' . (!empty($m['spam']) ? ' style="opacity:.7"' : '') . '><header><b>' . esc($m['name']) . '</b> · ' . esc($m['topic']) . ' · <small>' . intl_fmt(strtotime($m['at']), 'tr-TR', 'dMyHms') . '</small></header>' . $spam($m) . '<p>' . esc($m['message']) . '</p><small>' . esc($m['email']) . ' ' . ($m['phone'] ? '· ' . esc($m['phone']) : '') . '</small> <form method="post" action="/admin/mesajlar/sil" style="display:inline" onsubmit="return confirm(\'Bu mesaj silinsin mi? Kimseye bildirim gitmez, geri alınamaz.\')"><input type="hidden" name="k" value="' . esc(msg_key($m)) . '"><button class="btn btn-line btn-xs" type="submit">Sil</button></form></article>') : '<p class="muted">Mesaj yok.</p>') . $engHtml, 'mesajlar');
 }

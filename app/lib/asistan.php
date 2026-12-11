@@ -5,8 +5,8 @@
 //   ANTHROPIC_API_KEY=...            Claude API anahtarı (Console → API Keys)
 //   ASISTAN_MODEL=claude-haiku-5-5   (isteğe bağlı)
 //   ASISTAN_AYLIK_TAVAN_USD=5        Bu tutar aşılırsa yapay zekâ susar, mesajlar insana kalır
-//   ASISTAN_BILDIRIM_NUMARASI=90...  Ekip numarası (komutlar, "." pencere kodu, etkinlik botu; HEDEF yoksa bildirim de buraya)
-//   ASISTAN_BILDIRIM_HEDEF=90...     (isteğe bağlı) Bildirimlerin gideceği numara(lar), virgülle birden çok olabilir
+//   ASISTAN_BILDIRIM_NUMARASI=90...  Ekip numarası (komutlar, "." pencere kodu, etkinlik botu); bildirimler de buraya gider
+//   ASISTAN_BILDIRIM_HEDEF=90...     (isteğe bağlı) Bildirimlerin ayrıca gideceği numara(lar), virgülle birden çok olabilir
 //   ASISTAN_TAKIP=1                  Cevap vermeyenlere ertesi gün (24 saat dolmadan) nazik takip mesajı
 //   ASISTAN_KAPALI=1                 Acil durumda asistanı tamamen susturur (mesajlar yine kaydedilir)
 final class Asistan {
@@ -185,9 +185,9 @@ TXT . "\n" . self::bilgi() . "\n\nBugünün tarihi: " . date('d.m.Y');
   static function nums(string $raw): array {
     return array_values(array_filter(array_map(fn($n) => preg_replace('/\D/', '', $n), explode(',', str_replace(';', ',', $raw)))));
   }
-  // Bildirimlerin gideceği numaralar: ASISTAN_BILDIRIM_HEDEF, yoksa ASISTAN_BILDIRIM_NUMARASI
+  // Bildirimlerin gideceği numaralar: ASISTAN_BILDIRIM_HEDEF + ASISTAN_BILDIRIM_NUMARASI (ikisine de)
   static function hedefler(): array {
-    return self::nums(env('ASISTAN_BILDIRIM_HEDEF') ?: env('ASISTAN_BILDIRIM_NUMARASI'));
+    return array_values(array_unique(array_merge(self::nums(env('ASISTAN_BILDIRIM_HEDEF')), self::nums(env('ASISTAN_BILDIRIM_NUMARASI')))));
   }
   // Ekip sayılan numaralar (komut ve "." kodu): ikisinin birleşimi
   static function ekip(): array {

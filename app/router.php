@@ -234,6 +234,17 @@ switch (true) {
     $id = $m[1];
     Store::update('bookings', [], fn($l) => array_map(fn($b) => $b['id'] === $id ? array_merge($b, ['status' => 'cancelled', 'cancelledAt' => gmdate('Y-m-d\TH:i:s.v\Z')]) : $b, $l));
     redirect('/admin/randevular', 303); break;
+  // Kaydı tamamen siler; danışana, ekibe ya da kimseye bildirim gitmez
+  case $method === 'POST' && (bool)preg_match('#^/admin/randevular/(\w+)/sil$#', $path, $m):
+    if (!need_admin()) break;
+    $id = $m[1];
+    Store::update('bookings', [], fn($l) => array_values(array_filter($l, fn($b) => $b['id'] !== $id)));
+    redirect('/admin/randevular', 303); break;
+  case $route === 'POST /admin/mesajlar/sil':
+    if (!need_admin()) break;
+    $k = (string)($_POST['k'] ?? '');
+    if ($k !== '') Store::update('messages', [], fn($l) => array_values(array_filter($l, fn($x) => msg_key($x) !== $k)));
+    redirect('/admin/mesajlar', 303); break;
   case $route === 'GET /admin/etkinlikler': if (need_admin()) html(admin_events($base)); break;
   case $route === 'POST /admin/takvim/yenile': if (!need_admin()) break; Calendar::refresh(); redirect('/admin/etkinlikler', 303); break;
   case $route === 'POST /admin/baglantilar':

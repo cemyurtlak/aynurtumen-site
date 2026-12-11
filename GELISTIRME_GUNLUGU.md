@@ -4,6 +4,24 @@
 
 ---
 
+## Aşama 7 – Panelde talep ve mesaj silme (11.12.2026)
+**İstek:** Cem: Yönetim panelindeki talepleri kimseye bildirim gitmeden silebilmek.
+
+**Yapılanlar:** Randevular listesinde her kayda "Sil" (`POST /admin/randevular/{id}/sil`), Mesajlar sayfasında her mesaja "Sil" (`POST /admin/mesajlar/sil`, anahtar `msg_key()`: id yoksa zaman+ad+metin özeti). Kayıt tamamen silinir, onay sorulur, danışana ya da ekibe hiçbir bildirim gitmez. "İptal et" eskisi gibi duruyor.
+
+**Değişen dosyalar:** app/router.php, app/views/admin.php, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; canlıda panelden denenecek.
+
+## Aşama 6 – Bildirimler iki numaraya (11.12.2026)
+**İstek:** Cem: Form ve asistan bildirimleri hem 0553 453 43 21'e hem 0533 612 75 31'e gitsin.
+
+**Yapılanlar:** `Asistan::hedefler()` artık `ASISTAN_BILDIRIM_HEDEF` ile `ASISTAN_BILDIRIM_NUMARASI`'nın birleşimini döndürüyor (tekrar eden numara bir kez). Sunucu ayarı değişmedi: HEDEF=905336127531, NUMARASI=905534534321. Her numaraya ayrı mesaj gider (24 saat penceresi yoksa ayrı şablon ücreti).
+
+**Değişen dosyalar:** app/lib/asistan.php, app/AYARLAR-ORNEK.txt, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; canlı form denemesi aşağıda.
+
 ## Aşama 5 – Site bildirimleri ayrı numaraya (06.12.2026)
 **İstek:** Cem: Sitedeki WhatsApp numarası (0530) aynen kalsın, siteden gelen bildirimler 0533 612 75 31'e gitsin.
 
