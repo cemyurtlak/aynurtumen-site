@@ -74,7 +74,7 @@ function chatAskBtn(array $ev, string $cls, string $label): string {
 function eventMeta(array $ev): string {
   $d = ist($ev['start']);
   if (($ev['saatBelli'] ?? true) === false) return esc(t($ev['location'])) . ' · ' . esc(t('Saat ve yer bilgisi WhatsApp’tan'));
-  if (!empty($ev['saatAraligi'])) return saatAraligi($ev) . ' · ' . esc(t($ev['location'])) . (!empty($ev['waText']) ? ' · ' . esc(t('Yer bilgisi WhatsApp’tan')) : '');
+  if (!empty($ev['saatAraligi'])) return saatAraligi($ev) . ' · ' . esc(t($ev['location'])) . (!empty($ev['waText']) ? ' · ' . esc(t('Tam adres WhatsApp’tan')) : '');
   return $d['hm'] . ' · ' . durLabel($ev['duration']) . ' · ' . esc(t($ev['location']));
 }
 // "10:00–19:00" (başlangıç + süre)
@@ -104,7 +104,7 @@ function eventJsonLd(array $events): string {
       'eventStatus' => 'https://schema.org/EventScheduled',
       'eventAttendanceMode' => $online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
       'location' => $online ? ['@type' => 'VirtualLocation', 'url' => $site . I18n::prefix('/etkinlikler')]
-        : ['@type' => 'Place', 'name' => t($e['location']), 'address' => ['@type' => 'PostalAddress', 'addressLocality' => explode(',', (string)$e['location'])[0], 'addressCountry' => 'TR']],
+        : ['@type' => 'Place', 'name' => t($e['location']), 'address' => array_filter(['@type' => 'PostalAddress', 'addressLocality' => trim(explode(',', (string)$e['location'])[0]), 'addressRegion' => trim(explode(',', (string)$e['location'])[1] ?? ''), 'addressCountry' => 'TR'])],
       'description' => t($e['description'] ?? ''),
       'url' => $site . I18n::prefix('/etkinlikler') . '#' . $e['id'],
       'organizer' => ['@type' => 'Person', 'name' => 'Aynur Tümen', 'url' => $site . '/'],

@@ -4,6 +4,15 @@
 
 ---
 
+## Aşama 13 – Antalya etkinliğinin yeri: Konyaaltı (17.12.2026)
+**İstek:** Cem: Etkinlik için "Konyaaltı bölgesinde" yazılsın; tam yeri soran olursa asistan, tam adresin WhatsApp'tan iletişim kurulunca iletileceğini söylesin.
+
+**Yapılanlar:** `app/vitrin.json`: yer "Konyaaltı, Antalya", açıklama Konyaaltı'nı ve "Tam adres, WhatsApp'tan iletişime geçtiğinizde iletilir" bilgisini içeriyor. Kart meta satırı "10:00–19:00 · Konyaaltı, Antalya · Tam adres WhatsApp'tan"; üst şerit ve ana sayfa bandında da Konyaaltı. Asistanın bilgi metnine: tam adres sorulursa WhatsApp'tan iletişime geçilince iletileceğini söyle, adres uydurma. schema.org Event adresi: addressLocality Konyaaltı, addressRegion Antalya. EN/RU/DE çevirileri eklendi.
+
+**Değişen dosyalar:** app/vitrin.json, app/views/pages.php, app/lib/asistan.php, app/locales/{en,ru,de}.json, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; dört dilde kart, şerit ve JSON-LD yerelde kontrol edildi.
+
 ## Aşama 12 – Antalya etkinliğinin saati: 10.00–19.00 (17.12.2026)
 **İstek:** Cem: Etkinlik saati belli oldu, 10.00–19.00 arası.
 
