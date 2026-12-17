@@ -126,3 +126,12 @@
     dlg.addEventListener('click', e => { if (e.target === dlg || e.target.classList.contains('lightbox-close')) dlg.close(); });
   }
 })();
+
+// Üst duyuru şeridi: kapatınca o etkinlik için bir daha gösterme
+(() => {
+  const d = document.querySelector('[data-duyuru]');
+  d?.querySelector('[data-duyuru-x]')?.addEventListener('click', () => {
+    document.documentElement.classList.remove('duyuru-var');
+    try { localStorage.setItem('duyuru-kapali', d.dataset.duyuru); } catch (e) {}
+  });
+})();

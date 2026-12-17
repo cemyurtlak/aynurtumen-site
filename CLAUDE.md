@@ -52,6 +52,13 @@ Bu klasör **canlı sitenin kaynağıdır** (www.aynurtumen.com.tr, Hostinger). 
 ## Ekip numarası
 - Ekip (bildirim) numarası: "aç" / "." / "etkinleştir" yazınca yalnız 24 saatlik bildirim penceresi açılır, cevap gelmez, yapay zekâ çalışmaz. Ekip numarasının diğer mesajlarına müşteri asistanı cevap vermez; denemek için mesajın başına "test" yazılır. "durum", "bitti 4321", "etkinlikler" komutları aynen çalışır.
 
+## Öne çıkan etkinlikler (app/vitrin.json)
+- Kodla yönetilen etkinlikler + `gizle` (gösterilmeyecek id'ler, panel/WhatsApp listesindekiler dahil). app/data dışında: her güncellemede yazılır, [icerik] gerekmez.
+- `featured: true` → ana sayfada hero altı bant + tüm sayfalarda üst duyuru şeridi (× ile kapatılır, localStorage `duyuru-kapali`) + schema.org Event + /etkinlikler paylaşım görseli. Aynı anda en yakın tek öne çıkan etkinlik gösterilir.
+- `saatBelli: false` → saat/süre yerine "Saat ve yer bilgisi WhatsApp'tan"; `gorunurBitis` → listeden düşme anı; `waText` → "Yerini ayırt" WhatsApp düğmesi; `image` → images/ altında uzantısız ad (`-kare` eki kare kesit).
+- Yeni metinlerin EN/RU/DE karşılıkları locales'e eklenmeli. Etkinlik geçince kayıt dosyada kalabilir, kendiliğinden gizlenir.
+- Etkinlik botu ve panel bu dosyayı görmez (yalnız events.json); WhatsApp asistanı görür (Events::upcoming).
+
 ## WhatsApp'tan etkinlik takvimi
 - `app/lib/etkinlikbot.php`. Yalnız ETKINLIK_YETKILI_NUMARA (yoksa ASISTAN_BILDIRIM_NUMARASI; şu an 905534534321) için çalışır. Google Takvim kullanılmıyor; kaynak `app/data/events.json` (deploy'da korunur, PANEL listesi).
 - Her mesaj komut sayılmaz: takvim kelimesi/tarih/saat/etkinlik adı ya da açık taslak varsa Claude niyeti sınıflar (degil/belirsiz/degisiklik/liste/iptal). "degil" → normal asistan akışı.

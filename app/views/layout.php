@@ -60,13 +60,36 @@ function layout(array $o): string {
   // WhatsApp bağlantı önizlemesinde küçük kare kesit gösterir: ona kare görsel ver
   $wa = stripos((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 'whatsapp') !== false;
   $ogImg = $wa ? esc("$site/images/paylasim-kare.jpg?v=1") : $img;
+  // Sayfaya özel paylaşım görseli (ör. etkinlikler sayfasında öne çıkan etkinliğin fotoğrafı)
+  if (!empty($o['ogImage']['wide'])) {
+    $img = esc($site . $o['ogImage']['wide']);
+    $ogImg = $wa && !empty($o['ogImage']['square']) ? esc($site . $o['ogImage']['square']) : $img;
+  }
   $ogW = $wa ? 600 : 1200; $ogH = $wa ? 600 : 630;
+  // Üst duyuru şeridi: öne çıkan yaklaşan etkinlik (kapatılırsa o etkinlik için bir daha görünmez)
+  $fe = empty($o['noDuyuru']) ? Events::featured() : null;
+  $duyuru = ''; $htmlCls = ''; $duyuruJs = '';
+  if ($fe) {
+    $fd = ist($fe['start']);
+    $did = esc($fe['id']);
+    $duyuru = '<div class="duyuru" data-duyuru="' . $did . '"><div class="wrap duyuru-in">'
+      . '<a class="duyuru-link" href="/etkinlikler#' . $did . '"><span class="duyuru-dot" aria-hidden="true"></span>'
+      . '<b>' . OFF . $fd['day'] . ($L === 'de' ? '.' : '') . ' ' . esc($fd['month']) . ON . '</b><span class="duyuru-sep" aria-hidden="true">·</span>'
+      . '<span class="duyuru-yer">' . esc(t($fe['location'])) . '</span><span class="duyuru-sep" aria-hidden="true">·</span>'
+      . '<span class="duyuru-ad">' . esc($fe['title']) . '</span>'
+      . '<span class="duyuru-cta">Yerini ayırt</span></a>'
+      . '<button type="button" class="duyuru-x" data-duyuru-x aria-label="Duyuruyu kapat">×</button></div></div>';
+    $htmlCls = ' class="duyuru-var"';
+    // Kapatıldıysa sayfa çizilmeden şeridi gizle (kayma olmasın)
+    $duyuruJs = '<script>try{if(localStorage.getItem("duyuru-kapali")==="' . $did . '")document.documentElement.classList.remove("duyuru-var")}catch(e){}</script>';
+  }
   return <<<HTML
 <!doctype html>
-<html lang="$L">
+<html lang="$L"$htmlCls>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+$duyuruJs
 <title>{$_(esc($fullTitle))}</title>
 <meta name="description" content="{$_(esc($desc))}">
 <link rel="canonical" href="@@$canon">
@@ -97,6 +120,7 @@ $head
 <body class="$bodyClass">
 <a class="skip" href="#icerik">İçeriğe geç</a>
 <header class="topbar" data-topbar>
+  $duyuru
   <div class="wrap topbar-in">
     <a class="logo" href="/" aria-label="Aynur Tümen ana sayfa"><span class="logo-name">Aynur Tümen</span><span class="logo-sub">Aile Dizimi &amp; Konstelasyon</span></a>
     <nav class="nav" id="nav" aria-label="Ana menü">

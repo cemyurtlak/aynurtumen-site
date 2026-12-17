@@ -4,6 +4,23 @@
 
 ---
 
+## Aşama 10 – Antalya 20 Aralık etkinliği öne çıkarıldı (17.12.2026)
+**İstek:** Cem: Aynur Hanım'ın "Antalya 20 Aralık – Aynur Tümen ile Aile Dizimi" görselini siteye ekle, etkinlik takvimine koy, ekstra öne çıkar. Örnek "Anne çalışması: anneyle barışmak" (20 Aralık, online) kaldırılsın.
+
+**Yapılanlar:**
+- Görselin yazılı kısmı kesildi; yazılar sitede metin olarak (4 dilde) duruyor. `images/etkinlik/antalya-20-aralik.jpg` (1200×630, bant ve paylaşım) ve `-kare.jpg` (600×600, kart ve WhatsApp önizlemesi).
+- Yeni `app/vitrin.json`: kodla yönetilen öne çıkan etkinlikler + `gizle` listesi. app/data dışında olduğu için her güncellemede yazılır; sunucudaki panel/WhatsApp etkinlik listesine (events.json) ve services.json'a dokunulmadı ([icerik] gerekmedi).
+- `Events`: vitrin etkinliklerini ekler, `gizle`dekileri (anne-calismasi) çıkarır, `gorunurBitis` desteği, `featured()`.
+- Etkinlik kartı: görsel, "Öne çıkan" rozeti, altın çerçeve, `saatBelli:false` ise "Saat ve yer bilgisi WhatsApp'tan", `waText` varsa "Yerini ayırt" WhatsApp düğmesi. Kartlara id (bağlantı #çapası).
+- Ana sayfa: hero'nun hemen altında öne çıkan etkinlik bandı (fotoğraf, kalan gün, tarih/yer, WhatsApp'tan yerini ayırt, Tüm takvim).
+- Tüm sayfalarda üst duyuru şeridi (altın): tarih · yer · ad · "Yerini ayırt"; × ile kapatılınca o etkinlik için gizlenir (localStorage). Görüşme odasında yok.
+- Google için schema.org Event (yalnız öne çıkan etkinlik; saat belli değilse yalnız tarih). /etkinlikler paylaşım görseli öne çıkan etkinliğin fotoğrafı.
+- EN/RU/DE çevirileri eklendi.
+
+**Değişen dosyalar:** app/vitrin.json (yeni), app/lib/events.php, app/views/pages.php, app/views/layout.php, css/site.css, js/site.js, app/locales/{en,ru,de}.json, images/etkinlik/* (yeni), CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; yerelde TR/EN/RU/DE ana sayfa ve etkinlikler sayfası üretildi, çeviriler tam; masaüstü (1366 px) ve mobil (390 px) ekran görüntüleriyle kontrol edildi. Canlıda kontrol edilecek.
+
 ## Aşama 9 – Instagram takipçi sayısı 212 bin (11.12.2026)
 **İstek:** Cem: 211 bin'i 212 bin yap.
 

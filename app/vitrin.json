@@ -1,0 +1,23 @@
+{
+  "_aciklama": "Kodla yönetilen öne çıkan etkinlikler. Bu dosya her güncellemede sunucuya yazılır (app/data dışında olduğu için [icerik] gerekmez). 'gizle': sitede gösterilmeyecek etkinlik id'leri (panel/WhatsApp listesindekiler dahil). 'featured': ana sayfa bandı + üst duyuru şeridi. 'saatBelli': false ise saat/süre yazılmaz. 'gorunurBitis': etkinliğin listeden düşeceği an. 'image': images/ altındaki ad (uzantısız; -kare eki kare kesit).",
+  "gizle": ["anne-calismasi"],
+  "etkinlikler": [
+    {
+      "id": "antalya-aile-dizimi-20-aralik",
+      "title": "Aynur Tümen ile Aile Dizimi",
+      "type": "yuzyuze",
+      "start": "2026-12-20T09:00:00+03:00",
+      "gorunurBitis": "2026-12-20T22:00:00+03:00",
+      "saatBelli": false,
+      "duration": 0,
+      "location": "Antalya",
+      "capacity": 0,
+      "price": null,
+      "registration": false,
+      "featured": true,
+      "image": "etkinlik/antalya-20-aralik",
+      "description": "Aynur Tümen 20 Aralık Pazar günü Antalya'da. Saat, yer ve katılım bilgisi için WhatsApp'tan yazın; yerinizi oradan ayırtabilirsiniz.",
+      "waText": "Merhaba, 20 Aralık Antalya aile dizimi çalışması için yer ayırtmak istiyorum."
+    }
+  ]
+}

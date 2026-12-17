@@ -37,22 +37,97 @@ function eventCard(array $ev, array $o = []): string {
   $reg = ($ev['registration'] ?? true) !== false;
   $desc = !empty($o['compact']) ? '' : '<p>' . esc($ev['description']) . '</p>';
   $seats = $reg && $left <= 0 ? '<div class="seats">Kontenjan doldu</div>' : '';
-  $cta = (!$reg
+  $cta = (!empty($ev['waText'])
+    ? '<a class="btn btn-wa btn-sm" href="' . wa($ev['waText']) . '" target="_blank" rel="noopener">' . WA_ICON . ' Yerini ayırt</a>'
+    : (!$reg
     ? '<a class="btn btn-line btn-sm" href="' . wa('Merhaba, ' . $ev['title'] . ' hakkında bilgi almak istiyorum.') . '" target="_blank" rel="noopener">Bilgi al</a>'
     : ($left > 0 ? '<a class="btn btn-violet btn-sm" href="/randevu?etkinlik=' . esc($ev['id']) . '">' . 'Kayıt ol' . '</a>'
-      : '<a class="btn btn-line btn-sm" href="' . wa('Merhaba, ' . $ev['title'] . ' için bekleme listesine yazılmak istiyorum.') . '" target="_blank" rel="noopener">Bekleme listesi</a>'));
+      : '<a class="btn btn-line btn-sm" href="' . wa('Merhaba, ' . $ev['title'] . ' için bekleme listesine yazılmak istiyorum.') . '" target="_blank" rel="noopener">Bekleme listesi</a>')));
+  $meta = eventMeta($ev);
+  $img = !empty($ev['image']) ? (image($ev['image'] . '-kare') ?? image($ev['image'])) : null;
+  $feat = !empty($ev['featured']);
+  $imgHtml = $img ? '<img class="event-img" src="' . $img . '" alt="' . esc($ev['title']) . '" loading="lazy" width="600" height="600">' : '';
+  $badge = $feat ? '<span class="pill pill-feat">Öne çıkan</span>' : '';
+  $cls = 'event reveal' . ($feat ? ' event-featured' : '') . ($img ? ' event-has-img' : '');
   return <<<HTML
 
-  <article class="event reveal" data-type="{$_(esc($ev['type']))}">
+  <article class="$cls" id="{$_(esc($ev['id']))}" data-type="{$_(esc($ev['type']))}">
     <div class="event-date"><b>{$d['day']}</b><span>{$d['month']}</span><small>{$d['dow']}</small></div>
+    $imgHtml
     <div class="event-body">
-      <div class="event-tags"><span class="pill pill-{$_(esc($ev['type']))}">$typeLabel</span><span class="event-meta">{$d['hm']} · {$_(durLabel($ev['duration']))} · {$_(esc(t($ev['location'])))}</span></div>
+      <div class="event-tags">$badge<span class="pill pill-{$_(esc($ev['type']))}">$typeLabel</span><span class="event-meta">$meta</span></div>
       <h3>{$_(esc($ev['title']))}</h3>
       $desc
       $seats
     </div>
     <div class="event-cta">$cta</div>
   </article>
+HTML;
+}
+// Saat · süre · yer (saatBelli:false ise saat/süre yerine "WhatsApp'tan" notu)
+function eventMeta(array $ev): string {
+  $d = ist($ev['start']);
+  if (($ev['saatBelli'] ?? true) === false) return esc(t($ev['location'])) . ' · ' . esc(t('Saat ve yer bilgisi WhatsApp’tan'));
+  return $d['hm'] . ' · ' . durLabel($ev['duration']) . ' · ' . esc(t($ev['location']));
+}
+// Etkinliğe kalan gün (İstanbul saatine göre takvim günü)
+function daysLeft(array $ev): string {
+  $tz = new DateTimeZone('Europe/Istanbul');
+  $bugun = new DateTimeImmutable('today', $tz);
+  $gun = (new DateTimeImmutable($ev['start']))->setTimezone($tz)->setTime(0, 0);
+  $n = (int)$bugun->diff($gun)->format('%r%a');
+  return $n <= 0 ? 'Etkinlik bugün' : ($n === 1 ? 'Yarın' : "$n gün kaldı");
+}
+// Schema.org Event (Google arama sonuçlarında etkinlik olarak görünebilmesi için)
+function eventJsonLd(array $events): string {
+  $site = rtrim(env('SITE_URL') ?: I18n::$base, '/');
+  $items = [];
+  foreach ($events as $e) {
+    if (empty($e['featured'])) continue; // yalnız bilgisi kesinleşmiş öne çıkan etkinlikler
+    $img = !empty($e['image']) ? array_values(array_filter([image($e['image']), image($e['image'] . '-kare')])) : [];
+    $start = ($e['saatBelli'] ?? true) === false ? substr($e['start'], 0, 10) : $e['start'];
+    $online = ($e['type'] ?? '') === 'online';
+    $it = ['@context' => 'https://schema.org', '@type' => 'Event', 'name' => t($e['title']), 'startDate' => $start,
+      'eventStatus' => 'https://schema.org/EventScheduled',
+      'eventAttendanceMode' => $online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+      'location' => $online ? ['@type' => 'VirtualLocation', 'url' => $site . I18n::prefix('/etkinlikler')]
+        : ['@type' => 'Place', 'name' => t($e['location']), 'address' => ['@type' => 'PostalAddress', 'addressLocality' => explode(',', (string)$e['location'])[0], 'addressCountry' => 'TR']],
+      'description' => t($e['description'] ?? ''),
+      'url' => $site . I18n::prefix('/etkinlikler') . '#' . $e['id'],
+      'organizer' => ['@type' => 'Person', 'name' => 'Aynur Tümen', 'url' => $site . '/'],
+      'performer' => ['@type' => 'Person', 'name' => 'Aynur Tümen']];
+    if ($img) $it['image'] = array_map(fn($u) => $site . $u, $img);
+    $items[] = $it;
+  }
+  return $items ? '<script type="application/ld+json">' . str_replace('</', '<\/', js_json(count($items) === 1 ? $items[0] : $items)) . '</script>' : '';
+}
+// Ana sayfadaki öne çıkan etkinlik bandı
+function eventSpotlight(?array $ev): string {
+  if (!$ev) return '';
+  $_ = fn($x) => $x;
+  $d = ist($ev['start']);
+  $img = !empty($ev['image']) ? image($ev['image']) : null;
+  $visual = $img ? '<div class="spot-img"><img src="' . $img . '" alt="' . esc($ev['title']) . '" width="1200" height="630" loading="lazy"></div>' : '';
+  $cta = !empty($ev['waText'])
+    ? '<a class="btn btn-wa" href="' . wa($ev['waText']) . '" target="_blank" rel="noopener">' . WA_ICON . ' WhatsApp’tan yerini ayırt</a>'
+    : '<a class="btn btn-gold" href="/randevu?etkinlik=' . esc($ev['id']) . '">Kayıt ol</a>';
+  $when = OFF . esc($d['long']) . ON;
+  return <<<HTML
+
+  <section class="spotlight" aria-labelledby="spot-title">
+    <div class="wrap">
+      <div class="spot reveal">
+        $visual
+        <div class="spot-body">
+          <div class="spot-top"><span class="spot-kicker">Öne çıkan etkinlik</span><span class="spot-count">{$_(daysLeft($ev))}</span></div>
+          <h2 id="spot-title">{$_(esc($ev['title']))}</h2>
+          <p class="spot-when"><b>$when</b> · <span>{$_(esc(t($ev['location'])))}</span></p>
+          <p class="spot-desc">{$_(esc($ev['description']))}</p>
+          <div class="btn-row">$cta<a class="link-arrow link-light" href="/etkinlikler#{$_(esc($ev['id']))}">Tüm takvim</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
 HTML;
 }
 function js_round(float $x): int { return (int)floor($x + 0.5); } // Math.round
@@ -128,6 +203,8 @@ function page_home(array $videos, array $ig, array $posts): string {
   $portrait = image('portre');
   $hv = $s['heroVideo'] ?? ($videos['popular'][0] ?? ($videos['videos'][0] ?? null));
   $events = array_slice(upcomingEvents(), 0, 3);
+  $featured = Events::featured();
+  $spot = eventSpotlight($featured);
   $services = array_values(array_filter(Store::read('services', []), fn($x) => !empty($x['bookable']) && $x['id'] !== 'on-gorusme'));
   $shortsBy = fn($id) => array_slice(array_values(array_filter($videos['shorts'], fn($x) => ($x['topic'] ?? '') === $id)), 0, 3);
   $media = ['Bugün · Saba Tümer', 'KRT TV · Gerçeği Duymaya Hazır Mısınız?', 'Migros TV', 'Uçankuş TV', 'Bunu Konuşmamız Lazım', '“Yılın Yaşam Koçu”', 'Gazete ve dergi röportajları'];
@@ -205,7 +282,7 @@ function page_home(array $videos, array $ig, array $posts): string {
       <div class="marquee-track">$marquee</div>
     </div>
   </section>
-
+$spot
   <section class="topics" id="konular">
     <div class="wrap">
       <div class="section-head reveal">
@@ -291,7 +368,7 @@ HTML;
     'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Sarıyer', 'addressRegion' => 'İstanbul', 'addressCountry' => 'TR'],
     'sameAs' => array_values(array_filter(array_values($s['social'] ?? []))) ];
   return layout(['path' => '/', 'body' => $body,
-    'head' => '<script type="application/ld+json">' . js_json($ld) . '</script>',
+    'head' => '<script type="application/ld+json">' . js_json($ld) . '</script>' . eventJsonLd($featured ? [$featured] : []),
     'scripts' => $ig ? '<script async src="https://www.instagram.com/embed.js"></script>' : '']);
 }
 
@@ -410,7 +487,10 @@ function page_etkinlikler(): string {
     <div class="reveal"><a class="btn btn-line" href="/videolar">Videolara git</a></div>
   </div></section>
 HTML;
-  return layout(['title' => 'Etkinlik Takvimi: Grup Aile Dizimi, Dolunay Çalışmaları, Kamplar', 'path' => '/etkinlikler', 'body' => $body, 'description' => 'Online ve yüz yüze grup aile dizimi atölyeleri, dolunay ve niyet çalışmaları, Çıralı kampı. Kayıt WhatsApp üzerinden.']);
+  $feat = Events::featured();
+  $og = $feat && !empty($feat['image']) ? ['wide' => image($feat['image']), 'square' => image($feat['image'] . '-kare')] : null;
+  return layout(['title' => 'Etkinlik Takvimi: Grup Aile Dizimi, Dolunay Çalışmaları, Kamplar', 'path' => '/etkinlikler', 'body' => $body, 'description' => 'Online ve yüz yüze grup aile dizimi atölyeleri, dolunay ve niyet çalışmaları, Çıralı kampı. Kayıt WhatsApp üzerinden.',
+    'head' => eventJsonLd($events), 'ogImage' => $og]);
 }
 
 /* ---------- Videolar ---------- */
@@ -865,7 +945,7 @@ function page_gorusme(array $b): string {
   </section>
 HTML;
   $scripts = (($m['provider'] ?? '') === 'jitsi' ? '<script src="https://' . esc($m['domain'] ?? 'meet.jit.si') . '/external_api.js" defer></script>' : '') . '<script src="/js/room.js?v=' . $V . '" defer></script>';
-  return layout(['title' => 'Görüşme odası', 'path' => '/gorusme', 'body' => $body, 'bodyClass' => 'is-room', 'client' => true, 'scripts' => $scripts]);
+  return layout(['title' => 'Görüşme odası', 'path' => '/gorusme', 'body' => $body, 'bodyClass' => 'is-room', 'noDuyuru' => true, 'client' => true, 'scripts' => $scripts]);
 }
 
 function page_notFound(): string {
