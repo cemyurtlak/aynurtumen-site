@@ -74,7 +74,13 @@ function chatAskBtn(array $ev, string $cls, string $label): string {
 function eventMeta(array $ev): string {
   $d = ist($ev['start']);
   if (($ev['saatBelli'] ?? true) === false) return esc(t($ev['location'])) . ' · ' . esc(t('Saat ve yer bilgisi WhatsApp’tan'));
+  if (!empty($ev['saatAraligi'])) return saatAraligi($ev) . ' · ' . esc(t($ev['location'])) . (!empty($ev['waText']) ? ' · ' . esc(t('Yer bilgisi WhatsApp’tan')) : '');
   return $d['hm'] . ' · ' . durLabel($ev['duration']) . ' · ' . esc(t($ev['location']));
+}
+// "10:00–19:00" (başlangıç + süre)
+function saatAraligi(array $ev): string {
+  $t = ts($ev['start']);
+  return date('H:i', $t) . '–' . date('H:i', $t + 60 * (int)$ev['duration']);
 }
 // Etkinliğe kalan gün (İstanbul saatine göre takvim günü)
 function daysLeft(array $ev): string {
@@ -94,6 +100,7 @@ function eventJsonLd(array $events): string {
     $start = ($e['saatBelli'] ?? true) === false ? substr($e['start'], 0, 10) : $e['start'];
     $online = ($e['type'] ?? '') === 'online';
     $it = ['@context' => 'https://schema.org', '@type' => 'Event', 'name' => t($e['title']), 'startDate' => $start,
+      'endDate' => ($e['saatBelli'] ?? true) === false ? $start : date('c', ts($e['start']) + 60 * max(0, (int)($e['duration'] ?? 0))),
       'eventStatus' => 'https://schema.org/EventScheduled',
       'eventAttendanceMode' => $online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
       'location' => $online ? ['@type' => 'VirtualLocation', 'url' => $site . I18n::prefix('/etkinlikler')]
@@ -118,6 +125,7 @@ function eventSpotlight(?array $ev): string {
     ? '<a class="btn btn-wa" href="' . wa($ev['waText']) . '" target="_blank" rel="noopener">' . WA_ICON . ' WhatsApp’tan yerini ayırt</a>' . chatAskBtn($ev, 'btn btn-gold', 'Sitedeki asistanla ayırt')
     : '<a class="btn btn-gold" href="/randevu?etkinlik=' . esc($ev['id']) . '">Kayıt ol</a>';
   $when = OFF . esc($d['long']) . ON;
+  $saat = ($ev['saatBelli'] ?? true) === false ? '' : ' · <span>' . (!empty($ev['saatAraligi']) ? saatAraligi($ev) : $d['hm']) . '</span>';
   return <<<HTML
 
   <section class="spotlight" aria-labelledby="spot-title">
@@ -127,7 +135,7 @@ function eventSpotlight(?array $ev): string {
         <div class="spot-body">
           <div class="spot-top"><span class="spot-kicker">Öne çıkan etkinlik</span><span class="spot-count">{$_(daysLeft($ev))}</span></div>
           <h2 id="spot-title">{$_(esc($ev['title']))}</h2>
-          <p class="spot-when"><b>$when</b> · <span>{$_(esc(t($ev['location'])))}</span></p>
+          <p class="spot-when"><b>$when</b>$saat · <span>{$_(esc(t($ev['location'])))}</span></p>
           <p class="spot-desc">{$_(esc($ev['description']))}</p>
           <div class="btn-row">$cta<a class="link-arrow link-light" href="/etkinlikler#{$_(esc($ev['id']))}">Tüm takvim</a></div>
         </div>

@@ -4,6 +4,15 @@
 
 ---
 
+## Aşama 12 – Antalya etkinliğinin saati: 10.00–19.00 (17.12.2026)
+**İstek:** Cem: Etkinlik saati belli oldu, 10.00–19.00 arası.
+
+**Yapılanlar:** `app/vitrin.json`: başlangıç 10:00, süre 540 dk, `gorunurBitis` 19:00, `saatBelli` kaldırıldı, yeni `saatAraligi: true`. Kart meta satırı "10:00–19:00 · Antalya · Yer bilgisi WhatsApp'tan"; ana sayfa bandında tarih yanında saat aralığı; açıklama saati içeriyor, "yer ve katılım bilgisi" için WhatsApp/asistan. schema.org Event'e saatli `startDate` ve `endDate`. Asistanın bilgi metni artık "10:00–19:00" diyor. EN/RU/DE çevirileri güncellendi.
+
+**Değişen dosyalar:** app/vitrin.json, app/views/pages.php, app/lib/asistan.php, app/locales/{en,ru,de}.json, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; dört dilde kart, ana sayfa bandı, JSON-LD ve asistan bilgi metni yerelde kontrol edildi.
+
 ## Aşama 11 – Duyuru bağlantısı düzeltildi, asistanla yer ayırtma (17.12.2026)
 **İstek:** Cem: Üst şeritteki "Yerini ayırt"a basınca etkinlik kartı menünün altında kalıyordu. Yer ayırtma yalnız WhatsApp'tan değil sitedeki yapay zekâ asistanıyla konuşarak da yapılabilsin.
 
