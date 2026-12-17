@@ -71,7 +71,7 @@ final class Asistan {
     $t = preg_replace("/[ \t]+/u", ' ', $t);
     $t = trim(preg_replace("/\n\s*\n+/u", "\n", $t));
     $ev = array_filter(Events::upcoming(), fn($e) => empty($e['ornek']));
-    $evs = $ev ? implode("\n", array_map(function ($e) { $d = I18n::dateParts($e['start'], 'tr'); return '- ' . $e['title'] . ' · ' . $d['day'] . ' ' . $d['month'] . ' ' . $d['year'] . ' ' . $d['dow'] . ' ' . $d['hm'] . ' · ' . $e['location']; }, $ev))
+    $evs = $ev ? implode("\n", array_map(function ($e) { $d = I18n::dateParts($e['start'], 'tr'); return '- ' . $e['title'] . ' · ' . $d['day'] . ' ' . $d['month'] . ' ' . $d['year'] . ' ' . $d['dow'] . ' ' . (($e['saatBelli'] ?? true) === false ? '(saat ve adres henüz duyurulmadı; ekip bildirecek)' : $d['hm']) . ' · ' . $e['location'] . (!empty($e['featured']) && !empty($e['description']) ? ' · ' . $e['description'] . ' Yer ayırtmak isteyenin adını ve telefonunu al, devret (neden: kayıt).' : ''); }, $ev))
       : '- Şu an duyurulmuş tarih yok. Yeni tarihler için ekibimiz bilgi verecek.';
     return $t . "\n\nYAKLAŞAN TARİHLER\n" . $evs;
   }

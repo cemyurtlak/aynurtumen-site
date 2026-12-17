@@ -743,3 +743,10 @@ html.menu-acik .chat-fab,html.menu-acik .cookie{display:none}
 .event-img{width:7.5rem;height:7.5rem;border-radius:var(--r-m);object-fit:cover;object-position:50% 20%}
 .events-sec .event-has-img .event-img,.event-has-img .event-img{display:block}
 @media (max-width:760px){.event-has-img{grid-template-columns:5rem 1fr}.event-img{grid-column:1/-1;grid-row:1;width:100%;height:auto;aspect-ratio:16/10}}
+/* Duyuru şeridinden etkinliğe gelince kart sabit üst menünün altında kalmasın */
+html{scroll-padding-top:6.5rem}
+html.duyuru-var{scroll-padding-top:9.5rem}
+.event:target{animation:hedefParla 2.4s var(--ease) 1}
+@keyframes hedefParla{0%,35%{box-shadow:0 0 0 4px var(--gold),0 0 40px 6px rgba(240,194,106,.55)}100%{box-shadow:0 0 0 2px var(--gold),var(--shadow)}}
+.event-cta .btn .ico,.spot .btn .ico{width:1.1em;height:1.1em}
+@media (max-width:760px){.event-cta{flex-wrap:wrap;justify-content:flex-start}}

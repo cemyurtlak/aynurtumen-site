@@ -78,3 +78,16 @@
     input.focus();
   });
 })();
+
+// Sayfadaki "Asistanla ayırt" gibi düğmeler: sohbeti açar ve hazır mesajı gönderir
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-chat-ask]');
+  const root = document.querySelector('[data-chat]');
+  if (!b || !root) return;
+  e.preventDefault();
+  const panel = root.querySelector('[data-chat-panel]');
+  if (panel.hidden) root.querySelector('[data-chat-open]').click();
+  const form = root.querySelector('[data-chat-form]');
+  form.querySelector('textarea').value = b.dataset.chatAsk;
+  form.requestSubmit();
+});

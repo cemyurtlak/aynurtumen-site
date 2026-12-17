@@ -38,7 +38,7 @@ function eventCard(array $ev, array $o = []): string {
   $desc = !empty($o['compact']) ? '' : '<p>' . esc($ev['description']) . '</p>';
   $seats = $reg && $left <= 0 ? '<div class="seats">Kontenjan doldu</div>' : '';
   $cta = (!empty($ev['waText'])
-    ? '<a class="btn btn-wa btn-sm" href="' . wa($ev['waText']) . '" target="_blank" rel="noopener">' . WA_ICON . ' Yerini ayırt</a>'
+    ? '<a class="btn btn-wa btn-sm" href="' . wa($ev['waText']) . '" target="_blank" rel="noopener">' . WA_ICON . ' WhatsApp’tan ayırt</a>' . chatAskBtn($ev, 'btn btn-line btn-sm', 'Asistanla ayırt')
     : (!$reg
     ? '<a class="btn btn-line btn-sm" href="' . wa('Merhaba, ' . $ev['title'] . ' hakkında bilgi almak istiyorum.') . '" target="_blank" rel="noopener">Bilgi al</a>'
     : ($left > 0 ? '<a class="btn btn-violet btn-sm" href="/randevu?etkinlik=' . esc($ev['id']) . '">' . 'Kayıt ol' . '</a>'
@@ -63,6 +63,12 @@ function eventCard(array $ev, array $o = []): string {
     <div class="event-cta">$cta</div>
   </article>
 HTML;
+}
+// Sitedeki sohbet asistanını açıp yer ayırtma mesajını gönderen düğme (sohbet kapalıysa çıkmaz)
+const CHAT_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3h13A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6a.5.5 0 0 1-.8-.4V16h-.5A2.5 2.5 0 0 1 2 13.5v-8A2.5 2.5 0 0 1 4.5 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+function chatAskBtn(array $ev, string $cls, string $label): string {
+  if (!chat_on() || empty($ev['waText'])) return '';
+  return '<button type="button" class="' . $cls . '" data-chat-ask="' . esc(t($ev['waText'])) . '">' . CHAT_ICON . ' ' . $label . '</button>';
 }
 // Saat · süre · yer (saatBelli:false ise saat/süre yerine "WhatsApp'tan" notu)
 function eventMeta(array $ev): string {
@@ -109,7 +115,7 @@ function eventSpotlight(?array $ev): string {
   $img = !empty($ev['image']) ? image($ev['image']) : null;
   $visual = $img ? '<div class="spot-img"><img src="' . $img . '" alt="' . esc($ev['title']) . '" width="1200" height="630" loading="lazy"></div>' : '';
   $cta = !empty($ev['waText'])
-    ? '<a class="btn btn-wa" href="' . wa($ev['waText']) . '" target="_blank" rel="noopener">' . WA_ICON . ' WhatsApp’tan yerini ayırt</a>'
+    ? '<a class="btn btn-wa" href="' . wa($ev['waText']) . '" target="_blank" rel="noopener">' . WA_ICON . ' WhatsApp’tan yerini ayırt</a>' . chatAskBtn($ev, 'btn btn-gold', 'Sitedeki asistanla ayırt')
     : '<a class="btn btn-gold" href="/randevu?etkinlik=' . esc($ev['id']) . '">Kayıt ol</a>';
   $when = OFF . esc($d['long']) . ON;
   return <<<HTML

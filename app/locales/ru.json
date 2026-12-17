@@ -606,7 +606,6 @@
  "Web tasarım:": "Веб-дизайн:",
  "Aynur Tümen ile Aile Dizimi": "Семейная расстановка с Айнур Тюмен",
  "Antalya": "Анталья",
- "Aynur Tümen 20 Aralık Pazar günü Antalya'da. Saat, yer ve katılım bilgisi için WhatsApp'tan yazın; yerinizi oradan ayırtabilirsiniz.": "Айнур Тюмен будет в Анталье в воскресенье, 20 декабря. Напишите в WhatsApp, чтобы узнать время, место и условия участия; там же можно забронировать место.",
  "Merhaba, 20 Aralık Antalya aile dizimi çalışması için yer ayırtmak istiyorum.": "Здравствуйте, хочу забронировать место на семейную расстановку в Анталье 20 декабря.",
  "Saat ve yer bilgisi WhatsApp’tan": "Время и место — в WhatsApp",
  "Yerini ayırt": "Забронировать место",
@@ -616,5 +615,9 @@
  "Etkinlik bugün": "Сегодня",
  "Yarın": "Завтра",
  "{a} gün kaldı": "Осталось дней: {a}",
- "Duyuruyu kapat": "Закрыть объявление"
+ "Duyuruyu kapat": "Закрыть объявление",
+ "WhatsApp’tan ayırt": "Через WhatsApp",
+ "Asistanla ayırt": "Через чат",
+ "Sitedeki asistanla ayırt": "Забронировать в чате на сайте",
+ "Aynur Tümen 20 Aralık Pazar günü Antalya'da. Saat, yer ve katılım bilgisi için WhatsApp'tan ya da sitedeki asistanımıza yazın; yerinizi oradan ayırtabilirsiniz.": "Айнур Тюмен будет в Анталье в воскресенье, 20 декабря. Чтобы узнать время, место и условия участия, напишите в WhatsApp или нашему ассистенту в чате на сайте; там же можно забронировать место."
 }

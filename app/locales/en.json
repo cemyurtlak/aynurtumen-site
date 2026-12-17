@@ -606,7 +606,6 @@
  "Web tasarım:": "Web design:",
  "Aynur Tümen ile Aile Dizimi": "Family Constellation with Aynur Tümen",
  "Antalya": "Antalya",
- "Aynur Tümen 20 Aralık Pazar günü Antalya'da. Saat, yer ve katılım bilgisi için WhatsApp'tan yazın; yerinizi oradan ayırtabilirsiniz.": "Aynur Tümen will be in Antalya on Sunday, 20 December. Message us on WhatsApp for the time, venue and how to join; you can reserve your place there.",
  "Merhaba, 20 Aralık Antalya aile dizimi çalışması için yer ayırtmak istiyorum.": "Hello, I'd like to reserve a place for the family constellation session in Antalya on 20 December.",
  "Saat ve yer bilgisi WhatsApp’tan": "Time and venue via WhatsApp",
  "Yerini ayırt": "Reserve your place",
@@ -616,5 +615,9 @@
  "Etkinlik bugün": "Today",
  "Yarın": "Tomorrow",
  "{a} gün kaldı": "{a} days to go",
- "Duyuruyu kapat": "Close announcement"
+ "Duyuruyu kapat": "Close announcement",
+ "WhatsApp’tan ayırt": "Reserve on WhatsApp",
+ "Asistanla ayırt": "Reserve via chat",
+ "Sitedeki asistanla ayırt": "Reserve via our chat assistant",
+ "Aynur Tümen 20 Aralık Pazar günü Antalya'da. Saat, yer ve katılım bilgisi için WhatsApp'tan ya da sitedeki asistanımıza yazın; yerinizi oradan ayırtabilirsiniz.": "Aynur Tümen will be in Antalya on Sunday, 20 December. For the time, venue and how to join, message us on WhatsApp or our chat assistant here on the site; you can reserve your place there."
 }

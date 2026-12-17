@@ -4,6 +4,20 @@
 
 ---
 
+## Aşama 11 – Duyuru bağlantısı düzeltildi, asistanla yer ayırtma (17.12.2026)
+**İstek:** Cem: Üst şeritteki "Yerini ayırt"a basınca etkinlik kartı menünün altında kalıyordu. Yer ayırtma yalnız WhatsApp'tan değil sitedeki yapay zekâ asistanıyla konuşarak da yapılabilsin.
+
+**Yapılanlar:**
+- `css/site.css`: `scroll-padding-top` (şerit varken 9,5rem, yokken 6,5rem); hedef kart kısa süre altın parlamayla vurgulanıyor (`.event:target`).
+- Etkinlik kartı ve ana sayfa bandına ikinci düğme: "Asistanla ayırt" / "Sitedeki asistanla ayırt" (`chatAskBtn`, `data-chat-ask`). Sohbet penceresini açar ve hazır yer ayırtma mesajını (sayfa dilinde) gönderir. Sohbet kapalıysa (SOHBET_KAPALI, anahtar yok) düğme çıkmaz.
+- `js/sohbet.js`: `[data-chat-ask]` tıklamalarını dinler.
+- `app/lib/asistan.php` `bilgi()`: saati belli olmayan etkinlikte asistan saat uydurmasın diye "(saat ve adres henüz duyurulmadı; ekip bildirecek)"; öne çıkan etkinlikte açıklama ve "yer ayırtmak isteyenin adını ve telefonunu al, devret (kayıt)" notu. Asistan zaten ad + telefon alınca ekibe "Kayıt isteği (web sohbeti)" bildirimi gönderiyor.
+- Etkinlik açıklaması WhatsApp ve sitedeki asistanı birlikte anıyor; EN/RU/DE güncellendi, yeni düğme metinleri çevrildi.
+
+**Değişen dosyalar:** css/site.css, js/sohbet.js, app/views/pages.php, app/lib/asistan.php, app/vitrin.json, app/locales/{en,ru,de}.json, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; yerelde (1915 px ve 390 px) şeride tıklayınca kart menünün altında tam görünüyor; "Asistanla ayırt" sohbeti açıp mesajı gönderiyor (yanıt sahte API ile denendi). Canlıda kontrol edilecek.
+
 ## Aşama 10 – Antalya 20 Aralık etkinliği öne çıkarıldı (17.12.2026)
 **İstek:** Cem: Aynur Hanım'ın "Antalya 20 Aralık – Aynur Tümen ile Aile Dizimi" görselini siteye ekle, etkinlik takvimine koy, ekstra öne çıkar. Örnek "Anne çalışması: anneyle barışmak" (20 Aralık, online) kaldırılsın.
 
