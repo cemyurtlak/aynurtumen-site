@@ -22,13 +22,17 @@
     "name": "Çift dizimi",
     "short": "Partnerlerin kendi aile sistemlerinden ilişkiye taşıdıklarına birlikte baktığımız çalışma.",
     "duration": 60,
-    "price": 6000,
+    "price": 15000,
     "modes": [
       "online",
       "yuzyuze"
     ],
     "group": "dizim",
-    "bookable": true
+    "bookable": true,
+    "prices": {
+      "online": 15000,
+      "yuzyuze": 15000
+    }
   },
   {
     "id": "kocluk",

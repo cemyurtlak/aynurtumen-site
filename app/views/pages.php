@@ -816,6 +816,8 @@ function bilgi_body(): string {
       'İlk seansta sizi zorlayan dinamikler belirlenir ve bir yol haritası çizilir.',
       'Dinamiklerin içeriğine göre 1-2 seans daha gerekebilir. Seanslar arasında belli bir süre beklemek gerekmez.',
       'Belirlenen saatte Aynur Tümen’i WhatsApp’tan görüntülü arayarak seansınızı başlatırsınız.'])
+    . feeCard('Çift dizimi', 'Online · WhatsApp görüntülü görüşme', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('15.000 TL')]], [
+      'Partnerlerin kendi aile sistemlerinden ilişkiye taşıdıklarına birlikte baktığımız çalışma.'])
     . feeCard('Online grup aile dizimi', 'Online · Zoom · 4 saat', [['Açılımcı', $T('6.500 TL')], ['Temsilci / izleyici', $T('3.500 TL')]], [
       'Gündüz grubu: 10.00-14.00, akşam grubu: 20.00-24.00.',
       'Açılımcı sayısı sınırlıdır.',
@@ -831,6 +833,9 @@ function bilgi_body(): string {
       'Kayıttan sonraki 24 saat içinde ödeme yapılmazsa kayıt talebi iptal olur.'])
     . feeCard('Bireysel aile dizimi seansı', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('15.000 TL')]], [
       'İlk seansta dinamikler belirlenir ve yol haritası çizilir; gerekirse 1-2 seans daha yapılır.',
+      'Konum bilgisi randevunuz kesinleştikten sonra paylaşılır.'])
+    . feeCard('Çift dizimi', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('15.000 TL')]], [
+      'Partnerlerin kendi aile sistemlerinden ilişkiye taşıdıklarına birlikte baktığımız çalışma.',
       'Konum bilgisi randevunuz kesinleştikten sonra paylaşılır.'])
     . feeCard('Yaşam koçluğu seansı', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('10.000 TL')]], [
       'İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu konularında bire bir seans.',

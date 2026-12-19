@@ -4,6 +4,15 @@
 
 ---
 
+## Aşama 17 – Çift dizimi ücreti (19.12.2026)
+**İstek:** Cem: Çift dizimi 15.000 TL; Zoom grup temsilci ücreti 3.500 TL (değişmedi).
+
+**Yapılanlar:** services.json çift dizimi online ve yüz yüze 15.000 TL (önceden 6.000). /bilgi sayfasına online ve yüz yüze "Çift dizimi" kartları eklendi (asistan da buradan okur). Zoom temsilci 3.500 TL olarak kaldı.
+
+**Değişen dosyalar:** app/data/services.json, app/views/pages.php, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; /bilgi yerelde kontrol edildi; [icerik] etiketiyle yayınlandı.
+
 ## Aşama 16 – Güncel ücretler, yaşam koçluğu ve bilinçaltı dönüşüm seansı (19.12.2026)
 **İstek:** Cem güncel ücretleri verdi (hepsi 1 saat): aile dizimi yüz yüze bireysel 15.000, yüz yüze grup açılımcı 15.000, yüz yüze grup temsilci 5.500, online bireysel 6.500, Zoom grup 6.500 (4 saat); yaşam koçluğu (ilişki, ebeveyn, öğrenci) online 6.500 / yüz yüze 10.000; bilinçaltı dönüşüm seansı online 6.500 / yüz yüze 10.000.
 
