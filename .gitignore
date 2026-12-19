@@ -22,3 +22,10 @@ app/data/indexnow-son.txt
 app/data/spam-engel.json
 app/data/spam-kullanim.json
 app/data/spam-ornek.json
+# Ödeme ve üyelik (kişisel veri, yalnız sunucuda tutulur)
+app/data/siparisler.json
+app/data/uyeler.json
+app/data/odeme-log.txt
+app/data/uyelik-tick.txt
+app/data/uye-giris-*.txt
+app/data/odeme-esik-*.txt

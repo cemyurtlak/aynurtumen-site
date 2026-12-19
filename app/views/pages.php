@@ -784,14 +784,19 @@ function page_yasal(): string {
 
   {$_(pageHead('Yasal metinler', '', 'Yasal metinler'))}
   <section><div class="wrap narrow prose legal">
-    <nav class="chips"><a href="#kvkk">KVKK</a><a href="#cerez">Çerezler</a><a href="#iade">İptal ve erteleme</a></nav>
+    <nav class="chips"><a href="#kvkk">KVKK</a><a href="#cerez">Çerezler</a><a href="#onbilgi">Ön bilgilendirme</a><a href="#mesafeli">Mesafeli satış sözleşmesi</a><a href="#uyelik">Üyelik koşulları</a><a href="#iade">İptal ve iade</a></nav>
     <h2 id="kvkk">KVKK aydınlatma metni</h2>
-    <p>Kişisel verileriniz (ad, soyad, telefon, e-posta ve randevu bilgileri) randevunuzun ve etkinlik kaydınızın yürütülmesi, sizinle iletişim kurulması ve yasal yükümlülüklerin yerine getirilmesi amacıyla, 6698 sayılı Kanun'a uygun olarak işlenir. Randevu talebiniz WhatsApp üzerinden iletildiğinde, mesajlaşma WhatsApp altyapısında gerçekleşir. Online görüşmeler için görüntülü görüşme altyapısı kullanılır. Kanun'un 11. maddesindeki haklarınız için iletişim sayfasındaki kanallardan başvurabilirsiniz.</p>
+    <p>Kişisel verileriniz (ad, soyad, telefon, e-posta ve randevu bilgileri) randevunuzun ve etkinlik kaydınızın yürütülmesi, sizinle iletişim kurulması ve yasal yükümlülüklerin yerine getirilmesi amacıyla, 6698 sayılı Kanun'a uygun olarak işlenir. Randevu talebiniz WhatsApp üzerinden iletildiğinde, mesajlaşma WhatsApp altyapısında gerçekleşir. Online görüşmeler için görüntülü görüşme altyapısı kullanılır. Kartla yapılan ödemelerde kart bilgileriniz bu sitede işlenmez ve saklanmaz; ödeme, TCMB lisanslı ödeme kuruluşu PayTR tarafından alınır ve ödemenin yapılabilmesi için ad, e-posta, telefon ve sipariş tutarı PayTR ile paylaşılır. Üyelik hesabı açtığınızda ad, e-posta, telefon ve üyelik bilgileriniz üyeliğin yürütülmesi için saklanır; hesabınızın silinmesini istediğinizde bilgileriniz yasal saklama süreleri dışında silinir. Kanun'un 11. maddesindeki haklarınız için iletişim sayfasındaki kanallardan başvurabilirsiniz.</p>
     <h2 id="cerez">Çerez politikası</h2>
     <p>Sitenin çalışması için zorunlu çerezler ve izninizle ziyaret istatistiği çerezleri kullanılır. Tercihinizi tarayıcınızdan çerezleri silerek değiştirebilirsiniz.</p>
+{$_(yasal_satis())}
 
-    <h2 id="iade">İptal ve erteleme</h2>
-    <ul><li>Randevunuzu ertelemek ya da iptal etmek için en geç 24 saat önce WhatsApp’tan yazmanız yeterlidir.</li><li>Etkinlik ve kamp kaydınızda bir değişiklik olursa yine WhatsApp’tan haber vermeniz yeterlidir.</li></ul>
+    <h2 id="iade">İptal ve iade</h2>
+    <ul><li>Randevunuzu ertelemek ya da iptal etmek için en geç 24 saat önce WhatsApp’tan yazmanız yeterlidir. Seans saatinden 24 saat öncesine kadar yapılan iptallerde ödediğiniz ücretin tamamı iade edilir ya da seansınız yeni bir tarihe ertelenir.</li>
+      <li>Seans saatine 24 saatten az kala yapılan iptallerde ve seansa katılınmadığında ücret iade edilmez; zorunlu durumlarda ekibin uygunluğuna göre bir defaya mahsus erteleme yapılabilir.</li>
+      <li>Grup çalışması, etkinlik ve kamplarda etkinlik tarihinden 7 gün öncesine kadar yapılan iptallerde ücretin tamamı iade edilir; daha sonra yapılan iptallerde iade yapılmaz, kaydınız sonraki bir tarihe aktarılabilir.</li>
+      <li>Aylık üyelik ve dijital içeriklerde cayma hakkı bulunmaz; otomatik yenilemeyi istediğiniz zaman kapatabilirsiniz.</li>
+      <li>İadeler, ödemenin yapıldığı karta 14 gün içinde yapılır; tutarın hesabınıza yansıma süresi bankanıza bağlıdır.</li></ul>
   </div></section>
 HTML;
   return layout(['title' => 'Yasal Metinler', 'path' => '/yasal', 'body' => $body, 'noindex' => true]);
@@ -871,7 +876,7 @@ function page_randevu(array $query): string {
     <div class="wizard" id="wizard" data-i18n-live
       data-services='{$_(esc($svcJson))}'
       data-events='{$_(esc($evJson))}'
-      data-pre-service="{$_(esc($query['hizmet'] ?? ''))}" data-pre-event="{$_(esc($query['etkinlik'] ?? ''))}" data-pay="wa" data-wa="{$_(form_wa_on() ? '1' : '0')}" data-mail="{$_(mail_on() ? '1' : '0')}" data-wa-icon="{$_(esc(WA_ICON))}">
+      data-pre-service="{$_(esc($query['hizmet'] ?? ''))}" data-pre-event="{$_(esc($query['etkinlik'] ?? ''))}" data-pay-modes="{$_(Odeme::on() && !Odeme::esikAsildi() ? implode(',', Odeme::ayar()['kartlaSekiller']) : '')}" data-wa="{$_(form_wa_on() ? '1' : '0')}" data-mail="{$_(mail_on() ? '1' : '0')}" data-wa-icon="{$_(esc(WA_ICON))}">
       <ol class="steps-bar" aria-label="Adımlar"><li>Çalışma</li><li>Görüşme şekli</li><li>Tarih ve saat</li><li>Bilgilerin</li><li>Özet</li></ol>
       <div class="wizard-body" aria-live="polite"></div>
       <div class="wizard-nav"><button class="btn btn-line" type="button" data-back>Geri</button><button class="btn btn-violet" type="button" data-next>Devam et</button></div>

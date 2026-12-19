@@ -154,7 +154,9 @@ $body
       <li><a href="/yazilar">Yazılar</a></li>
       <li><a href="/hakkinda">Hakkında ve basında</a></li>
       <li><a href="/galeri">Fotoğraf galerisi</a></li>
-      <li><a href="/iletisim">İletişim</a></li></ul></div>
+      <li><a href="/iletisim">İletişim</a></li>{$_(Uye::satista() ? '
+      <li><a href="/uyelik">Aylık üyelik</a></li>
+      <li><a href="/uye/giris">Üye girişi</a></li>' : '')}</ul></div>
     <div><h3>Takip edin</h3><ul class="social">
       {$_($socialLi('instagram', 'Instagram · 212 bin'))}
       {$_($socialLi('youtube', 'YouTube'))}
@@ -166,8 +168,9 @@ $body
   <div class="wrap footer-bottom">
     <span>© $year Aynur Tümen</span>
     <span class="footer-credit">Web tasarım: <a href="https://alfalen.com/?utm_source=aynurtumen&amp;utm_medium=footer" target="_blank" rel="noopener">Alfalen</a></span>
-    <span><a href="/yasal#kvkk">KVKK</a><a href="/yasal#cerez">Çerez politikası</a><a href="/yasal#iade">İptal ve erteleme</a></span>
-  </div>
+    <span><a href="/yasal#kvkk">KVKK</a><a href="/yasal#cerez">Çerez politikası</a><a href="/yasal#mesafeli">Mesafeli satış sözleşmesi</a><a href="/yasal#iade">İptal ve iade</a></span>
+  </div>{$_(Odeme::saticiTamam() ? '
+  <div class="wrap footer-legal">' . OFF . satici_satir() . ON . '</div>' : '')}
 </footer>
 {$_($chat)}
 <div class="cookie" data-cookie hidden role="dialog" aria-label="Çerez tercihi">

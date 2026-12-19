@@ -3,7 +3,7 @@
 function admin_when($iso): string { return $iso ? intl_fmt(strtotime((string)$iso), 'tr-TR', 'dMMMMHHmm') : '—'; }
 
 function admin_shell(string $body, ?string $tab = null): string {
-  $tabs = [['randevular', 'Randevular'], ['etkinlikler', 'Etkinlikler'], ['hizmetler', 'Hizmetler ve ücretler'], ['mesajlar', 'Mesajlar']];
+  $tabs = [['randevular', 'Randevular'], ['odemeler', 'Ödemeler'], ['uyeler', 'Üyeler'], ['etkinlikler', 'Etkinlikler'], ['hizmetler', 'Hizmetler ve ücretler'], ['mesajlar', 'Mesajlar']];
   $nav = $tab ? join_map($tabs, fn($x) => '<a href="/admin/' . $x[0] . '"' . ($x[0] === $tab ? ' aria-current="page"' : '') . '>' . $x[1] . '</a>') : '';
   return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Yönetim paneli · Aynur Tümen</title><link rel="stylesheet" href="/css/site.css?v=' . asset_version() . '"></head>
   <body class="admin"><header class="admin-top"><div class="wrap admin-top-in"><b>Aynur Tümen · Yönetim</b><nav>' . $nav . '<a href="/" target="_blank">Siteyi aç</a>' . ($tab ? '<a href="/admin/cikis">Çıkış</a>' : '') . '</nav></div></header>
@@ -130,4 +130,42 @@ function admin_messages(): string {
     $engHtml = '<h2>Engelli adresler (' . count($eng) . ')</h2><p class="muted">Spam gönderen adreslerden gelen form mesajları bildirim göndermeden kaydedilir, sohbet asistanı çalışmaz. Engel ' . (int)(env('SPAM_ENGEL_GUN') ?: 30) . ' gün sonra kendiliğinden kalkar.</p><ul>' . $engHtml . '</ul>';
   }
   return admin_shell('<h1>Mesajlar</h1>' . ($list ? join_map($list, fn($m) => '<article class="msg ' . (!empty($m['read']) ? '' : 'msg-new') . '"' . (!empty($m['spam']) ? ' style="opacity:.7"' : '') . '><header><b>' . esc($m['name']) . '</b> · ' . esc($m['topic']) . ' · <small>' . intl_fmt(strtotime($m['at']), 'tr-TR', 'dMyHms') . '</small></header>' . $spam($m) . '<p>' . esc($m['message']) . '</p><small>' . esc($m['email']) . ' ' . ($m['phone'] ? '· ' . esc($m['phone']) : '') . '</small> <form method="post" action="/admin/mesajlar/sil" style="display:inline" onsubmit="return confirm(\'Bu mesaj silinsin mi? Kimseye bildirim gitmez, geri alınamaz.\')"><input type="hidden" name="k" value="' . esc(msg_key($m)) . '"><button class="btn btn-line btn-xs" type="submit">Sil</button></form></article>') : '<p class="muted">Mesaj yok.</p>') . $engHtml, 'mesajlar');
+}
+
+/* ---------- Ödemeler ---------- */
+const SIPARIS_DURUM = ['bekliyor' => 'Ödeme bekleniyor', 'odendi' => 'Ödendi', 'basarisiz' => 'Başarısız', 'iade' => 'İade edildi'];
+const SIPARIS_TUR = ['randevu' => 'Randevu / etkinlik', 'uyelik' => 'Üyelik', 'uyelik-yenileme' => 'Üyelik yenileme', 'kitap' => 'Kitap'];
+function admin_odemeler(?string $not = null): string {
+  $l = array_reverse(Store::read('siparisler', []));
+  $l = array_values(array_filter($l, fn($s) => $s['durum'] !== 'bekliyor' || time() - strtotime($s['createdAt']) < 86400)); // yarım kalan eski denemeler gizlenir
+  $toplam = array_sum(array_map(fn($s) => $s['durum'] === 'odendi' && gmdate('Y-m', strtotime($s['paidAt'] ?? $s['createdAt'])) === gmdate('Y-m') ? ($s['tahsil'] ?? $s['kurus']) : 0, $l)) / 100;
+  $row = fn($s) => '<tr><td>' . admin_when($s['paidAt'] ?? $s['createdAt']) . '<br><small>' . esc($s['id']) . '</small></td>'
+    . '<td>' . esc(SIPARIS_TUR[$s['tur']] ?? $s['tur']) . '<br><small>' . esc($s['urun']) . '</small></td>'
+    . '<td>' . esc($s['ad']) . '<br><small>' . esc($s['tel']) . ' · ' . esc($s['email']) . '</small></td>'
+    . '<td><b>' . tl(($s['tahsil'] ?? $s['kurus']) / 100) . '</b>' . (!empty($s['bildirim']['test_mode']) && $s['bildirim']['test_mode'] === '1' ? '<br><small>TEST</small>' : '') . '</td>'
+    . '<td><span class="status status-' . esc($s['durum']) . '">' . (SIPARIS_DURUM[$s['durum']] ?? esc($s['durum'])) . '</span>' . (!empty($s['bildirim']['failed_reason_msg']) ? '<br><small>' . esc($s['bildirim']['failed_reason_msg']) . '</small>' : '') . '</td>'
+    . '<td>' . ($s['durum'] === 'odendi' ? '<form method="post" action="/admin/odemeler/' . esc($s['id']) . '/iade" onsubmit="return confirm(\'' . tl(($s['tahsil'] ?? $s['kurus']) / 100) . ' kartına iade edilsin mi? Bu işlem geri alınamaz.\')"><button class="btn btn-line btn-xs">İade et</button></form>' : '') . '</td></tr>';
+  $oa = Odeme::ayar(); $yil = Odeme::yilToplam();
+  $esikSatir = '<p class="muted">Bu yıl kartla tahsilat: <b>' . tl($yil) . '</b> / eşik ' . tl($oa['yillikEsik']) . ' (%' . number_format($oa['yillikEsik'] > 0 ? $yil / $oa['yillikEsik'] * 100 : 0, 1, ',', '.') . '). Kartla ödenen: ' . esc(implode(', ', array_map(fn($x) => $x === 'online' ? 'online hizmetler ve üyelik' : 'yüz yüze', $oa['kartlaSekiller']))) . '.</p>';
+  $durum = Odeme::on() ? (Odeme::esikAsildi() ? '<p class="form-error">Yıllık eşiğe ulaşıldı: kartla ödeme yıl sonuna kadar kapalı.</p>' : '<p class="muted">Kartla ödeme <b>açık</b>' . (Odeme::test() === '1' ? ' (deneme modu)' : '') . (Odeme::otomatik() ? ' · üyelik otomatik yenileme açık' : ' · üyelik otomatik yenileme kapalı') . '.</p>') . $esikSatir
+    : '<p class="form-error">Kartla ödeme kapalı: ' . (!Odeme::anahtarVar() ? 'PayTR bilgileri (PAYTR_MERCHANT_ID / KEY / SALT) app/ayarlar.env dosyasına yazılmadı. ' : '') . (!Odeme::saticiTamam() ? 'Satıcı bilgileri (unvan ve adres; şirketse vergi dairesi ve no) settings.json dosyasında eksik.' : '') . '</p>';
+  $tablo = $l ? '<div class="table-wrap"><table class="admin-table"><thead><tr><th>Zaman</th><th>Ürün</th><th>Kişi</th><th>Tutar</th><th>Durum</th><th></th></tr></thead><tbody>' . join_map($l, $row) . '</tbody></table></div>' : '<p class="muted">Henüz ödeme yok.</p>';
+  return admin_shell(($not ? '<p class="form-error">' . esc($not) . '</p>' : '') . '<div class="admin-stats"><div><b>' . tl($toplam) . '</b><span>bu ay tahsil edilen</span></div></div><h1>Ödemeler</h1>' . $durum . $tablo, 'odemeler');
+}
+
+/* ---------- Üyeler ---------- */
+function admin_uyeler(?string $link = null): string {
+  $l = Uye::hepsi();
+  usort($l, fn($a, $b) => strcmp($b['createdAt'], $a['createdAt']));
+  $aktif = count(array_filter($l, fn($u) => Uye::erisim($u)));
+  $row = function ($u) {
+    $ab = $u['abonelik'] ?? null;
+    $d = !$ab ? '<span class="status">Ödeme yapmadı</span>' : (Uye::erisim($u) ? '<span class="status status-confirmed">Aktif · ' . date('d.m.Y', Uye::bitis($u)) . '</span>' . (!empty($ab['otomatik']) ? '<br><small>Otomatik yenileme açık</small>' : '<br><small>Otomatik yenileme kapalı</small>') : '<span class="status status-cancelled">Bitti · ' . date('d.m.Y', Uye::bitis($u)) . '</span>');
+    return '<tr><td>' . esc($u['ad']) . '<br><small>' . esc($u['tel']) . ' · ' . esc($u['email']) . '</small></td><td>' . admin_when($u['createdAt']) . '</td><td>' . $d . '</td><td><div class="actions">'
+      . '<form method="post" action="/admin/uyeler/' . esc($u['id']) . '/uzat" onsubmit="return confirm(\'Üyelik ' . Uye::ayar()['gun'] . ' gün uzatılsın mı? (Havale ile ödeme vb. için; karttan ücret alınmaz)\')"><button class="btn btn-violet btn-xs">' . Uye::ayar()['gun'] . ' gün ekle</button></form>'
+      . '<form method="post" action="/admin/uyeler/' . esc($u['id']) . '/sifre"><button class="btn btn-line btn-xs">Şifre yenileme linki</button></form></div></td></tr>';
+  };
+  $tablo = $l ? '<div class="table-wrap"><table class="admin-table"><thead><tr><th>Üye</th><th>Kayıt</th><th>Üyelik</th><th></th></tr></thead><tbody>' . join_map($l, $row) . '</tbody></table></div>' : '<p class="muted">Henüz üye yok.</p>';
+  $lk = $link ? '<div class="sum-box"><p>Bu bağlantıyı üyeye WhatsApp’tan gönderin (2 gün geçerli):</p><p><input class="copy-input" value="' . esc($link) . '" readonly onclick="this.select()"></p></div>' : '';
+  return admin_shell('<div class="admin-stats"><div><b>' . $aktif . '</b><span>aktif üye</span></div><div><b>' . count($l) . '</b><span>toplam hesap</span></div></div><h1>Üyeler</h1>' . $lk . $tablo, 'uyeler');
 }

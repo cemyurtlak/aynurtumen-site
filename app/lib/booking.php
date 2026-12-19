@@ -1,6 +1,7 @@
 <?php
 // Randevu mantığı: uygun saatler, kayıt oluşturma, WhatsApp mesajı, onay.
-// Sitede satın alma yok: kayıt "talep" olarak tutulur, bilgiler hazır bir WhatsApp mesajı olarak açılır.
+// Ödeme kapalıysa kayıt "talep" olarak tutulur, bilgiler WhatsApp'a gider. Ödeme açıksa (Odeme::on) kayıt 30 dk "pending" ayrılır,
+// PayTR'de ödeme başarılı olunca kendiliğinden onaylanır (Odeme::isle → Booking::confirm).
 final class Booking {
   const TZ = '+03:00'; // Türkiye yaz/kış saati uygulamıyor
   const HOLD_MINUTES = 30;
@@ -47,6 +48,12 @@ final class Booking {
     return $out;
   }
 
+  // Ücret: hizmette görüşme şekline göre ayrı fiyat olabilir ("prices": {"online": 6500, "yuzyuze": 15000})
+  static function price(array $svc, ?string $mode): float {
+    if ($mode && isset($svc['prices'][$mode]) && $svc['prices'][$mode] !== null) return (float)$svc['prices'][$mode];
+    return (float)($svc['price'] ?? 0);
+  }
+
   static function seatsLeft(array $ev): int {
     $taken = count(array_filter(self::active(), fn($b) => ($b['eventId'] ?? null) === $ev['id']));
     return max(0, (int)$ev['capacity'] - $taken);
@@ -59,7 +66,7 @@ final class Booking {
     $email = trim((string)($in['email'] ?? ''));
     if (mb_strlen($name) < 3) $errors['name'] = 'Ad ve soyadınızı yazın.';
     if (strlen(preg_replace('/\D/', '', $phone)) < 10) $errors['phone'] = 'Telefon numaranızı 05xx xxx xx xx biçiminde yazın.';
-    if ((mail_on() || $email !== '') && !preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]+$/u', $email)) $errors['email'] = 'Geçerli bir e-posta adresi yazın.';
+    if ((mail_on() || Odeme::on() || $email !== '') && !preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]+$/u', $email)) $errors['email'] = 'Geçerli bir e-posta adresi yazın.';
     if (empty($in['kvkk'])) $errors['kvkk'] = 'Devam etmek için KVKK aydınlatma metnini onaylayın.';
     $item = null; $start = $duration = $mode = $price = null; $eventId = null;
     if (!empty($in['eventId'])) {
@@ -78,9 +85,11 @@ final class Booking {
         $slot = null;
         foreach (self::slotsFor((string)($in['date'] ?? ''), $svc['id']) as $x) if ($x['time'] === ($in['time'] ?? null) && $x['free']) $slot = $x;
         if (!$slot) $errors['time'] = 'Seçtiğiniz saat artık uygun değil, lütfen başka bir saat seçin.';
-        else { $item = ['id' => $svc['id'], 'name' => $svc['name']]; $start = $slot['start']; $duration = $svc['duration']; $price = $svc['price'] ?? 0; }
+        else { $item = ['id' => $svc['id'], 'name' => $svc['name']]; $start = $slot['start']; $duration = $svc['duration']; $price = self::price($svc, $mode); }
       }
     }
+    $pay = Odeme::odenebilir($mode) && (float)$price > 0; // ücretli ve ödeme açık: kayıt ödeme beklerken 30 dk ayrılır, ödeme gelince onaylanır
+    if ($pay && empty($in['agree'])) $errors['agree'] = 'Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onaylayın.';
     if ($errors) return ['errors' => $errors];
     $b = [
       'id' => rand_hex(5), 'key' => rand_hex(12),
@@ -89,7 +98,7 @@ final class Booking {
       'name' => $name, 'phone' => $phone, 'email' => $email, 'note' => mb_substr((string)($in['note'] ?? ''), 0, 1000),
       'marketing' => !empty($in['marketing']),
       'lang' => in_array($in['lang'] ?? '', I18n::LANGS, true) ? $in['lang'] : 'tr',
-      'status' => 'request',
+      'status' => $pay ? 'pending' : 'request',
       'createdAt' => self::nowIso(),
     ];
     Store::update('bookings', [], function ($list) use ($b) { $list[] = $b; return $list; });

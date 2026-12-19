@@ -750,3 +750,37 @@ html.duyuru-var{scroll-padding-top:9.5rem}
 @keyframes hedefParla{0%,35%{box-shadow:0 0 0 4px var(--gold),0 0 40px 6px rgba(240,194,106,.55)}100%{box-shadow:0 0 0 2px var(--gold),var(--shadow)}}
 .event-cta .btn .ico,.spot .btn .ico{width:1.1em;height:1.1em}
 @media (max-width:760px){.event-cta{flex-wrap:wrap;justify-content:flex-start}}
+
+/* ---------- Ödeme, üyelik ve üye alanı ---------- */
+.pay-sec{padding:clamp(2rem,4vw,3.5rem) 0}
+.pay-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2rem;align-items:start}
+.pay-sum h2{font-size:1.35rem;margin-bottom:.8rem}
+.pay-sum .trust{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+.pay-sum .trust span{font-size:.75rem;padding:.25rem .6rem;border-radius:999px;background:var(--mist,#F4EEFB);color:var(--violet-ink,#2D1D63);font-weight:700}
+.pay-test{margin-top:.8rem;padding:.6rem .8rem;border-radius:.6rem;background:#FFF4D6;color:#6B4B00;font-weight:700;font-size:.85rem}
+.pay-frame{background:#fff;border-radius:var(--r-l,1.2rem);padding:.5rem;box-shadow:var(--shadow)}
+.card-form{background:#fff;border-radius:var(--r-l,1.2rem);padding:clamp(1.2rem,3vw,2rem);box-shadow:var(--shadow)}
+.card-form .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem}
+@media (max-width:860px){.pay-grid{grid-template-columns:1fr}.pay-main{order:-1}}
+.uyelik-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem;align-items:start}
+.uyelik-kart{background:linear-gradient(150deg,var(--night-2),var(--violet-ink));color:#fff;border-radius:var(--r-l,1.2rem);padding:clamp(1.5rem,3.5vw,2.5rem);box-shadow:0 30px 70px -35px rgba(0,0,0,.7)}
+.uyelik-kart a:not(.btn){color:var(--gold)}
+.uyelik-kart .muted,.uyelik-kart .small{color:#D9CFF2}
+.uyelik-fiyat{display:flex;align-items:baseline;gap:.5rem;margin-bottom:1rem}
+.uyelik-fiyat b{font-family:var(--serif,inherit);font-size:clamp(2.4rem,5vw,3.2rem);color:#fff}
+.uyelik-fiyat span{color:#D9CFF2}
+.uyelik-liste{list-style:none;padding:0;margin:0 0 1.5rem;display:grid;gap:.55rem}
+.uyelik-liste li{padding-left:1.6rem;position:relative}
+.uyelik-liste li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:800}
+.uyelik-form .check span{color:#E9DDFF}
+@media (max-width:860px){.uyelik-grid{grid-template-columns:1fr}}
+.uye-form{max-width:30rem}
+.hesap{display:grid;gap:1.5rem}
+.hesap .sum-box form{display:inline-block;margin:.4rem .4rem 0 0}
+.uye-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1rem;margin:1rem 0 2rem}
+.uye-kart{display:flex;flex-direction:column;gap:.3rem;padding:1.2rem 1.3rem;border-radius:var(--r-m,.9rem);background:#fff;box-shadow:var(--shadow);text-decoration:none;color:inherit}
+.uye-kart small{color:var(--muted,#6b6585)}
+.uye-kart.is-soon{opacity:.65}
+.footer-legal{font-size:.78rem;opacity:.7;padding-bottom:1.2rem}
+.copy-input{width:100%;font:inherit;padding:.5rem}
+.status-odendi{background:#DFF5E6;color:#14532D}.status-basarisiz{background:#FDE2E2;color:#7F1D1D}.status-iade{background:#EEE;color:#333}.status-bekliyor{background:#FFF4D6;color:#6B4B00}

@@ -52,6 +52,7 @@ Calendar::tick();
 Translate::tick();
 YaziCeviri::tick();
 Asistan::tick();
+later([Uye::class, 'tick']); // üyelik yenileme ve hatırlatma (saatte bir)
 
 // Yönetim paneli oturumu
 function admin_ok(): bool {
@@ -62,6 +63,8 @@ function admin_ok(): bool {
   }
   return !empty($_SESSION['admin']) && $_SESSION['admin'] > time();
 }
+// Giriş/kayıt sonrası dönülecek sayfa (yalnız site içi adresler)
+function uye_sonra(): string { $s = (string)($_POST['sonra'] ?? $_GET['sonra'] ?? '/uye'); return preg_match('#^/[a-z0-9/_-]*$#', $s) ? $s : '/uye'; }
 function need_admin(): bool { if (admin_ok()) return true; redirect('/admin'); return false; }
 
 $m = [];
@@ -166,6 +169,14 @@ switch (true) {
     $r = Booking::create(body());
     if (isset($r['errors'])) { json_out(['errors' => $r['errors']], 400); break; }
     $b = $r['booking'];
+    if ($b['status'] === 'pending') { // ödemeye yönlendir
+      $in = body();
+      $s = Odeme::olustur(['tur' => 'randevu', 'ref' => $b['id'], 'ad' => $b['name'], 'email' => $b['email'] ?: ('musteri+' . $b['id'] . '@aynurtumen.com.tr'), 'tel' => $b['phone'],
+        'urun' => $b['itemName'] . ' · ' . Booking::fmtDate($b['start']), 'tutar' => $b['price'], 'lang' => $b['lang'],
+        'onay' => ['at' => gmdate('Y-m-d\TH:i:s\Z'), 'ip' => (string)($_SERVER['REMOTE_ADDR'] ?? ''), 'surum' => SOZLESME_SURUM]]);
+      Store::update('bookings', [], fn($l) => array_map(fn($x) => $x['id'] === $b['id'] ? array_merge($x, ['siparis' => $s['id']]) : $x, $l));
+      json_out(['redirect' => "/odeme/{$s['id']}?k={$s['key']}"]); break;
+    }
     later(fn() => Booking::requested($b));
     // Asistan ayarlıysa bilgiler doğrudan ekibin WhatsApp'ına gider; ziyaretçinin WhatsApp'ı açılmaz
     if (form_wa_on() && Booking::notifyTeam($b)) { json_out(['redirect' => "/randevu/talep/{$b['id']}?k={$b['key']}&g=1"]); break; }
@@ -195,6 +206,87 @@ switch (true) {
     $b = Booking::find($m[1], (string)($_GET['k'] ?? ''));
     if (!$b || $b['status'] !== 'confirmed' || empty($b['meeting'])) { html(page_message('Görüşme bulunamadı', 'Bağlantı hatalı ya da randevu iptal edilmiş olabilir. Onay e-postanızdaki bağlantıyı kullanın.'), 404); break; }
     html(page_gorusme($b)); break;
+
+  /* ---------- Ödeme (PayTR) ---------- */
+  case $route === 'POST /odeme/bildirim':
+    // PayTR sunucusundan gelir: oturum yok, yanıt yalnızca "OK"
+    $ok = Odeme::anahtarVar() && Odeme::bildirim($_POST);
+    header('Content-Type: text/plain; charset=utf-8');
+    if (!$ok) { http_response_code(400); echo 'PAYTR notification failed'; break; }
+    echo 'OK'; break;
+  case $method === 'GET' && (bool)preg_match('#^/odeme/sonuc/(\w+)$#', $path, $m):
+    header('X-Robots-Tag: noindex');
+    $s = Odeme::bul($m[1], (string)($_GET['k'] ?? ''));
+    $s ? html(page_odemeSonuc($s, !empty($_GET['h']))) : html(page_notFound(), 404); break;
+  case $method === 'GET' && (bool)preg_match('#^/odeme/(\w+)$#', $path, $m):
+    header('X-Robots-Tag: noindex');
+    $s = Odeme::bul($m[1], (string)($_GET['k'] ?? ''));
+    if (!$s || !Odeme::on()) { html(page_notFound(), 404); break; }
+    if ($s['durum'] !== 'bekliyor') { redirect("/odeme/sonuc/{$s['id']}?k={$s['key']}"); break; }
+    if (time() - strtotime($s['createdAt']) > 30 * 60) { html(page_message('Ödeme süresi doldu', 'Bu ödeme bağlantısının süresi doldu. Lütfen kaydınızı yeniden oluşturun.'), 410); break; }
+    $ip = (string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '');
+    if ($s['api'] === 'direkt') {
+      $u = Uye::bul($s['ref']);
+      html(page_odemeKart($s, Odeme::direktForm($s, $ip, $u['abonelik']['utoken'] ?? null))); break;
+    }
+    $t = Odeme::iframeToken($s, $ip);
+    html(page_odeme($s, $t['token'] ?? null, $t['hata'] ?? null)); break;
+
+  /* ---------- Üyelik ---------- */
+  case $route === 'GET /uyelik': html(page_uyelik(Uye::aktif())); break;
+  case $route === 'POST /uyelik/basla':
+    $u = Uye::aktif();
+    if (!$u) { redirect('/uye/giris?sonra=/uyelik', 303); break; }
+    if (!Uye::satista()) { redirect('/uyelik', 303); break; }
+    if (empty($_POST['agree']) || empty($_POST['dijital'])) { html(page_uyelik($u, 'Devam etmek için iki onay kutusunu da işaretleyin.'), 400); break; }
+    $s = Uye::siparis($u, (string)($_SERVER['REMOTE_ADDR'] ?? ''), I18n::lang());
+    redirect("/odeme/{$s['id']}?k={$s['key']}", 303); break;
+  case $route === 'GET /uye/kayit': if (Uye::aktif()) { redirect('/hesap'); break; } html(page_uyeForm('kayit', [], [], uye_sonra())); break;
+  case $route === 'POST /uye/kayit':
+    if (!empty($_POST['website'])) { redirect('/', 303); break; }
+    $r = Uye::kaydol($_POST);
+    if (isset($r['hata'])) { html(page_uyeForm('kayit', $_POST, $r['hata'], uye_sonra()), 400); break; }
+    Uye::girisYap($r['uye']);
+    if (form_wa_on()) later(fn() => Asistan::team('👤 Yeni hesap', $r['uye']['ad'] . ' · ' . $r['uye']['tel'], 'E-posta: ' . $r['uye']['email'] . "
+Henüz ödeme yapmadı."));
+    redirect(uye_sonra(), 303); break;
+  case $route === 'GET /uye/giris': if (Uye::aktif()) { redirect(uye_sonra()); break; } html(page_uyeForm('giris', [], [], uye_sonra())); break;
+  case $route === 'POST /uye/giris':
+    $fk = DATA_DIR . '/uye-giris-' . substr(hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? '')), 0, 12) . '.txt';
+    $fails = is_file($fk) ? json_decode((string)file_get_contents($fk), true) : [0, 0];
+    if ($fails[0] >= 8 && time() - $fails[1] < 900) { html(page_uyeForm('giris', $_POST, ['Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.'], uye_sonra()), 429); break; }
+    $u = Uye::dogrula((string)($_POST['email'] ?? ''), (string)($_POST['sifre'] ?? ''));
+    if (!$u) { file_put_contents($fk, json_encode([$fails[0] + 1, time()])); html(page_uyeForm('giris', $_POST, ['E-posta ya da şifre hatalı.'], uye_sonra()), 401); break; }
+    @unlink($fk);
+    Uye::girisYap($u);
+    redirect(uye_sonra(), 303); break;
+  case $route === 'GET /uye/cikis': Uye::cikis(); redirect('/'); break;
+  case $route === 'GET /uye/sifre-unuttum': html(page_sifre('unuttum')); break;
+  case $route === 'POST /uye/sifre-unuttum':
+    if (($u = Uye::epostaIle((string)($_POST['email'] ?? ''))) && mail_on() && ($link = Uye::yenilemeLinki($u['id'])))
+      later(fn() => Mailer::send($u['email'], 'Şifre yenileme', '<p>Merhaba ' . esc($u['ad']) . ',</p><p>Yeni şifre belirlemek için: <a href="' . esc($link) . '">' . esc($link) . '</a></p><p>Bağlantı 2 gün geçerlidir. Bu isteği siz yapmadıysanız bu e-postayı yok sayın.</p>'));
+    html(page_sifre('unuttum', ['gonderildi' => true])); break;
+  case $route === 'GET /uye/sifre':
+    $u = Uye::yenilemeGecerli((string)($_GET['u'] ?? ''), (string)($_GET['t'] ?? ''));
+    $u ? html(page_sifre('yeni', ['u' => $u['id'], 't' => (string)$_GET['t']])) : html(page_message('Bağlantı geçersiz', 'Şifre yenileme bağlantısının süresi dolmuş ya da hatalı. Yeniden isteyin.'), 410); break;
+  case $route === 'POST /uye/sifre':
+    $u = Uye::yenilemeGecerli((string)($_POST['u'] ?? ''), (string)($_POST['t'] ?? ''));
+    if (!$u) { html(page_message('Bağlantı geçersiz', 'Şifre yenileme bağlantısının süresi dolmuş ya da hatalı. Yeniden isteyin.'), 410); break; }
+    if (mb_strlen((string)($_POST['sifre'] ?? '')) < 8) { html(page_sifre('yeni', ['u' => $u['id'], 't' => (string)$_POST['t'], 'hata' => 'Şifre en az 8 karakter olmalı.']), 400); break; }
+    Uye::sifreDegistir($u['id'], (string)$_POST['sifre']);
+    Uye::girisYap(Uye::bul($u['id']));
+    redirect('/hesap', 303); break;
+  case $route === 'GET /hesap':
+    $u = Uye::aktif();
+    $u ? html(page_hesap($u)) : redirect('/uye/giris?sonra=/hesap'); break;
+  case $route === 'POST /hesap/yenileme':
+    $u = Uye::aktif();
+    if ($u) Uye::otomatikAyarla($u['id'], ($_POST['ac'] ?? '') === '1');
+    redirect('/hesap', 303); break;
+  case $route === 'GET /uye':
+    $u = Uye::aktif();
+    if (!$u) { redirect('/uye/giris?sonra=/uye'); break; }
+    Uye::erisim($u) ? html(page_uyeAlani($u)) : redirect('/uyelik'); break;
 
   /* ---------- Yönetim paneli ---------- */
   case $route === 'GET /admin': admin_ok() ? redirect('/admin/randevular') : html(admin_login()); break;
@@ -245,6 +337,24 @@ switch (true) {
     $k = (string)($_POST['k'] ?? '');
     if ($k !== '') Store::update('messages', [], fn($l) => array_values(array_filter($l, fn($x) => msg_key($x) !== $k)));
     redirect('/admin/mesajlar', 303); break;
+  case $route === 'GET /admin/odemeler': if (need_admin()) html(admin_odemeler()); break;
+  case $method === 'POST' && (bool)preg_match('#^/admin/odemeler/(\w+)/iade$#', $path, $m):
+    if (!need_admin()) break;
+    $r = Odeme::iade($m[1]);
+    $r['ok'] ? redirect('/admin/odemeler', 303) : html(admin_odemeler('İade yapılamadı: ' . $r['msg']), 400); break;
+  case $route === 'GET /admin/uyeler': if (need_admin()) html(admin_uyeler()); break;
+  case $method === 'POST' && (bool)preg_match('#^/admin/uyeler/(\w+)/sifre$#', $path, $m):
+    if (need_admin()) html(admin_uyeler(Uye::yenilemeLinki($m[1]))); break;
+  case $method === 'POST' && (bool)preg_match('#^/admin/uyeler/(\w+)/uzat$#', $path, $m):
+    if (!need_admin()) break;
+    $gun = Uye::ayar()['gun'];
+    Uye::guncelle($m[1], function ($x) use ($gun) {
+      $taban = max(time(), Uye::bitis($x) ?? 0);
+      $x['abonelik'] = array_merge((array)($x['abonelik'] ?? []), ['durum' => 'aktif', 'bitis' => gmdate('Y-m-d\TH:i:s\Z', $taban + $gun * 86400), 'manuel' => gmdate('Y-m-d\TH:i:s\Z')]);
+      $x['abonelik']['otomatik'] = $x['abonelik']['otomatik'] ?? false;
+      return $x;
+    });
+    redirect('/admin/uyeler', 303); break;
   case $route === 'GET /admin/etkinlikler': if (need_admin()) html(admin_events($base)); break;
   case $route === 'POST /admin/takvim/yenile': if (!need_admin()) break; Calendar::refresh(); redirect('/admin/etkinlikler', 303); break;
   case $route === 'POST /admin/baglantilar':
@@ -309,7 +419,7 @@ switch (true) {
   /* ---------- SEO dosyaları ---------- */
   case $route === 'GET /robots.txt':
     header('Content-Type: text/plain; charset=utf-8');
-    echo "User-agent: *\nDisallow: /admin\nDisallow: /randevu/\nDisallow: /gorusme/\nDisallow: /odeme/\nDisallow: /takvim/\nSitemap: $base/sitemap.xml\n"; break;
+    echo "User-agent: *\nDisallow: /admin\nDisallow: /randevu/\nDisallow: /gorusme/\nDisallow: /odeme/\nDisallow: /uye/\nDisallow: /hesap\nDisallow: /takvim/\nSitemap: $base/sitemap.xml\n"; break;
   case $route === 'GET /' . (include APP_DIR . '/indexnow-key.php') . '.txt':
     // IndexNow doğrulama dosyası (Bing, Yandex vb. bu anahtarla bildirimleri doğrular)
     header('Content-Type: text/plain; charset=utf-8'); echo include APP_DIR . '/indexnow-key.php'; break;

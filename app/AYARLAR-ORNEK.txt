@@ -61,3 +61,21 @@ ASISTAN_BILDIRIM_HEDEF=
 # SPAM_BILDIRIM_EPOSTA=cemyurtlak@gmail.com   spam engellenince e-postanın gideceği adres
 # SPAM_EPOSTA=0           spam e-postasını kapatır
 # SPAM_EPOSTA_GUNLUK=20   günde en fazla kaç spam e-postası
+
+# ---------- Kartla ödeme (PayTR) ----------
+# PayTR Mağaza Paneli > Bilgi sayfasındaki üç bilgi. Üçü de girilmeden ve
+# settings.json "satici" bölümü (unvan, adres, vergi dairesi, vergi no)
+# doldurulmadan sitede kartla ödeme ve üyelik satışı görünmez.
+PAYTR_MERCHANT_ID=
+PAYTR_MERCHANT_KEY=
+PAYTR_MERCHANT_SALT=
+# 1 = deneme modu (kart çekilmez). Canlıya geçince 0 yapın.
+PAYTR_TEST_MODE=1
+# 1 = acil durumda kartla ödemeyi geçici olarak kapatır
+ODEME_KAPALI=0
+# 1 = taksit seçeneği gösterilir (varsayılan: tek çekim)
+ODEME_TAKSIT=0
+# 1 = üyelik her ay karttan otomatik yenilenir. PayTR "Kart Saklama" ve
+# "Tekrarlayan ödeme (Non3D)" yetkilerini onayladıktan sonra açın.
+# 0 iken üye her ay kendisi öder, bitişten 3 gün önce hatırlatma gider.
+UYELIK_OTOMATIK=0

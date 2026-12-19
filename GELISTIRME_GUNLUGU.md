@@ -4,6 +4,38 @@
 
 ---
 
+## Aşama 15 – Ödeme 20/B'ye uyarlandı: bireysel satıcı, yalnız online, yıllık eşik (19.12.2026)
+**İstek:** Cem: Aynur Hanım vergi levhasız, GVK mük. 20/B sosyal içerik üreticisi istisna belgesiyle PayTR'ye bireysel başvurdu (Sanal POS + Abonelik, ref 1F7Y9Z7566098043). Limited şirket ileride kurulacak. "Web sitesinde güncellenecek bir şey varsa güncelleyelim."
+
+**Yapılanlar:**
+- Satıcı tipi: settings.json `satici.tip` = `bireysel` (vergi dairesi/no gerekmez, unvan "Aynur Tümen") ya da `sirket` (vergi dairesi/no zorunlu). Alt bilgi ve sözleşmelerdeki satıcı satırı vergi no yoksa onu göstermiyor. Adres boş: doldurulmadan kartla ödeme açılmaz.
+- Yalnız online kartla: settings.json `odeme.kartlaSekiller: ["online"]`. 20/B yalnız internet üzerinden verilen hizmetleri kapsadığı için yüz yüze seans ve fiziksel etkinlik kaydı eskisi gibi WhatsApp'la alınır; online seans ve üyelik kartla ödenir. Randevu sihirbazı (`data-pay-modes`) seçilen biçime göre ödeme ya da WhatsApp adımını gösterir.
+- Yıllık eşik: `odeme.yillikEsik` (4.500.000 TL; 20/B sınırı 2026'da 5.300.000 TL). Bu yılki gerçek (test olmayan, iade düşülmüş) tahsilat %90'a gelince ve eşikte ekibe WhatsApp ve e-posta (cemyurtlak@gmail.com) gider; eşikte kartla ödeme, üyelik satışı ve otomatik yenileme yıl sonuna kadar kapanır. Panel "Ödemeler" sekmesi yıl toplamını ve eşiği gösteriyor.
+- Randevu özetindeki "Taksit seçenekleri" rozeti kaldırıldı (varsayılan tek çekim).
+
+**Değişen dosyalar:** app/lib/odeme.php, app/lib/booking.php, app/lib/uye.php, app/views/odeme.php, app/views/pages.php, app/views/admin.php, js/booking.js, app/data/settings.json, .gitignore, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP ve JS sözdizimi temiz. Yerelde sahte anahtarla: online seans ödemeye yönlendi, yüz yüze seans WhatsApp'a düştü; eşik 9.000 TL yapılınca bir ödeme sonrası eşik aşıldı, sihirbazda kartla ödeme ve üyelik satışı kapandı, panel uyarı gösterdi, günlüğe ESIK kaydı düştü. Şirket (ikinci PayTR mağazası) desteği henüz yok; şirket kurulunca eklenecek.
+
+## Aşama 14 – Kartla ödeme (PayTR) ve aylık ücretli üyelik (19.12.2026)
+**İstek:** Cem: PayTR'ye başvurulacak (şahıs, vergi levhası var). Satılacaklar: eğitim, danışmanlık, seans, dijital kitap (çoğaltılmaması için önlem). Ücretli üyelik: örneğin 10.000 TL'ye 1 ay boyunca tüm eğitim videoları ve dijital kitaplar. Üyelik her ay otomatik çekilsin; seans ücreti randevu alınırken hemen ödensin. Kitaplar: Aşk Kodları, Para Kodları, Cinsel Kodlar (PDF'ler sonra gelecek, katalog gibi sayfa çevirmeli okuyucu, indirilemez). Videolar henüz çekilmedi.
+
+**Yapılanlar:**
+- `app/lib/odeme.php` (Odeme): sipariş kaydı `app/data/siparisler.json`; PayTR iFrame (tek çekim, `ODEME_TAKSIT=1` ile taksit), Direkt API kart saklama formu, saklı karttan tekrarlayan çekim, kart listesi, iade; bildirim (`POST /odeme/bildirim`) imza doğrulamalı ve tekrar gelen bildirimi yok sayar; günlük `app/data/odeme-log.txt`.
+- `app/lib/uye.php` (Uye): üye hesabı (`app/data/uyeler.json`, şifre hash'li), giriş/çıkış, şifre yenileme bağlantısı, aynı anda tek cihaz, giriş denemesi sınırı (15 dk'da 8). Üyelik ödemesi bitiş tarihini 30 gün uzatır. `Uye::tick()` saatte bir: otomatik yenilemede bitişe 1 günden az kala karttan çeker (en çok 3 deneme, başarısızsa ekibe bildirim), otomatik değilse bitişten 3 gün önce e-posta hatırlatması.
+- `app/views/odeme.php`: ödeme sayfası, kart formu, sonuç sayfası, /uyelik satış sayfası, üye kayıt/giriş/şifre, /hesap (otomatik yenilemeyi aç/kapat), /uye üye alanı (video ve kitap kartları, şimdilik "Yakında"), ön bilgilendirme formu, mesafeli satış sözleşmesi, üyelik koşulları (`SOZLESME_SURUM`).
+- Randevu: kartla ödeme açıkken sihirbaz sözleşme onayı ister, randevu "ödeme bekleniyor" olarak tutulur, ödeme sayfasına yönlenir; ödeme gelince randevu onaylanır (30 dk içinde ödenmezse yer boşa çıkar). Hizmetlerde yüz yüze/online için ayrı fiyat (`prices`) desteklenir.
+- /yasal: KVKK'ya PayTR ve üyelik eklendi; "İptal ve iade" yeniden yazıldı (öneri, Cem onayı bekliyor).
+- Panel: "Ödemeler" (bu ay tahsilat, iade düğmesi) ve "Üyeler" (elle süre ekleme, şifre yenileme bağlantısı) sekmeleri.
+- Alt bilgi: mesafeli satış bağlantısı, satıcı bilgileri satırı, üyelik ve üye girişi bağlantıları (yalnız ödeme açıkken).
+- `app/icerik/egitimler.json` (boş) ve `kitaplar.json` (3 kitap, "yakında"). settings.json: `satici` (boş) ve `uyelik` (10.000 TL / 30 gün).
+- AYARLAR-ORNEK: PAYTR_*, PAYTR_TEST_MODE, ODEME_KAPALI, ODEME_TAKSIT, UYELIK_OTOMATIK. .gitignore: sipariş, üye ve günlük dosyaları. EN/RU/DE çevirileri.
+- **Kapalı başlar:** PayTR bilgileri ve satıcı bilgileri girilmeden ödeme, üyelik satışı ve ilgili bağlantılar görünmez; site eskisi gibi çalışır.
+
+**Değişen dosyalar:** app/lib/odeme.php (yeni), app/lib/uye.php (yeni), app/views/odeme.php (yeni), app/icerik/*.json (yeni), app/lib/booking.php, app/router.php, app/bootstrap.php, app/cron.php, app/views/pages.php, app/views/layout.php, app/views/admin.php, js/booking.js, css/site.css, app/data/settings.json, app/locales/*.json, app/AYARLAR-ORNEK.txt, .gitignore, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz. Yerelde sahte anahtarlarla uçtan uca: randevu onaysız reddedildi, onaylı randevu ödemeye yönlendi ve yer tutuldu; sahte imzalı bildirim reddedildi, doğru imzalı bildirim randevuyu onayladı, ikinci bildirim yok sayıldı; üye kaydı, iki onay kutusu, kart formu (PayTR'ye gider), ödeme bildirimi sonrası üye alanı açıldı; ikinci cihazdan girişte ilk oturum kapandı; panel sekmeleri çalıştı. PayTR sunucusuna bu ortamdan erişilemediği için gerçek token alma ve tekrarlayan çekim, mağaza açılınca deneme modunda denenmeli (özellikle bildirimde `utoken` gelip gelmediği).
+
 ## Aşama 13 – Antalya etkinliğinin yeri: Konyaaltı (17.12.2026)
 **İstek:** Cem: Etkinlik için "Konyaaltı bölgesinde" yazılsın; tam yeri soran olursa asistan, tam adresin WhatsApp'tan iletişim kurulunca iletileceğini söylesin.
 

@@ -63,5 +63,30 @@
     "pages": 216,
     "year": 2026,
     "isbn": "9786258594539"
+  },
+  "satici": {
+    "tip": "bireysel",
+    "unvan": "Aynur Tümen",
+    "adres": "",
+    "vergiDairesi": "",
+    "vergiNo": "",
+    "mersis": "",
+    "eposta": "",
+    "telefon": "0530 730 77 61",
+    "kep": "",
+    "_not": "tip: bireysel (GVK mük. 20/B istisna belgesi, vergi levhası yok) ya da sirket (vergi dairesi ve no zorunlu). Adres doldurulmadan kartla ödeme açılmaz."
+  },
+  "uyelik": {
+    "acik": true,
+    "ucret": 10000,
+    "gun": 30,
+    "ad": "Aylık üyelik"
+  },
+  "odeme": {
+    "kartlaSekiller": [
+      "online"
+    ],
+    "yillikEsik": 4500000,
+    "_not": "kartlaSekiller: kartla ödenebilen biçimler (20/B yalnız internet üzerinden verilen hizmetleri kapsar). yillikEsik: bu yılki kartla tahsilat bu tutara ulaşınca kartla ödeme yıl sonuna kadar kapanır, %90'da ve eşikte ekibe haber gider (20/B sınırı 2026'da 5.300.000 TL)."
   }
 }
