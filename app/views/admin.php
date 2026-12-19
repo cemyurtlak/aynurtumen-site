@@ -108,10 +108,10 @@ function admin_events(string $base = ''): string {
 
 function admin_services(): string {
   $list = Store::read('services', []);
-  return admin_shell('<h1>Hizmetler</h1><p class="muted">Süre ve açıklamalar sitede ve randevu ekranında hemen güncellenir. Ücretler sitede gösterilmez; yalnızca kayıt için tutulur.</p>
+  return admin_shell('<h1>Hizmetler</h1><p class="muted">Süre ve açıklamalar sitede ve randevu ekranında hemen güncellenir. Online ücret, kartla ödeme açıkken randevuda tahsil edilir. Ücretlerin bilgilendirme sayfasındaki karşılığı ayrıca güncellenir.</p>
   <form class="form admin-form" method="post" action="/admin/hizmetler">
     ' . join_map($list, fn($x) => '<fieldset class="svc-edit"><legend>' . esc($x['name']) . '</legend>
-      <div class="row"><label>Ücret (₺)<input type="number" min="0" name="price_' . $x['id'] . '" value="' . ($x['price'] ?? '') . '" ' . (!empty($x['bookable']) ? '' : 'disabled') . '></label><label>Süre (dakika)<input type="number" min="0" name="duration_' . $x['id'] . '" value="' . ($x['duration'] ?? '') . '" ' . (!empty($x['bookable']) ? '' : 'disabled') . '></label></div>
+      <div class="row">' . (!empty($x['bookable']) ? join_map($x['modes'], fn($m) => '<label>' . ($m === 'online' ? 'Online ücret (₺)' : 'Yüz yüze ücret (₺)') . '<input type="number" min="0" name="price_' . $x['id'] . '_' . $m . '" value="' . ($x['prices'][$m] ?? $x['price'] ?? '') . '"></label>') : '<label>Ücret (₺)<input type="number" disabled></label>') . '<label>Süre (dakika)<input type="number" min="0" name="duration_' . $x['id'] . '" value="' . ($x['duration'] ?? '') . '" ' . (!empty($x['bookable']) ? '' : 'disabled') . '></label></div>
       <label>Kısa açıklama<textarea name="short_' . $x['id'] . '" rows="2">' . esc($x['short']) . '</textarea></label></fieldset>') . '
     <button class="btn btn-violet">Kaydet</button>
   </form>', 'hizmetler');

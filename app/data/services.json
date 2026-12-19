@@ -4,14 +4,18 @@
     "name": "Bireysel aile dizimi",
     "short": "Kendi konunuzla bire bir, derin bir çalışma: ilişki, para, ebeveyn, kayıp ve tekrar eden döngüler.",
     "duration": 60,
-    "price": 4500,
+    "price": 6500,
     "modes": [
       "online",
       "yuzyuze"
     ],
     "group": "dizim",
     "bookable": true,
-    "featured": true
+    "featured": true,
+    "prices": {
+      "online": 6500,
+      "yuzyuze": 15000
+    }
   },
   {
     "id": "cift-dizimi",
@@ -28,10 +32,31 @@
   },
   {
     "id": "kocluk",
-    "name": "Koçluk seansı",
-    "short": "İlişki ve evlilik, aile ve ergen, kariyer ve öğrenci, spiritüel koçluk.",
+    "name": "Yaşam koçluğu seansı",
+    "short": "İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu.",
     "duration": 60,
-    "price": 3000,
+    "price": 6500,
+    "modes": [
+      "online",
+      "yuzyuze"
+    ],
+    "group": "kocluk",
+    "bookable": true,
+    "prices": {
+      "online": 6500,
+      "yuzyuze": 10000
+    }
+  },
+  {
+    "id": "bilincalti-donusum",
+    "name": "Bilinçaltı dönüşüm seansı",
+    "short": "Tekrar eden duygu ve davranış kalıplarının bilinçaltındaki kaynağıyla çalışılan bire bir seans.",
+    "duration": 60,
+    "price": 6500,
+    "prices": {
+      "online": 6500,
+      "yuzyuze": 10000
+    },
     "modes": [
       "online",
       "yuzyuze"

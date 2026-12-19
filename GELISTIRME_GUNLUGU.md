@@ -4,6 +4,19 @@
 
 ---
 
+## Aşama 16 – Güncel ücretler, yaşam koçluğu ve bilinçaltı dönüşüm seansı (19.12.2026)
+**İstek:** Cem güncel ücretleri verdi (hepsi 1 saat): aile dizimi yüz yüze bireysel 15.000, yüz yüze grup açılımcı 15.000, yüz yüze grup temsilci 5.500, online bireysel 6.500, Zoom grup 6.500 (4 saat); yaşam koçluğu (ilişki, ebeveyn, öğrenci) online 6.500 / yüz yüze 10.000; bilinçaltı dönüşüm seansı online 6.500 / yüz yüze 10.000.
+
+**Yapılanlar:**
+- `app/data/services.json`: bireysel aile dizimi `prices` online 6.500 / yüz yüze 15.000; "Koçluk seansı" → "Yaşam koçluğu seansı" (ilişki, ebeveyn, öğrenci koçluğu) online 6.500 / yüz yüze 10.000; yeni "Bilinçaltı dönüşüm seansı" (randevu alınabilir, online 6.500 / yüz yüze 10.000). Çift dizimi değişmedi (ücreti Cem'e soruldu).
+- /bilgi (WhatsApp asistanı da ücretleri buradan okur): online ve yüz yüze kartlar yeni ücretlerle; yüz yüze grup temsilci 5.500; Zoom grup kartına "4 saat"; yaşam koçluğu ve bilinçaltı dönüşüm kartları eklendi.
+- Panel "Hizmetler": her hizmette online ve yüz yüze ücret ayrı girilebiliyor (`prices`).
+- EN/RU/DE çevirileri.
+
+**Değişen dosyalar:** app/data/services.json, app/views/pages.php, app/views/admin.php, app/router.php, app/locales/{en,ru,de}.json, GELISTIRME_GUNLUGU.md, CLAUDE.md
+
+**Test durumu:** PHP sözdizimi temiz; /bilgi dört dilde, panel hizmet ücretleri yerelde kontrol edildi. services.json PANEL listesinde olduğu için [icerik] etiketiyle yayınlandı (sunucudaki eski kopya yedeklenir).
+
 ## Aşama 15 – Ödeme 20/B'ye uyarlandı: bireysel satıcı, yalnız online, yıllık eşik (19.12.2026)
 **İstek:** Cem: Aynur Hanım vergi levhasız, GVK mük. 20/B sosyal içerik üreticisi istisna belgesiyle PayTR'ye bireysel başvurdu (Sanal POS + Abonelik, ref 1F7Y9Z7566098043). Limited şirket ileride kurulacak. "Web sitesinde güncellenecek bir şey varsa güncelleyelim."
 

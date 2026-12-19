@@ -812,21 +812,30 @@ function feeCard(string $title, string $meta, array $fees, array $notes): string
 function bilgi_body(): string {
   $_ = fn($x) => $x;
   $T = fn($x) => OFF . $x . ON; // tutarlar her dilde aynı yazılır
-  $online = feeCard('Bireysel seans', 'Online · WhatsApp görüntülü görüşme', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('6.500 TL')]], [
+  $online = feeCard('Bireysel aile dizimi seansı', 'Online · WhatsApp görüntülü görüşme', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('6.500 TL')]], [
       'İlk seansta sizi zorlayan dinamikler belirlenir ve bir yol haritası çizilir.',
       'Dinamiklerin içeriğine göre 1-2 seans daha gerekebilir. Seanslar arasında belli bir süre beklemek gerekmez.',
       'Belirlenen saatte Aynur Tümen’i WhatsApp’tan görüntülü arayarak seansınızı başlatırsınız.'])
-    . feeCard('Online grup aile dizimi', 'Online · Zoom', [['Açılımcı', $T('6.500 TL')], ['Temsilci / izleyici', $T('3.500 TL')]], [
+    . feeCard('Online grup aile dizimi', 'Online · Zoom · 4 saat', [['Açılımcı', $T('6.500 TL')], ['Temsilci / izleyici', $T('3.500 TL')]], [
       'Gündüz grubu: 10.00-14.00, akşam grubu: 20.00-24.00.',
       'Açılımcı sayısı sınırlıdır.',
-      'Açılımcı olarak katılanlar bir sonraki çalışmaya temsilci olarak ücretsiz katılabilir.']);
-  $yuz = feeCard('Grup aile dizimi', 'Yüz yüze · İstanbul · 11.00-18.00', [['Açılımcı', $T('15.000 TL')], ['Temsilci / katılımcı', $T('7.500 TL')]], [
+      'Açılımcı olarak katılanlar bir sonraki çalışmaya temsilci olarak ücretsiz katılabilir.'])
+    . feeCard('Yaşam koçluğu seansı', 'Online · İlişki, ebeveyn ve öğrenci koçluğu', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('6.500 TL')]], [
+      'İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu konularında bire bir seans.'])
+    . feeCard('Bilinçaltı dönüşüm seansı', 'Online', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('6.500 TL')]], [
+      'Tekrar eden duygu ve davranış kalıplarının bilinçaltındaki kaynağıyla çalışılan bire bir seans.']);
+  $yuz = feeCard('Grup aile dizimi', 'Yüz yüze · İstanbul · 11.00-18.00', [['Açılımcı', $T('15.000 TL')], ['Temsilci / katılımcı', $T('5.500 TL')]], [
       'Bir tam gün boyunca 8 açılımcıya çalışma yapılır. Açılımcılar seçtikleri konuda kendilerine özel dizim yapar; temsilciler çalışmalarda rol alarak ortak alandan faydalanır.',
       'Gün içindeki açık büfe yiyecek ve içecek ikramı ücrete dahildir. Ücretler bir günlük katılım içindir.',
       'Tarihler etkinlikler sayfasında duyurulur. Tam adres kayıttan sonra iletilir.',
       'Kayıttan sonraki 24 saat içinde ödeme yapılmazsa kayıt talebi iptal olur.'])
-    . feeCard('Bireysel seans', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('15.000 TL')]], [
+    . feeCard('Bireysel aile dizimi seansı', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('15.000 TL')]], [
       'İlk seansta dinamikler belirlenir ve yol haritası çizilir; gerekirse 1-2 seans daha yapılır.',
+      'Konum bilgisi randevunuz kesinleştikten sonra paylaşılır.'])
+    . feeCard('Yaşam koçluğu seansı', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('10.000 TL')]], [
+      'İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu konularında bire bir seans.',
+      'Konum bilgisi randevunuz kesinleştikten sonra paylaşılır.'])
+    . feeCard('Bilinçaltı dönüşüm seansı', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('10.000 TL')]], [
       'Konum bilgisi randevunuz kesinleştikten sonra paylaşılır.']);
   $body = <<<HTML
 

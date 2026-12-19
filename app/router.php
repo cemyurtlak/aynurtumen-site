@@ -385,6 +385,10 @@ Henüz ödeme yapmadı."));
     $p = $_POST;
     Store::update('services', [], fn($l) => array_map(function ($x) use ($p) {
       if (isset($p['price_' . $x['id']]) && $p['price_' . $x['id']] !== '') $x['price'] = (int)$p['price_' . $x['id']];
+      foreach ((array)($x['modes'] ?? []) as $m) if (isset($p['price_' . $x['id'] . '_' . $m]) && $p['price_' . $x['id'] . '_' . $m] !== '') {
+        $x['prices'][$m] = (int)$p['price_' . $x['id'] . '_' . $m];
+        if ($m === 'online' || !in_array('online', $x['modes'], true)) $x['price'] = $x['prices'][$m];
+      }
       if (!empty($p['duration_' . $x['id']])) $x['duration'] = (int)$p['duration_' . $x['id']];
       if (!empty($p['short_' . $x['id']])) $x['short'] = (string)$p['short_' . $x['id']];
       return $x;
