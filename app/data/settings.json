@@ -77,10 +77,11 @@
     "_not": "tip: bireysel (GVK mük. 20/B istisna belgesi, vergi levhası yok) ya da sirket (vergi dairesi ve no zorunlu). Adres doldurulmadan kartla ödeme açılmaz. 21.12.2026: satışlar şirket adına (Shopier hesabındaki şirket bilgileri)."
   },
   "uyelik": {
-    "acik": true,
+    "acik": false,
     "ucret": 10000,
     "gun": 30,
-    "ad": "Aylık üyelik"
+    "ad": "Aylık üyelik",
+    "_not": "acik: false iken üyelik satışı kapalı (21.12.2026: kitaplar/videolar hazır değil). Açınca Shopier ürünü 54503514 kullanılır."
   },
   "odeme": {
     "kartlaSekiller": [

@@ -4,6 +4,15 @@
 
 ---
 
+## Aşama 20 – Aylık üyelik satışı kapatıldı (21.12.2026)
+**İstek:** Cem: Aylık üyelik şimdilik kapansın; kitaplar ve videolar henüz hazır değil.
+
+**Yapılanlar:** settings.json `uyelik.acik` = false. Sonuç: alt bilgideki "Aylık üyelik" ve "Üye girişi" bağlantıları gizli, /uyelik sayfası "çok yakında" + WhatsApp "Haber ver" düğmesi gösterir, üyelik ödemesi başlatılamaz. Shopier'deki üyelik ürünü (54503514, gizli) duruyor; açınca yeniden kullanılır.
+
+**Değişen dosyalar:** app/data/settings.json, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde /uyelik "çok yakında" gösterdi, üyelik başlatma isteği /uyelik'e geri döndü, alt bilgide üyelik bağlantıları yok.
+
 ## Aşama 19 – Shopier ile kartla ödeme, satıcı şirket (21.12.2026)
 **İstek:** Cem: PayTR bireysel başvuruyu kabul etmedi. Aynur Hanım'ın şirket adına açık Shopier hesabı var; siteye şimdilik Shopier bağlansın. Şirket bilgileriyle PayTR ve iyzico'ya "online eğitim ve bireysel gelişim programları" olarak ayrıca başvurulacak; onaylanan olursa ödeme yöntemi değiştirilecek. Fiyatlar /bilgi sayfasındakiler.
 
