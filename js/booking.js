@@ -30,7 +30,10 @@
   const isEvent = () => st.kind === 'event';
   // Kartla ödeme yalnız data-pay-modes'taki biçimlerde (şu an: online). Diğerlerinde bilgiler WhatsApp'la gider.
   const PAY_MODES = (root.dataset.payModes || '').split(',').filter(Boolean);
-  const payNow = () => !!st.item && PAY_MODES.includes(isEvent() ? (st.item.type === 'online' ? 'online' : 'yuzyuze') : st.mode) && !!price();
+  const PAY_KEYS = (root.dataset.payKeys || '').split(',').filter(Boolean); // Shopier: yalnız ürünü açılmış hizmetler kartla ödenir
+  const SHOPIER = root.dataset.payProvider === 'shopier';
+  const payMode = () => isEvent() ? (st.item.type === 'online' ? 'online' : 'yuzyuze') : st.mode;
+  const payNow = () => !!st.item && PAY_MODES.includes(payMode()) && !!price() && (!SHOPIER || PAY_KEYS.includes(st.item.id + ':' + payMode()));
   const MAIL = root.dataset.mail === '1' || PAY_MODES.length > 0; // e-posta kapalıyken isteğe bağlı; ödemede zorunlu (sözleşme ve dekont e-postayla gider)
   const WA = root.dataset.wa === '1'; // bilgiler doğrudan ekibe gider, ziyaretçinin WhatsApp'ı açılmaz
   // Görüşme şekline göre ücret (online / yüz yüze farklı olabilir)

@@ -4,6 +4,23 @@
 
 ---
 
+## Aşama 19 – Shopier ile kartla ödeme, satıcı şirket (21.12.2026)
+**İstek:** Cem: PayTR bireysel başvuruyu kabul etmedi. Aynur Hanım'ın şirket adına açık Shopier hesabı var; siteye şimdilik Shopier bağlansın. Şirket bilgileriyle PayTR ve iyzico'ya "online eğitim ve bireysel gelişim programları" olarak ayrıca başvurulacak; onaylanan olursa ödeme yöntemi değiştirilecek. Fiyatlar /bilgi sayfasındakiler.
+
+**Yapılanlar:**
+- Shopier'de 5 gizli (yalnız linkle açılan), dijital ürün açıldı: bireysel aile dizimi online 6.500 TL (54503433), çift dizimi online 15.000 TL (54503459), yaşam koçluğu online 6.500 TL (54503469), bilinçaltı dönüşüm online 6.500 TL (54503493), aylık üyelik 30 gün 10.000 TL (54503514). Ürünlerde "sipariş notu" alanı danışandan sitedeki ödeme kodunu ister. Shopier hesabında geliştirici modu açıldı (kişisel erişim anahtarı iki adımlı doğrulama istediği için oluşturulamadı; gerekmedi).
+- Site Shopier'i ikinci ödeme sağlayıcısı olarak tanıyor (`Odeme::saglayici()`): `SHOPIER_OSB_KULLANICI` / `SHOPIER_OSB_SIFRE` (sunucudaki ayarlar.env) + settings.json `odeme.shopier.urunler`. PayTR anahtarları da girilirse `odeme.saglayici` hangisinin kullanılacağını seçer.
+- Ödeme sayfası (Shopier): sipariş özeti, kopyalanabilir ödeme kodu (AT…), "Shopier'de öde" düğmesi; sayfa 5 sn'de bir durumu sorar (/odeme/durum/…), ödeme gelince onay sayfasına geçer.
+- Shopier Otomatik Sipariş Bildirimi: POST /odeme/shopier-bildirim (imza: HMAC-SHA256(res + kullanıcı, şifre), yanıt "success"). Eşleme önce sipariş notundaki ödeme koduyla, yoksa aynı e-posta + aynı tutar (son 3 gün). Aynı bildirim ikinci kez işlenmez (`app/data/shopier-osb.json`). Eşleşmeyen ödeme ekibe WhatsApp + e-postayla bildirilir; eksik tutar uyarısı var.
+- Randevu sihirbazında yalnız Shopier ürünü olan hizmet + biçimler kartla ödenir (şu an online seanslar); diğerleri eskisi gibi WhatsApp talebi. Ödeme beklerken saat 60 dk ayrılı (önce 30).
+- Üyelik Shopier'de otomatik yenilenmez (mevcut hatırlatma e-postası devam eder). Sözleşme, ön bilgilendirme, KVKK ve iade metinleri sağlayıcıya göre değişiyor (PayTR metinleri aynen duruyor). Sözleşme sürümü 2026-12-21.
+- Satıcı bilgisi şirkete çevrildi: Aynur Tümen Akademi Eğitim ve Danışmanlık Limited Şirketi, Mavi Su Caddesi No:42 Kilyos Sarıyer/İstanbul, Sarıyer VD 7352182522 (Shopier hesabındaki kayıttan; unvanın tam yazımı doğrulanacak). `odeme.yillikEsik` = 0 (20/B sınırı şirkette gerekmez; 0 = sınır yok).
+- Shopier iadesi panelden "İade" ile yalnız kayda işlenir; para Shopier panelinden iade edilir.
+
+**Değişen dosyalar:** app/lib/odeme.php, app/lib/booking.php, app/lib/uye.php, app/router.php, app/views/odeme.php, app/views/pages.php, app/views/admin.php, app/data/settings.json, js/booking.js, css/site.css, .gitignore, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde sahte OSB anahtarlarıyla: online randevu → Shopier ödeme sayfası (doğru ürün linki); yanlış imza 400; e-posta+tutarla eşleşme → sipariş ödendi, randevu onaylandı; aynı bildirim tekrar → işlem yok; eşleşmeyen ödeme → bildirim; farklı e-posta ama notta kod → eşleşti; yüz yüze → WhatsApp talebi; üyelik → 54503514 linki, ödemeyle üye alanı açıldı; yasal sayfa Shopier metinleri. Masaüstü ve mobil ekran görüntüsü kontrol edildi. Canlıda kartla ödeme, OSB anahtarları ayarlar.env'e yazılana ve Shopier tatil modu kapanana kadar kapalı kalır.
+
 ## Aşama 18 – Panelde asistan sohbetleri (21.12.2026)
 **İstek:** Cem: Yükseliş Koleji'nin yönetim panelinde yapay zekâ asistanıyla yapılan konuşmalar görünüyor; aynısı Aynur Tümen'in paneline de eklensin.
 

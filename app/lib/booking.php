@@ -4,7 +4,7 @@
 // PayTR'de ödeme başarılı olunca kendiliğinden onaylanır (Odeme::isle → Booking::confirm).
 final class Booking {
   const TZ = '+03:00'; // Türkiye yaz/kış saati uygulamıyor
-  const HOLD_MINUTES = 30;
+  const HOLD_MINUTES = 60; // ödeme beklerken saat ayrılı kalır (Shopier'de danışan ayrı sayfada ödediği için 60 dk)
   const REQUEST_HOURS = 72; // talep, Aynur Hanım dönene kadar saati bu süre tutar
 
   private static function nowMs(): int { return (int)floor(microtime(true) * 1000); }
@@ -88,7 +88,7 @@ final class Booking {
         else { $item = ['id' => $svc['id'], 'name' => $svc['name']]; $start = $slot['start']; $duration = $svc['duration']; $price = self::price($svc, $mode); }
       }
     }
-    $pay = Odeme::odenebilir($mode) && (float)$price > 0; // ücretli ve ödeme açık: kayıt ödeme beklerken 30 dk ayrılır, ödeme gelince onaylanır
+    $pay = $item && Odeme::odenebilir($mode, $item['id'] . ':' . $mode) && (float)$price > 0; // ücretli ve ödeme açık: kayıt ödeme beklerken 30 dk ayrılır, ödeme gelince onaylanır
     if ($pay && empty($in['agree'])) $errors['agree'] = 'Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onaylayın.';
     if ($errors) return ['errors' => $errors];
     $b = [

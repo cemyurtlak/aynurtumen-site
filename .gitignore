@@ -31,3 +31,4 @@ app/data/uye-giris-*.txt
 app/data/odeme-esik-*.txt
 # Asistan sohbetleri (kişisel veri, yalnız sunucuda)
 app/data/whatsapp/
+app/data/shopier-osb.json

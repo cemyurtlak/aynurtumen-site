@@ -11,7 +11,7 @@ final class Uye {
     return ['ucret' => (float)($u['ucret'] ?? 10000), 'gun' => (int)($u['gun'] ?? 30), 'ad' => (string)($u['ad'] ?? 'Aylık üyelik'), 'acik' => !empty($u['acik'])];
   }
   // Üyelik satışı: ödeme açık ve settings.json > uyelik.acik true ise
-  static function satista(): bool { return Odeme::odenebilir('online') && self::ayar()['acik']; }
+  static function satista(): bool { return Odeme::odenebilir('online', 'uyelik') && self::ayar()['acik']; }
 
   private static function nowIso(): string { return gmdate('Y-m-d\TH:i:s\Z'); }
   static function hepsi(): array { return Store::read('uyeler', []); }
@@ -91,7 +91,7 @@ final class Uye {
   static function siparis(array $u, string $onayIp, string $lang): array {
     $a = self::ayar();
     return Odeme::olustur(['tur' => 'uyelik', 'ref' => $u['id'], 'ad' => $u['ad'], 'email' => $u['email'], 'tel' => $u['tel'], 'urun' => $a['ad'] . ' (' . $a['gun'] . ' gün)',
-      'tutar' => $a['ucret'], 'lang' => $lang, 'api' => Odeme::otomatik() ? 'direkt' : 'iframe',
+      'tutar' => $a['ucret'], 'lang' => $lang, 'api' => Odeme::otomatik() ? 'direkt' : 'iframe', 'shopierUrun' => 'uyelik',
       'onay' => ['at' => self::nowIso(), 'ip' => $onayIp, 'surum' => SOZLESME_SURUM, 'otomatik' => Odeme::otomatik()]]);
   }
 

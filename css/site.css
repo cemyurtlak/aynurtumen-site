@@ -795,3 +795,9 @@ html.duyuru-var{scroll-padding-top:9.5rem}
 .sohbet-u{align-self:flex-end;background:#F4EEFB;border-color:transparent}
 .sohbet-h{align-self:flex-end;background:#FFF4D6;border-color:transparent}
 .sohbet-s{align-self:center;background:transparent;border-style:dashed;font-size:.85rem}
+
+/* Aşama 19: Shopier ödeme sayfası */
+.shopier-steps{margin:0 0 1.5rem;padding-left:1.3rem;display:grid;gap:1rem;line-height:1.6}
+.shopier-steps li::marker{font-weight:700;color:var(--violet,#5b3c88)}
+.pay-code{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.5rem}
+.pay-code code{font-size:1.15rem;font-weight:700;letter-spacing:.04em;padding:.55rem .9rem;border-radius:.6rem;background:rgba(91,60,136,.08);border:1px dashed rgba(91,60,136,.35)}

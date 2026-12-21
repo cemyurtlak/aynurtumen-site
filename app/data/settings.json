@@ -65,16 +65,16 @@
     "isbn": "9786258594539"
   },
   "satici": {
-    "tip": "bireysel",
-    "unvan": "Aynur Tümen",
-    "adres": "",
-    "vergiDairesi": "",
-    "vergiNo": "",
+    "tip": "sirket",
+    "unvan": "Aynur Tümen Akademi Eğitim ve Danışmanlık Limited Şirketi",
+    "adres": "Mavi Su Caddesi No:42, Kilyos, Sarıyer / İstanbul",
+    "vergiDairesi": "Sarıyer",
+    "vergiNo": "7352182522",
     "mersis": "",
     "eposta": "",
     "telefon": "0530 730 77 61",
     "kep": "",
-    "_not": "tip: bireysel (GVK mük. 20/B istisna belgesi, vergi levhası yok) ya da sirket (vergi dairesi ve no zorunlu). Adres doldurulmadan kartla ödeme açılmaz."
+    "_not": "tip: bireysel (GVK mük. 20/B istisna belgesi, vergi levhası yok) ya da sirket (vergi dairesi ve no zorunlu). Adres doldurulmadan kartla ödeme açılmaz. 21.12.2026: satışlar şirket adına (Shopier hesabındaki şirket bilgileri)."
   },
   "uyelik": {
     "acik": true,
@@ -86,7 +86,18 @@
     "kartlaSekiller": [
       "online"
     ],
-    "yillikEsik": 4500000,
-    "_not": "kartlaSekiller: kartla ödenebilen biçimler (20/B yalnız internet üzerinden verilen hizmetleri kapsar). yillikEsik: bu yılki kartla tahsilat bu tutara ulaşınca kartla ödeme yıl sonuna kadar kapanır, %90'da ve eşikte ekibe haber gider (20/B sınırı 2026'da 5.300.000 TL)."
+    "yillikEsik": 0,
+    "_not": "kartlaSekiller: kartla ödenebilen biçimler. yillikEsik: 0 = sınır yok (satıcı şirket; 20/B eşiği yalnız bireysel satıcıda gerekir). saglayici: paytr | shopier (ikisi de tanımlıysa hangisi kullanılacak).",
+    "saglayici": "shopier",
+    "shopier": {
+      "urunler": {
+        "bireysel-dizim:online": "54503433",
+        "cift-dizimi:online": "54503459",
+        "kocluk:online": "54503469",
+        "bilincalti-donusum:online": "54503493",
+        "uyelik": "54503514"
+      },
+      "_not": "Shopier'deki gizli dijital ürün numaraları (shopier.com/<numara>). Fiyatı değiştirirken Shopier'deki ürünün fiyatını da değiştirin. Ürünü olmayan hizmetler kartla değil WhatsApp talebiyle alınır."
+    }
   }
 }

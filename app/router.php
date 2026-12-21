@@ -172,7 +172,7 @@ switch (true) {
     if ($b['status'] === 'pending') { // ödemeye yönlendir
       $in = body();
       $s = Odeme::olustur(['tur' => 'randevu', 'ref' => $b['id'], 'ad' => $b['name'], 'email' => $b['email'] ?: ('musteri+' . $b['id'] . '@aynurtumen.com.tr'), 'tel' => $b['phone'],
-        'urun' => $b['itemName'] . ' · ' . Booking::fmtDate($b['start']), 'tutar' => $b['price'], 'lang' => $b['lang'],
+        'urun' => $b['itemName'] . ' · ' . Booking::fmtDate($b['start']), 'tutar' => $b['price'], 'lang' => $b['lang'], 'shopierUrun' => $b['itemId'] . ':' . $b['mode'],
         'onay' => ['at' => gmdate('Y-m-d\TH:i:s\Z'), 'ip' => (string)($_SERVER['REMOTE_ADDR'] ?? ''), 'surum' => SOZLESME_SURUM]]);
       Store::update('bookings', [], fn($l) => array_map(fn($x) => $x['id'] === $b['id'] ? array_merge($x, ['siparis' => $s['id']]) : $x, $l));
       json_out(['redirect' => "/odeme/{$s['id']}?k={$s['key']}"]); break;
@@ -207,13 +207,22 @@ switch (true) {
     if (!$b || $b['status'] !== 'confirmed' || empty($b['meeting'])) { html(page_message('Görüşme bulunamadı', 'Bağlantı hatalı ya da randevu iptal edilmiş olabilir. Onay e-postanızdaki bağlantıyı kullanın.'), 404); break; }
     html(page_gorusme($b)); break;
 
-  /* ---------- Ödeme (PayTR) ---------- */
+  /* ---------- Ödeme (PayTR / Shopier) ---------- */
+  case $route === 'POST /odeme/shopier-bildirim':
+    // Shopier OSB: oturum yok; başarılıysa yalnızca "success" yazılır
+    header('Content-Type: text/plain; charset=utf-8');
+    if (!Odeme::shopierBildirim($_POST)) { http_response_code(400); echo 'fail'; break; }
+    echo 'success'; break;
   case $route === 'POST /odeme/bildirim':
     // PayTR sunucusundan gelir: oturum yok, yanıt yalnızca "OK"
     $ok = Odeme::anahtarVar() && Odeme::bildirim($_POST);
     header('Content-Type: text/plain; charset=utf-8');
     if (!$ok) { http_response_code(400); echo 'PAYTR notification failed'; break; }
     echo 'OK'; break;
+  case $method === 'GET' && (bool)preg_match('#^/odeme/durum/(\w+)$#', $path, $m):
+    header('X-Robots-Tag: noindex'); header('Cache-Control: no-store');
+    $s = Odeme::bul($m[1], (string)($_GET['k'] ?? ''));
+    $s ? json_out(['durum' => $s['durum']]) : json_out(['durum' => null], 404); break;
   case $method === 'GET' && (bool)preg_match('#^/odeme/sonuc/(\w+)$#', $path, $m):
     header('X-Robots-Tag: noindex');
     $s = Odeme::bul($m[1], (string)($_GET['k'] ?? ''));
@@ -223,7 +232,12 @@ switch (true) {
     $s = Odeme::bul($m[1], (string)($_GET['k'] ?? ''));
     if (!$s || !Odeme::on()) { html(page_notFound(), 404); break; }
     if ($s['durum'] !== 'bekliyor') { redirect("/odeme/sonuc/{$s['id']}?k={$s['key']}"); break; }
-    if (time() - strtotime($s['createdAt']) > 30 * 60) { html(page_message('Ödeme süresi doldu', 'Bu ödeme bağlantısının süresi doldu. Lütfen kaydınızı yeniden oluşturun.'), 410); break; }
+    if (time() - strtotime($s['createdAt']) > Booking::HOLD_MINUTES * 60) { html(page_message('Ödeme süresi doldu', 'Bu ödeme bağlantısının süresi doldu. Lütfen kaydınızı yeniden oluşturun.'), 410); break; }
+    if (($s['saglayici'] ?? 'paytr') === 'shopier') {
+      $link = Odeme::shopierLink($s['shopierUrun'] ?? null);
+      $link ? html(page_odemeShopier($s, $link)) : html(page_message('Ödeme sayfası bulunamadı', 'Bu hizmet için online ödeme henüz açılmadı. Lütfen WhatsApp üzerinden bize yazın.'), 404);
+      break;
+    }
     $ip = (string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '');
     if ($s['api'] === 'direkt') {
       $u = Uye::bul($s['ref']);

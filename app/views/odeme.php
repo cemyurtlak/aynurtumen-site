@@ -1,6 +1,6 @@
 <?php
 // Ödeme, üyelik ve üye alanı sayfaları + sözleşme metinleri
-const SOZLESME_SURUM = '2026-12-19';
+const SOZLESME_SURUM = '2026-12-21';
 
 function satici_satir(): string {
   $s = Odeme::satici();
@@ -32,6 +32,49 @@ function page_odeme(array $s, ?string $token, ?string $hata = null): string {
   </div></section>
 HTML;
   $js = $token ? '<script src="https://www.paytr.com/js/iframeResizer.min.js"></script><script>iFrameResize({},"#paytriframe");</script>' : '';
+  return layout(['title' => 'Güvenli ödeme', 'path' => '/odeme', 'body' => $body, 'noindex' => true, 'noDuyuru' => true, 'scripts' => $js]);
+}
+
+/* ---------- Ödeme sayfası (Shopier ürün sayfasına yönlendirme) ---------- */
+// Danışan Shopier'de öder; Shopier siteye OSB gönderir. Bu sayfa durumu 5 sn'de bir kontrol eder, ödeme gelince sonuç sayfasına geçer.
+function page_odemeShopier(array $s, string $link): string {
+  $_ = fn($x) => $x;
+  $tutar = tl($s['kurus'] / 100);
+  $kod = esc($s['id']);
+  $durumUrl = "/odeme/durum/{$s['id']}?k={$s['key']}"; // id ve anahtar yalnız harf/rakam
+  $sonucUrl = "/odeme/sonuc/{$s['id']}?k={$s['key']}";
+  $body = <<<HTML
+
+  {$_(pageHead('Güvenli ödeme', '', 'Ödeme'))}
+  <section class="pay-sec"><div class="wrap pay-grid">
+    <aside class="sum-box pay-sum">
+      <h2>Sipariş özeti</h2>
+      <dl class="summary"><dt>Ürün / hizmet</dt><dd>{$_(OFF . esc($s['urun']) . ON)}</dd><dt>Ad soyad</dt><dd>{$_(OFF . esc($s['ad']) . ON)}</dd><dt>E-posta</dt><dd>{$_(OFF . esc($s['email']) . ON)}</dd><dt>Tutar</dt><dd class="total">{$_(OFF . $tutar . ON)}</dd></dl>
+      <p class="small muted">Fiyatlara KDV dahildir.</p>
+      <div class="trust"><span>3D Secure</span><span>256-bit SSL</span><span>Shopier</span></div>
+      <p class="small muted">Kart bilgileriniz bu siteye gelmez; ödeme Shopier’in güvenli ödeme sayfasında yapılır.</p>
+    </aside>
+    <div class="pay-main shopier-pay">
+      <ol class="shopier-steps">
+        <li><b>Ödeme kodunuzu kopyalayın</b><div class="pay-code"><code data-kod>{$_(OFF . $kod . ON)}</code><button type="button" class="btn btn-line" data-kopyala>Kopyala</button></div></li>
+        <li><b>Shopier’de ödemeyi yapın.</b> Açılan sayfada e-posta olarak <b>{$_(OFF . esc($s['email']) . ON)}</b> adresini yazın ve ödeme kodunu “sipariş notu” alanına yapıştırın.</li>
+        <li><b>Bu sayfaya geri dönün.</b> Ödemeniz bize ulaştığında kaydınız kendiliğinden onaylanır ve onay sayfası açılır.</li>
+      </ol>
+      <div class="btn-row"><a class="btn btn-gold btn-lg" href="{$_(esc($link))}" target="_blank" rel="noopener" data-odeme-git>Shopier’de öde · {$_(OFF . $tutar . ON)}</a></div>
+      <p class="small muted" data-bekle hidden>Ödemeniz bekleniyor… Ödemeyi tamamladıysanız bu sayfa birkaç saniye içinde yenilenecek.</p>
+      <p class="small">Sorun olursa <a href="{$_(wa('Merhaba, sitede ödeme yaparken sorun yaşadım. Ödeme kodu: ' . $s['id']))}" target="_blank" rel="noopener">WhatsApp’tan yazın</a>.</p>
+    </div>
+  </div></section>
+HTML;
+  $js = <<<JS
+<script>
+(()=>{const kod=document.querySelector('[data-kod]').textContent.trim();
+document.querySelector('[data-kopyala]').addEventListener('click',e=>{navigator.clipboard&&navigator.clipboard.writeText(kod);e.target.textContent='Kopyalandı ✓';});
+document.querySelector('[data-odeme-git]').addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText(kod).catch(()=>{});document.querySelector('[data-bekle]').hidden=false;});
+const kontrol=()=>fetch('$durumUrl',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.durum&&j.durum!=='bekliyor')location.href='$sonucUrl';}).catch(()=>{});
+setInterval(kontrol,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kontrol();});})();
+</script>
+JS;
   return layout(['title' => 'Güvenli ödeme', 'path' => '/odeme', 'body' => $body, 'noindex' => true, 'noDuyuru' => true, 'scripts' => $js]);
 }
 
@@ -254,12 +297,22 @@ function yasal_satis(): string {
   $bilgi = Odeme::saticiTamam() ? satici_satir() : 'Satıcı bilgileri ödeme sistemi açılmadan önce burada yayımlanacaktır.';
   $a = Uye::ayar();
   $ucret = tl($a['ucret']);
+  $shopier = Odeme::shopier();
+  $odemeCumle = $shopier
+    ? 'Ödeme kredi veya banka kartıyla, Shopier ödeme altyapısıyla alınır. Kart bilgileri bu sitede saklanmaz.'
+    : 'Ödeme kredi veya banka kartıyla, TCMB lisanslı ödeme kuruluşu PayTR altyapısıyla alınır. Kart bilgileri bu sitede saklanmaz.';
+  $uyelikMadde = $shopier
+    ? "Üyelik ücreti $ucret olup her ödeme {$a['gun']} günlük erişim sağlar; üyelik otomatik olarak yenilenmez ve karttan kendiliğinden ücret alınmaz. Süre bitmeden Alıcı’ya yenileme bağlantısı gönderilir; Alıcı yenilemezse üyelik dönem sonunda sona erer. Ödenmiş dönem için kısmi iade yapılmaz."
+    : "Üyelik ücreti $ucret olup her {$a['gun']} günde bir, aynı karttan otomatik olarak yenilenir. Alıcı otomatik yenilemeyi “Hesabım” sayfasından istediği zaman kapatabilir; bu durumda üyelik ödenmiş dönemin sonuna kadar sürer ve yeni ücret alınmaz. Ödenmiş dönem için kısmi iade yapılmaz. Kayıtlı karttan ücret alınamazsa üyelik dönem sonunda sona erer.";
+  $yenilemeLi = $shopier
+    ? 'Üyelik otomatik yenilenmez; süreniz bitmeden size yenileme bağlantısı gönderilir.'
+    : 'Otomatik yenilemeyi istediğiniz zaman “Hesabım” sayfasından kapatabilirsiniz; üyeliğiniz ödenmiş dönemin sonuna kadar sürer.';
   return <<<HTML
 
     <h2 id="onbilgi">Ön bilgilendirme formu</h2>
     <p><b>Satıcı / hizmet sağlayıcı:</b> $bilgi</p>
     <p><b>Konu:</b> Sitede satın alınan bireysel seans, danışmanlık, eğitim ve etkinlik hizmetleri ile aylık üyelik ve dijital içerikler (eğitim videoları ve dijital kitaplar).</p>
-    <p><b>Fiyat ve ödeme:</b> Ödeme sayfasında gösterilen tutar, KDV dahil toplam bedeldir; ek ücret alınmaz. Ödeme kredi veya banka kartıyla, TCMB lisanslı ödeme kuruluşu PayTR altyapısıyla alınır. Kart bilgileri bu sitede saklanmaz.</p>
+    <p><b>Fiyat ve ödeme:</b> Ödeme sayfasında gösterilen tutar, KDV dahil toplam bedeldir; ek ücret alınmaz. $odemeCumle</p>
     <p><b>İfa:</b> Seans ve etkinlikler seçilen tarih ve saatte online ya da yüz yüze verilir; online görüşme bağlantısı ve yüz yüze çalışmaların adresi ödemeden sonra iletilir. Üyelik ve dijital içeriklere ödeme onaylanır onaylanmaz üye alanından erişilir.</p>
     <p><b>Cayma hakkı:</b> Mesafeli Sözleşmeler Yönetmeliği’nin 15. maddesi uyarınca; elektronik ortamda anında ifa edilen hizmetlerde ve anında teslim edilen gayrimaddi mallarda (üyelik, eğitim videoları, dijital kitaplar) ve tüketicinin onayıyla cayma süresi dolmadan ifasına başlanan hizmetlerde cayma hakkı bulunmaz. Seans ve etkinliklerde iptal ve iade aşağıdaki “İptal ve iade” koşullarına göre yapılır.</p>
     <p><b>Şikâyet ve itiraz:</b> Başvurularınızı yukarıdaki iletişim bilgilerinden yapabilirsiniz. Uyuşmazlıklarda, Ticaret Bakanlığınca her yıl ilan edilen parasal sınırlar dahilinde tüketicinin yerleşim yerindeki veya işlemin yapıldığı yerdeki Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir.</p>
@@ -269,7 +322,7 @@ function yasal_satis(): string {
     <p><b>2. Konu.</b> Bu sözleşme, Alıcı’nın sitede seçtiği hizmet ya da dijital içeriğin satışı ve ifasına ilişkin tarafların hak ve yükümlülüklerini 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği’ne göre düzenler. Hizmetin adı, tarihi ve bedeli ödeme sayfasındaki sipariş özetinde yer alır ve sözleşmenin parçasıdır.</p>
     <p><b>3. Bedel ve ödeme.</b> Sipariş özetindeki tutar KDV dahildir ve kartla ödenir. Taksit seçeneği sunulursa taksit sayısı ve varsa vade farkı ödeme sayfasında, ödeme onaylanmadan önce gösterilir.</p>
     <p><b>4. İfa.</b> Seans ve etkinlikler belirlenen tarih ve saatte gerçekleştirilir. Dijital içerikler ödeme onayıyla erişime açılır. Satıcı, mücbir sebeplerle ya da sağlık nedeniyle gerçekleştirilemeyen seans ve etkinlikleri Alıcı ile birlikte belirlenecek yeni bir tarihe erteler; Alıcı ertelemeyi kabul etmezse ödenen bedel 14 gün içinde iade edilir.</p>
-    <p><b>5. Aylık üyelik.</b> Üyelik ücreti $ucret olup her {$a['gun']} günde bir, aynı karttan otomatik olarak yenilenir. Alıcı otomatik yenilemeyi “Hesabım” sayfasından istediği zaman kapatabilir; bu durumda üyelik ödenmiş dönemin sonuna kadar sürer ve yeni ücret alınmaz. Ödenmiş dönem için kısmi iade yapılmaz. Kayıtlı karttan ücret alınamazsa üyelik dönem sonunda sona erer.</p>
+    <p><b>5. Aylık üyelik.</b> $uyelikMadde</p>
     <p><b>6. Cayma hakkı.</b> Ön bilgilendirme formundaki cayma hakkı istisnaları uygulanır. Alıcı, dijital içeriğin ödemeyle birlikte hemen ifa edileceğini ve cayma hakkını kaybedeceğini sipariş sırasında ayrıca onaylar.</p>
     <p><b>7. Fikrî haklar.</b> Videolar, kitaplar ve tüm içerikler 5846 sayılı Fikir ve Sanat Eserleri Kanunu kapsamında Satıcı’ya aittir. Alıcı içerikleri yalnızca kişisel olarak izleyip okuyabilir; kaydetmesi, kopyalaması, çoğaltması, paylaşması ya da hesabını başkasına kullandırması yasaktır. Bu durumda Satıcı üyeliği iade yapmaksızın sonlandırabilir ve yasal haklarını saklı tutar.</p>
     <p><b>8. Uyuşmazlık.</b> Ön bilgilendirme formundaki yetkili merciler geçerlidir. Alıcı, siparişi tamamlamadan önce bu sözleşmeyi ve ön bilgilendirme formunu okuyup elektronik ortamda onaylar; sözleşme e-posta adresine de gönderilir.</p>
@@ -277,7 +330,7 @@ function yasal_satis(): string {
     <h2 id="uyelik">Üyelik koşulları</h2>
     <ul><li>Üyelik kişiseldir. Hesap aynı anda tek cihazda açık kalır; başka bir cihazdan giriş yapıldığında önceki oturum kapanır.</li>
       <li>Videolar ve kitaplar indirilemez; yalnızca site üzerinden izlenir ve okunur. Ekran kaydı almak, içeriği çoğaltmak ya da paylaşmak yasaktır.</li>
-      <li>Otomatik yenilemeyi istediğiniz zaman “Hesabım” sayfasından kapatabilirsiniz; üyeliğiniz ödenmiş dönemin sonuna kadar sürer.</li>
+      <li>$yenilemeLi</li>
       <li>Ücret değişikliği olursa en az 30 gün önce e-postayla bildirilir; yeni ücret bir sonraki dönemden itibaren uygulanır.</li></ul>
 HTML;
 }
