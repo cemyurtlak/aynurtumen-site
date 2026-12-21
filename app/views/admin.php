@@ -263,12 +263,13 @@ function page_musaitlik(): string {
   return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Müsaitlik takvimi · Aynur Tümen</title><link rel="stylesheet" href="/css/site.css?v=' . asset_version() . '"></head>
   <body class="admin musait-body"><header class="admin-top"><div class="wrap admin-top-in"><b>Müsaitlik takvimi</b><nav>' . $ust . '</nav></div></header>
   <main class="wrap admin-main musait" data-musait>
-    <p class="musait-yardim"><span class="m-ornek m-acik"></span> Açık: danışanlar sitede bu saatlerden randevu alıp ödeme yapabilir. <span class="m-ornek m-kapali"></span> Kapalı. <span class="m-ornek m-dolu"></span> Randevu var. Değişiklikler kendiliğinden kaydedilir.</p>
-    <div class="musait-sekme" role="tablist"><button type="button" class="on" data-sekme="gunler">Günler</button><button type="button" data-sekme="hafta">Haftalık düzen</button><span class="musait-durum" data-durum aria-live="polite"></span></div>
+    <p class="musait-yardim"><span class="m-ornek m-acik"></span> Açık: danışanlar sitede bu saatlerden randevu alıp ödeme yapabilir. <span class="m-ornek m-kapali"></span> Kapalı. <span class="m-ornek m-dolu"></span> Randevu var. ✎ Not. Değişiklikler kendiliğinden kaydedilir.</p>
+    <div class="musait-sekme" role="tablist"><button type="button" class="on" data-sekme="gunler">Günler</button><button type="button" data-sekme="liste">Randevular<span data-liste-sayi></span></button><button type="button" data-sekme="hafta">Haftalık düzen</button><span class="musait-durum" data-durum aria-live="polite"></span></div>
     <section data-panel="gunler"><div class="musait-izgara">
       <div><div class="musait-takvim" data-takvim></div></div>
       <div class="musait-gun" data-gun></div>
     </div></section>
+    <section data-panel="liste" hidden><p class="muted">Yaklaşan bütün randevular, tarih sırasıyla. Güne dokununca takvimde açılır. Liste 2 dakikada bir kendiliğinden yenilenir.</p><div data-liste></div></section>
     <section data-panel="hafta" hidden><p class="muted">Takvimde özel ayar yapmadığınız günler bu düzene göre açılır.</p><div data-hafta></div></section>
   </main>
   <script src="/js/musaitlik.js?v=' . asset_version() . '"></script></body></html>';

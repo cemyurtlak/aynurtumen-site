@@ -36,6 +36,9 @@ final class Musaitlik {
   // O günün geçerli ayarı: ['saatler' => [...], 'sehir' => '', 'ozel' => bool]
   static function gun(string $date, ?array $d = null): array {
     $d ??= self::oku();
+    return self::gunAyar($date, $d) + ['notlar' => (object)array_map('strval', (array)($d['notlar'][$date]['saat'] ?? [])), 'gunNotu' => (string)($d['notlar'][$date]['gun'] ?? '')];
+  }
+  private static function gunAyar(string $date, array $d): array {
     if (isset($d['gunler'][$date])) return ['saatler' => self::temizSaatler($d['gunler'][$date]['saatler'] ?? []), 'sehir' => self::temizSehir($d['gunler'][$date]['sehir'] ?? ''), 'ozel' => true];
     $h = $d['hafta'][(string)self::dow($date)] ?? ['saatler' => [], 'sehir' => ''];
     return ['saatler' => self::temizSaatler($h['saatler'] ?? []), 'sehir' => self::temizSehir($h['sehir'] ?? ''), 'ozel' => false];
@@ -44,11 +47,12 @@ final class Musaitlik {
   private static function kaydet(callable $fn): array {
     return Store::update('musaitlik', null, function ($d) use ($fn) {
       if (!is_array($d) || empty($d['hafta'])) $d = ['hafta' => self::varsayilanHafta(), 'gunler' => []];
-      $d['gunler'] = (array)($d['gunler'] ?? []);
+      $d['gunler'] = (array)($d['gunler'] ?? []); $d['notlar'] = (array)($d['notlar'] ?? []);
       $d = $fn($d);
       $bugun = gmdate('Y-m-d', time() + 3 * 3600);
       foreach (array_keys($d['gunler']) as $k) if ($k < $bugun) unset($d['gunler'][$k]); // geçmiş günleri temizle
-      ksort($d['gunler']);
+      foreach (array_keys($d['notlar']) as $k) if ($k < $bugun) unset($d['notlar'][$k]);
+      ksort($d['gunler']); ksort($d['notlar']);
       $d['guncellendi'] = gmdate('Y-m-d\TH:i:s\Z');
       return $d;
     });
@@ -67,6 +71,22 @@ final class Musaitlik {
       });
       return null;
     }
+    if ($tur === 'not') { // kapalı saatin ya da günün notu (yalnız Aynur Hanım görür); boş metin notu siler
+      $t = (string)($in['tarih'] ?? '');
+      if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $t) || !strtotime($t)) return 'Tarih okunamadı.';
+      $saat = ($in['saat'] ?? null) === null || $in['saat'] === '' ? null : (int)$in['saat'];
+      if ($saat !== null && ($saat < self::ILK || $saat > self::SON)) return 'Saat okunamadı.';
+      $metin = trim(preg_replace('/\s+/u', ' ', mb_substr((string)($in['metin'] ?? ''), 0, 200)));
+      self::kaydet(function ($d) use ($t, $saat, $metin) {
+        $n = (array)($d['notlar'][$t] ?? []); $n['saat'] = (array)($n['saat'] ?? []);
+        if ($saat === null) { if ($metin === '') unset($n['gun']); else $n['gun'] = $metin; }
+        else { if ($metin === '') unset($n['saat'][(string)$saat]); else $n['saat'][(string)$saat] = $metin; }
+        if (!$n['saat']) unset($n['saat']);
+        if ($n) $d['notlar'][$t] = $n; else unset($d['notlar'][$t]);
+        return $d;
+      });
+      return null;
+    }
     if ($tur === 'hafta') {
       $w = (int)($in['gun'] ?? -1);
       if ($w < 0 || $w > 6) return 'Gün okunamadı.';
@@ -76,22 +96,30 @@ final class Musaitlik {
     return 'Bilinmeyen işlem.';
   }
 
-  // Sayfa için: önümüzdeki günler + o günlerdeki randevular
+  // Sayfa için: önümüzdeki günler + o günlerdeki randevular + sıralı randevu listesi (yalnız şifreli sayfada, kişisel veri içerir)
   static function veri(): array {
     $d = self::oku();
     $gunSay = (int)(Store::read('settings', [])['bookingDaysAhead'] ?? 60);
-    $kayitlar = [];
-    foreach (Booking::active() as $b) {
+    $kayitlar = []; $liste = [];
+    $simdi = time();
+    $aktif = Booking::active();
+    usort($aktif, fn($a, $b) => strtotime((string)$a['start']) <=> strtotime((string)$b['start']));
+    foreach ($aktif as $b) {
       if (empty($b['start'])) continue;
-      $t = strtotime($b['start']); $tarih = gmdate('Y-m-d', $t + 3 * 3600);
-      $kayitlar[$tarih][] = ['bas' => gmdate('H:i', $t + 3 * 3600), 'sure' => (int)$b['duration'], 'ad' => $b['name'], 'is' => $b['itemName'], 'sekil' => Booking::sekil($b), 'durum' => $b['status']];
+      $t = strtotime($b['start']);
+      if ($t + (int)$b['duration'] * 60 < $simdi) continue; // bitmiş randevular listede yok
+      $tarih = gmdate('Y-m-d', $t + 3 * 3600);
+      $r = ['id' => $b['id'], 'tarih' => $tarih, 'bas' => gmdate('H:i', $t + 3 * 3600), 'bit' => gmdate('H:i', $t + 3 * 3600 + (int)$b['duration'] * 60), 'sure' => (int)$b['duration'],
+        'ad' => $b['name'], 'tel' => $b['phone'], 'is' => $b['itemName'], 'sekil' => Booking::sekil($b), 'durum' => $b['status'], 'not' => mb_substr((string)($b['note'] ?? ''), 0, 300), 'etkinlik' => !empty($b['eventId'])];
+      $liste[] = $r;
+      if (!$r['etkinlik']) $kayitlar[$tarih][] = $r; // etkinlikler saat ızgarasını doldurmaz, listede görünür
     }
     $gunler = [];
     for ($i = 0; $i <= $gunSay; $i++) {
       $t = gmdate('Y-m-d', time() + 3 * 3600 + $i * 86400);
       $gunler[] = ['tarih' => $t] + self::gun($t, $d) + ['randevular' => $kayitlar[$t] ?? []];
     }
-    return ['gunler' => $gunler, 'hafta' => $d['hafta'], 'ilk' => self::ILK, 'son' => self::SON, 'guncellendi' => $d['guncellendi'] ?? null];
+    return ['gunler' => $gunler, 'hafta' => $d['hafta'], 'liste' => $liste, 'ilk' => self::ILK, 'son' => self::SON, 'guncellendi' => $d['guncellendi'] ?? null];
   }
 
   /* ---------- Giriş (ayarlar.env: MUSAITLIK_SIFRE) ---------- */

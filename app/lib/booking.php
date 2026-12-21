@@ -19,12 +19,15 @@ final class Booking {
   private static function ms($iso): int { return strtotime((string)$iso) * 1000; }
   private static function nowIso(): string { $t = microtime(true); return gmdate('Y-m-d\TH:i:s', (int)$t) . sprintf('.%03dZ', (int)(($t - floor($t)) * 1000)); }
 
-  static function active(): array {
+  // Kayıt saati tutuyor mu (onaylı, ödenmiş, ödeme bekleyen 60 dk, WhatsApp talebi 72 saat)
+  static function tutuyor(array $b): bool {
     $now = self::nowMs();
-    return array_values(array_filter(Store::read('bookings', []), fn($b) =>
-      $b['status'] === 'confirmed' || $b['status'] === 'paid'
+    return $b['status'] === 'confirmed' || $b['status'] === 'paid'
       || ($b['status'] === 'pending' && $now - self::ms($b['createdAt']) < self::HOLD_MINUTES * 60000)
-      || ($b['status'] === 'request' && $now - self::ms($b['createdAt']) < self::REQUEST_HOURS * 3600000)));
+      || ($b['status'] === 'request' && $now - self::ms($b['createdAt']) < self::REQUEST_HOURS * 3600000);
+  }
+  static function active(): array {
+    return array_values(array_filter(Store::read('bookings', []), fn($b) => self::tutuyor($b)));
   }
 
   private static function toMin(string $hm): int { [$h, $m] = array_map('intval', explode(':', $hm)); return $h * 60 + $m; }
@@ -119,7 +122,20 @@ final class Booking {
       'status' => $pay ? 'pending' : 'request',
       'createdAt' => self::nowIso(),
     ];
-    Store::update('bookings', [], function ($list) use ($b) { $list[] = $b; return $list; });
+    // Aynı saate aynı anda iki kayıt düşmesin: kilit altında saati yeniden denetle (etkinliklerde kontenjan ayrı)
+    $cakisti = false;
+    $buffer = (int)(Store::read('settings', [])['bufferMinutes'] ?? 0) * 60000;
+    Store::update('bookings', [], function ($list) use ($b, $buffer, &$cakisti) {
+      if (!$b['eventId']) {
+        $s = self::ms($b['start']) - $buffer; $e = self::ms($b['start']) + $b['duration'] * 60000 + $buffer;
+        foreach ($list as $x) if (empty($x['eventId']) && !empty($x['start']) && self::tutuyor($x)) {
+          $xs = self::ms($x['start']); $xe = $xs + $x['duration'] * 60000;
+          if ($xs < $e && $xe > $s) { $cakisti = true; return $list; }
+        }
+      }
+      $list[] = $b; return $list;
+    });
+    if ($cakisti) return ['errors' => ['time' => 'Bu saat az önce başka biri tarafından alındı, lütfen başka bir saat seçin.']];
     return ['booking' => $b, 'item' => $item];
   }
 

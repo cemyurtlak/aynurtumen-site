@@ -4,6 +4,21 @@
 
 ---
 
+## Aşama 24 – Müsaitlik takviminde randevular, sıralı liste ve kapalı saat notları (21.12.2026)
+**İstek:** Cem: Müsaitlik sayfasında kimin ne ile dolu olduğu otomatik görünsün; takvimde ve ayrıca sıralı bir listede. Aynur Hanım kapattığı saatlere neden kapalı olduğunu not yazabilsin.
+
+**Yapılanlar:**
+- Takvim kutularında o günün randevuları (saat + ad, 2'den fazlaysa +N) ve not işareti ✎.
+- Gün panelinde randevulu saat kutusu: ad soyad, hizmet, şekil/şehir, durum (Onaylı / Ödendi · arama bekliyor / Ödeme bekleniyor / WhatsApp talebi); randevulu saat dokunmayla kapatılamaz. Altında o günün randevuları: telefon, danışan notu, "Ara" ve "WhatsApp" bağlantıları.
+- Yeni "Randevular (N)" sekmesi: yaklaşan bütün randevular tarih sırasıyla, güne göre gruplu; gün başlığına dokununca takvimde o gün açılır. Etkinlik kayıtları da listede.
+- Her saate ✎ ile not (ör. "Diş hekimi"); kapalı saatte kutuda not görünür. Ayrıca "Bu güne not". Notlar yalnız bu sayfada görünür, danışana gösterilmez; `musaitlik.json` → `notlar[tarih] = {gun, saat:{13: '...'}}`, geçmiş günlerinki kendiliğinden silinir. Not yazmak günü "özel ayar"a çevirmez.
+- Sayfa 2 dakikada bir yenilenir (yeni randevular görünür; yazı yazarken yenilemez).
+- Aynı saate eşzamanlı iki kaydı önleme: `Booking::create` saati kilit altında yeniden denetler; çakışırsa "Bu saat az önce başka biri tarafından alındı".
+
+**Değişen dosyalar:** app/lib/musaitlik.php, app/lib/booking.php, js/musaitlik.js, app/views/admin.php, css/site.css, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde 2 randevu (biri sahte Shopier ödemesiyle "Ödendi"), saat notu, gün notu; takvim, gün paneli ve liste masaüstü + 390 px ekran görüntüleriyle kontrol edildi; aynı saate ikinci kayıt reddedildi; JS hatası yok.
+
 ## Aşama 23 – Randevu en erken 48 saat sonrasına (21.12.2026)
 **İstek:** Cem: Danışanlar en erken 48 saat sonrasına randevu alabilsin.
 
