@@ -4,6 +4,15 @@
 
 ---
 
+## Aşama 23 – Randevu en erken 48 saat sonrasına (21.12.2026)
+**İstek:** Cem: Danışanlar en erken 48 saat sonrasına randevu alabilsin.
+
+**Yapılanlar:** Randevu için en erken süre 12 saatten 48 saate çıkarıldı; değer settings.json `enAzSaatOnce` (saat) ile değiştirilebilir. Hem sihirbazdaki gün/saat listesi hem sunucudaki kayıt denetimi bu değeri kullanır. Etkinlik kayıtları etkilenmez.
+
+**Değişen dosyalar:** app/lib/booking.php, app/data/settings.json, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde 48 saatten yakın saatlerin kapalı, sonrasının açık geldiği ve yakın saatle kaydın reddedildiği denendi.
+
 ## Aşama 22 – Müsaitlik takvimi sayfası + ödeme sonrası telefonla saat onayı (21.12.2026)
 **İstek:** Cem: Aynur Hanım şifreyle girdiği bir sayfada boş/dolu gün ve saatlerini kolayca işaretlesin; danışanlar yalnız açık saatlerden satın alsın. Ödeme yapan kişiyi arayıp saati netleştirelim; "onayla" deyince para hesaba geçsin, "iptal" deyince iade olsun. Üyelik ürünü Shopier'de de kapansın; unvan "S Aynur Tümen Akademi" doğru.
 

@@ -49,7 +49,7 @@ final class Booking {
     $busy = [];
     foreach (self::active() as $b) if (!empty($b['start']) && str_starts_with($b['start'], $date)) { $s = self::ms($b['start']); $busy[] = [$s - $buffer, $s + $b['duration'] * 60000 + $buffer]; }
     foreach (Calendar::busy() as [$s, $e]) if ($s < $dayEnd && $e > $dayStart) $busy[] = [$s - $buffer, $e + $buffer]; // Google Takvim'deki dolu saatler
-    $minStart = self::nowMs() + 12 * 3600 * 1000; // en az 12 saat önceden
+    $minStart = self::nowMs() + (int)($settings['enAzSaatOnce'] ?? 48) * 3600 * 1000; // en erken bu kadar saat sonrası (settings.json enAzSaatOnce, Aşama 23: 48)
     $out = [];
     for ($m = $open; $m + $service['duration'] <= $close; $m += 30) {
       $ici = true; // seansın kapladığı her yarım saat açık bir saatin içinde olmalı

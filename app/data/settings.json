@@ -36,6 +36,7 @@
     ]
   },
   "bufferMinutes": 30,
+  "enAzSaatOnce": 48,
   "bookingDaysAhead": 60,
   "youtubeChannelId": "UCM89NNIeJGdFD7qSCd4ytxQ",
   "social": {
