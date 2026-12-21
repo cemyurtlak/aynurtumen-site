@@ -110,7 +110,7 @@ final class Musaitlik {
       if ($t + (int)$b['duration'] * 60 < $simdi) continue; // bitmiş randevular listede yok
       $tarih = gmdate('Y-m-d', $t + 3 * 3600);
       $r = ['id' => $b['id'], 'tarih' => $tarih, 'bas' => gmdate('H:i', $t + 3 * 3600), 'bit' => gmdate('H:i', $t + 3 * 3600 + (int)$b['duration'] * 60), 'sure' => (int)$b['duration'],
-        'ad' => $b['name'], 'tel' => $b['phone'], 'is' => $b['itemName'], 'sekil' => Booking::sekil($b), 'durum' => $b['status'], 'not' => mb_substr((string)($b['note'] ?? ''), 0, 300), 'etkinlik' => !empty($b['eventId'])];
+        'ad' => $b['name'], 'tel' => $b['phone'], 'is' => $b['itemName'], 'sekil' => Booking::sekil($b), 'durum' => $b['status'], 'tip' => !empty($b['eventId']) ? 'etkinlik' : ($b['mode'] === 'online' ? 'online' : ((string)($b['sehir'] ?? '') ?: 'yuzyuze')), 'not' => mb_substr((string)($b['note'] ?? ''), 0, 300), 'etkinlik' => !empty($b['eventId'])];
       $liste[] = $r;
       if (!$r['etkinlik']) $kayitlar[$tarih][] = $r; // etkinlikler saat ızgarasını doldurmaz, listede görünür
     }

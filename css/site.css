@@ -858,3 +858,11 @@ html.duyuru-var{scroll-padding-top:9.5rem}
 .m-d-paid .m-durum{background:#E3ECFF;color:#23408E}.m-d-confirmed .m-durum{background:#E2F6EC;color:#15705E}.m-d-pending .m-durum,.m-d-request .m-durum{background:#FFF0D2;color:#7A5615}
 .m-lbaslik{margin:1.2rem 0 .2rem;font-size:1.1rem}.m-lbaslik button{font:inherit;font-weight:700;background:none;border:0;padding:0;cursor:pointer;color:var(--violet-ink)}
 @media(max-width:600px){.m-rsatir{grid-template-columns:1fr;gap:.3rem}.m-rson{flex-direction:row;align-items:center;gap:.8rem}}
+.m-acikla{margin:-.2rem 0 .5rem}
+.m-filtreler{background:#fff;border-radius:14px;padding:.9rem 1rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(30,20,70,.06)}
+.m-filtreler input[type=search]{width:100%;box-sizing:border-box;font:inherit;padding:.6rem .8rem;border:1.5px solid #CFC7E2;border-radius:10px}
+.m-filtreler .m-etiket{margin:.7rem 0 .35rem;font-size:.9rem}
+.m-filtre{display:flex;flex-wrap:wrap;gap:.35rem}
+.m-filtre button{font:inherit;font-size:.88rem;padding:.4rem .75rem;border-radius:999px;border:1.5px solid #CFC7E2;background:#fff;cursor:pointer;color:#333}
+.m-filtre button small{color:#888;font-size:.75rem}
+.m-filtre button.on{background:var(--violet);border-color:var(--violet);color:#fff}.m-filtre button.on small{color:#E6DCF7}

@@ -4,6 +4,17 @@
 
 ---
 
+## Aşama 25 – Şehir seçeneğinin anlamı netleşti, Randevular sekmesine filtreler (21.12.2026)
+**İstek:** Cem: "Belirtilmedi / İstanbul / Antalya" filtre gibi duruyor; takvimde her şey seçilebilir olsun, filtreler randevular kısmında olsun.
+
+**Yapılanlar:**
+- Gün panelindeki şehir seçeneği filtre değil, danışanın randevu ekranını belirleyen ayar; adları ve açıklaması değişti: "Bu gün yüz yüze seans hangi şehirde alınabilir?" → Antalya ve İstanbul (varsayılan, eski "Belirtilmedi") / Yalnız Antalya / Yalnız İstanbul / Yüz yüze yok, yalnız online. Altında kısa açıklama. Takvimde tüm günler ve saatler eskisi gibi seçilebilir.
+- Randevular sekmesi: arama kutusu (ad, telefon, hizmet) + Durum filtresi (Tümü / Arama bekliyor / Onaylı / Ödeme bekleniyor / WhatsApp talebi) + Şekil filtresi (Tümü / Online / Yüz yüze · Antalya / Yüz yüze · İstanbul / Etkinlik); her seçenekte adet. Seçili filtreler tarayıcıda hatırlanır. Veriye `tip` alanı eklendi.
+
+**Değişen dosyalar:** app/lib/musaitlik.php, js/musaitlik.js, css/site.css, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde 3 randevu (online, yüz yüze Antalya, yüz yüze İstanbul): "Yüz yüze · Antalya" filtresi 1 sonuç, "zey" araması 1 sonuç; 390 px ekran görüntüsü kontrol edildi; JS hatası yok.
+
 ## Aşama 24 – Müsaitlik takviminde randevular, sıralı liste ve kapalı saat notları (21.12.2026)
 **İstek:** Cem: Müsaitlik sayfasında kimin ne ile dolu olduğu otomatik görünsün; takvimde ve ayrıca sıralı bir listede. Aynur Hanım kapattığı saatlere neden kapalı olduğunu not yazabilsin.
 
