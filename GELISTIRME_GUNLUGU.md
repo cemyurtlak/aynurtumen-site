@@ -4,6 +4,19 @@
 
 ---
 
+## Aşama 18 – Panelde asistan sohbetleri (21.12.2026)
+**İstek:** Cem: Yükseliş Koleji'nin yönetim panelinde yapay zekâ asistanıyla yapılan konuşmalar görünüyor; aynısı Aynur Tümen'in paneline de eklensin.
+
+**Yapılanlar:**
+- Panele "Sohbetler" sekmesi (/admin/sohbetler): sitedeki sohbet penceresi (w_*.json) ve WhatsApp (k_*.json) konuşmaları, en yeni üstte. Sütunlar: son mesaj, kanal (Site / WhatsApp / Ekip), kişi (ad, telefon), konu (asistanın özeti, yoksa ilk soru), kişinin mesaj sayısı, ekibe iletildiyse nedeni. Kanal filtresi ve isim/telefon/kelime araması. Üstte son 24 saat ve 7 gündeki sohbet sayısı ile bu ayki asistan harcaması.
+- Sohbet ayrıntısı (/admin/sohbetler/{w|k}_…): bütün mesajlar balon şeklinde (kişi, asistan, ekip), saat ve sitede hangi sayfadan yazıldığı, özet ve "WhatsApp'tan yaz" düğmesi.
+- `Asistan::kullanim()` eklendi (aylık harcama). `.gitignore`'a `app/data/whatsapp/` eklendi (sohbetler yanlışlıkla depoya girmesin).
+- Kayıt düzeni değişmedi: her konuşmada en son 60 mesaj saklanıyor (asistan zaten böyle tutuyordu).
+
+**Değişen dosyalar:** app/views/admin.php, app/router.php, app/lib/asistan.php, css/site.css, .gitignore, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz. Yerelde örnek bir site ve bir WhatsApp sohbetiyle liste, filtre, arama, ayrıntı sayfası ve giriş yapmadan erişim engeli denendi; ekran görüntüleri kontrol edildi.
+
 ## Aşama 17 – Çift dizimi ücreti (19.12.2026)
 **İstek:** Cem: Çift dizimi 15.000 TL; Zoom grup temsilci ücreti 3.500 TL (değişmedi).
 

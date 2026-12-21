@@ -395,6 +395,10 @@ Henüz ödeme yapmadı."));
     }, $l));
     later([Translate::class, 'syncNow']);
     redirect('/admin/hizmetler', 303); break;
+  case $route === 'GET /admin/sohbetler': if (need_admin()) html(admin_sohbetler($_GET)); break;
+  case $method === 'GET' && (bool)preg_match('#^/admin/sohbetler/([wk]_[a-f0-9]{16,40})$#', $path, $m):
+    if (!need_admin()) break;
+    $h = admin_sohbet($m[1]); $h === null ? html(admin_shell('<p>Sohbet bulunamadı.</p>', 'sohbetler'), 404) : html($h); break;
   case $route === 'GET /admin/mesajlar':
     if (!need_admin()) break;
     $out = admin_messages();

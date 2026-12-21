@@ -784,3 +784,14 @@ html.duyuru-var{scroll-padding-top:9.5rem}
 .footer-legal{font-size:.78rem;opacity:.7;padding-bottom:1.2rem}
 .copy-input{width:100%;font:inherit;padding:.5rem}
 .status-odendi{background:#DFF5E6;color:#14532D}.status-basarisiz{background:#FDE2E2;color:#7F1D1D}.status-iade{background:#EEE;color:#333}.status-bekliyor{background:#FFF4D6;color:#6B4B00}
+
+/* ---------- Panel: asistan sohbetleri ---------- */
+.sohbet-filtre{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0}
+.sohbet-filtre input[type=search]{flex:1;min-width:14rem;font:inherit;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px}
+.sohbet-akis{display:flex;flex-direction:column;gap:.6rem;max-width:46rem;margin-top:1rem}
+.sohbet-msg{max-width:85%;padding:.6rem .9rem;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.sohbet-msg p{margin:.2rem 0 0;white-space:normal;overflow-wrap:anywhere}
+.sohbet-msg small{color:var(--muted);font-size:.75rem}
+.sohbet-u{align-self:flex-end;background:#F4EEFB;border-color:transparent}
+.sohbet-h{align-self:flex-end;background:#FFF4D6;border-color:transparent}
+.sohbet-s{align-self:center;background:transparent;border-style:dashed;font-size:.85rem}

@@ -61,6 +61,7 @@ final class Asistan {
     $u['cikti'] += $tok['output_tokens'] ?? 0;
     @file_put_contents(self::dir() . '/_kullanim.json', json_encode($u), LOCK_EX);
   }
+  static function kullanim(): array { return self::usage(); }
   static function overBudget(): bool { return self::usage()['usd'] >= (float)(env('ASISTAN_AYLIK_TAVAN_USD') ?: 5); }
 
   /* ---------- bilgi ve talimat ---------- */

@@ -3,7 +3,7 @@
 function admin_when($iso): string { return $iso ? intl_fmt(strtotime((string)$iso), 'tr-TR', 'dMMMMHHmm') : '—'; }
 
 function admin_shell(string $body, ?string $tab = null): string {
-  $tabs = [['randevular', 'Randevular'], ['odemeler', 'Ödemeler'], ['uyeler', 'Üyeler'], ['etkinlikler', 'Etkinlikler'], ['hizmetler', 'Hizmetler ve ücretler'], ['mesajlar', 'Mesajlar']];
+  $tabs = [['randevular', 'Randevular'], ['odemeler', 'Ödemeler'], ['uyeler', 'Üyeler'], ['etkinlikler', 'Etkinlikler'], ['hizmetler', 'Hizmetler ve ücretler'], ['mesajlar', 'Mesajlar'], ['sohbetler', 'Sohbetler']];
   $nav = $tab ? join_map($tabs, fn($x) => '<a href="/admin/' . $x[0] . '"' . ($x[0] === $tab ? ' aria-current="page"' : '') . '>' . $x[1] . '</a>') : '';
   return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Yönetim paneli · Aynur Tümen</title><link rel="stylesheet" href="/css/site.css?v=' . asset_version() . '"></head>
   <body class="admin"><header class="admin-top"><div class="wrap admin-top-in"><b>Aynur Tümen · Yönetim</b><nav>' . $nav . '<a href="/" target="_blank">Siteyi aç</a>' . ($tab ? '<a href="/admin/cikis">Çıkış</a>' : '') . '</nav></div></header>
@@ -168,4 +168,82 @@ function admin_uyeler(?string $link = null): string {
   $tablo = $l ? '<div class="table-wrap"><table class="admin-table"><thead><tr><th>Üye</th><th>Kayıt</th><th>Üyelik</th><th></th></tr></thead><tbody>' . join_map($l, $row) . '</tbody></table></div>' : '<p class="muted">Henüz üye yok.</p>';
   $lk = $link ? '<div class="sum-box"><p>Bu bağlantıyı üyeye WhatsApp’tan gönderin (2 gün geçerli):</p><p><input class="copy-input" value="' . esc($link) . '" readonly onclick="this.select()"></p></div>' : '';
   return admin_shell('<div class="admin-stats"><div><b>' . $aktif . '</b><span>aktif üye</span></div><div><b>' . count($l) . '</b><span>toplam hesap</span></div></div><h1>Üyeler</h1>' . $lk . $tablo, 'uyeler');
+}
+
+/* ---------- Asistan sohbetleri (site penceresi + WhatsApp) ---------- */
+function sohbet_dosyalari(): array {
+  $out = [];
+  $ekip = Asistan::ekip();
+  foreach (glob(Asistan::dir() . '/{w,k}_*.json', GLOB_BRACE) ?: [] as $f) {
+    $c = json_decode((string)@file_get_contents($f), true);
+    if (!$c || empty($c['msgs'])) continue;
+    $wa = str_starts_with(basename($f), 'k_');
+    $last = end($c['msgs']);
+    $ilk = '';
+    foreach ($c['msgs'] as $m) if ($m['r'] === 'u') { $ilk = $m['t']; break; }
+    $out[] = [
+      'id' => basename($f, '.json'), 'wa' => $wa,
+      'ekip' => $wa && in_array($c['phone'] ?? '', $ekip, true),
+      'ad' => $wa ? ($c['name'] ?? '') : ($c['ad'] ?? ''),
+      'tel' => $wa ? ('+' . ($c['phone'] ?? '')) : ($c['telefon'] ?? ''),
+      'son' => (int)($last['ts'] ?? filemtime($f)), 'ilk' => $ilk,
+      'n' => count(array_filter($c['msgs'], fn($m) => $m['r'] === 'u')),
+      'ozet' => (string)($c['ozet'] ?? ''),
+      'devir' => $wa ? (string)($c['handoffWhy'] ?? '') : (string)(explode('|', (string)($c['notified'] ?? ''))[0] ?: ($c['bekleyen'] ?? '')),
+      'lang' => $c['lang'] ?? 'tr', 'c' => $c,
+    ];
+  }
+  usort($out, fn($a, $b) => $b['son'] <=> $a['son']);
+  return $out;
+}
+
+function admin_sohbetler(array $q = []): string {
+  $hepsi = sohbet_dosyalari();
+  $kanal = $q['kanal'] ?? '';
+  $ara = trim((string)($q['q'] ?? ''));
+  $l = array_values(array_filter($hepsi, function ($x) use ($kanal, $ara) {
+    if ($kanal === 'web' && $x['wa']) return false;
+    if ($kanal === 'wa' && !$x['wa']) return false;
+    if ($ara !== '') {
+      $hay = mb_strtolower($x['ad'] . ' ' . $x['tel'] . ' ' . $x['ozet'] . ' ' . implode(' ', array_map(fn($m) => $m['t'], $x['c']['msgs'])));
+      if (!str_contains($hay, mb_strtolower($ara))) return false;
+    }
+    return true;
+  }));
+  $gun = time() - 86400; $hafta = time() - 7 * 86400;
+  $bugun = count(array_filter($hepsi, fn($x) => $x['son'] > $gun && !$x['ekip']));
+  $haftalik = count(array_filter($hepsi, fn($x) => $x['son'] > $hafta && !$x['ekip']));
+  $u = Asistan::kullanim();
+  $tavan = (float)(env('ASISTAN_AYLIK_TAVAN_USD') ?: 5);
+  $tarih = fn($ts) => intl_fmt($ts, 'tr-TR', 'dMMMMHHmm');
+  $row = fn($x) => '<tr><td>' . $tarih($x['son']) . '</td>'
+    . '<td>' . ($x['ekip'] ? '<span class="status">Ekip</span>' : ($x['wa'] ? '<span class="status status-confirmed">WhatsApp</span>' : '<span class="status">Site</span>')) . ($x['lang'] !== 'tr' ? ' <small>' . esc(strtoupper($x['lang'])) . '</small>' : '') . '</td>'
+    . '<td>' . esc($x['ad'] ?: '—') . ($x['tel'] !== '' && $x['tel'] !== '+' ? '<br><small>' . esc($x['tel']) . '</small>' : '') . '</td>'
+    . '<td><a href="/admin/sohbetler/' . esc($x['id']) . '">' . esc(mb_strimwidth($x['ozet'] !== '' ? $x['ozet'] : $x['ilk'], 0, 140, '…')) . '</a></td>'
+    . '<td>' . $x['n'] . '</td>'
+    . '<td>' . ($x['devir'] !== '' ? '<span class="status status-bekliyor">Ekibe iletildi</span><br><small>' . esc(['kayit' => 'Kayıt isteği', 'kayıt' => 'Kayıt isteği', 'kisisel' => 'Kişisel konu', 'kişisel' => 'Kişisel konu', 'acil' => 'Acil', 'güncelleme' => 'Tercih değişti'][$x['devir']] ?? $x['devir']) . '</small>' : '') . '</td></tr>';
+  $sec = fn($v, $ad) => '<a class="btn btn-xs ' . ($kanal === $v ? 'btn-violet' : 'btn-line') . '" href="/admin/sohbetler' . ($v !== '' ? '?kanal=' . $v : '') . '">' . $ad . '</a>';
+  $filtre = '<form class="sohbet-filtre" method="get" action="/admin/sohbetler">' . $sec('', 'Hepsi') . ' ' . $sec('web', 'Site') . ' ' . $sec('wa', 'WhatsApp')
+    . ($kanal !== '' ? '<input type="hidden" name="kanal" value="' . esc($kanal) . '">' : '') . '<input type="search" name="q" value="' . esc($ara) . '" placeholder="İsim, telefon ya da kelime ara"><button class="btn btn-line btn-xs">Ara</button></form>';
+  $tablo = $l ? '<div class="table-wrap"><table class="admin-table"><thead><tr><th>Son mesaj</th><th>Kanal</th><th>Kişi</th><th>Konu</th><th>Mesaj</th><th>Durum</th></tr></thead><tbody>' . join_map(array_slice($l, 0, 300), $row) . '</tbody></table></div>' : '<p class="muted">Sohbet bulunamadı.</p>';
+  return admin_shell('<div class="admin-stats"><div><b>' . $bugun . '</b><span>son 24 saatte sohbet</span></div><div><b>' . $haftalik . '</b><span>son 7 günde sohbet</span></div><div><b>$' . number_format((float)$u['usd'], 2) . '</b><span>bu ay asistan harcaması (tavan $' . number_format($tavan, 0) . ')</span></div></div>'
+    . '<h1>Sohbetler</h1><p class="muted">Sitedeki sohbet penceresinde ve WhatsApp’ta asistanla yapılan konuşmalar. Bir satıra tıklayınca konuşmanın tamamı açılır. Her konuşmada en son 60 mesaj saklanır.</p>' . $filtre . $tablo, 'sohbetler');
+}
+
+function admin_sohbet(string $id): ?string {
+  if (!preg_match('/^[wk]_[a-f0-9]{16,40}$/', $id)) return null;
+  $f = Asistan::dir() . '/' . $id . '.json';
+  if (!is_file($f)) return null;
+  $c = json_decode((string)file_get_contents($f), true) ?: [];
+  $wa = $id[0] === 'k';
+  $ad = $wa ? ($c['name'] ?? '') : ($c['ad'] ?? '');
+  $tel = $wa ? '+' . ($c['phone'] ?? '') : ($c['telefon'] ?? '');
+  $etiket = ['u' => $ad ?: ($wa ? 'Kişi' : 'Ziyaretçi'), 'a' => 'Asistan', 'h' => 'Ekip', 's' => 'Sistem'];
+  $msgs = join_map($c['msgs'] ?? [], fn($m) => '<div class="sohbet-msg sohbet-' . esc($m['r']) . '"><small>' . esc($etiket[$m['r']] ?? $m['r']) . ' · ' . intl_fmt((int)$m['ts'], 'tr-TR', 'dMMMMHHmm') . (!empty($m['p']) ? ' · ' . esc($m['p']) : '') . '</small><p>' . nl2br(esc($m['t'])) . '</p></div>');
+  $wlink = preg_replace('/\D/', '', $tel);
+  if (strlen($wlink) === 11 && $wlink[0] === '0') $wlink = '9' . $wlink; elseif (strlen($wlink) === 10 && $wlink[0] === '5') $wlink = '90' . $wlink;
+  $bilgi = '<div class="sum-box"><p><b>' . ($wa ? 'WhatsApp' : 'Site sohbet penceresi') . '</b> · ' . esc($ad ?: 'İsim vermedi') . ($tel !== '' && $tel !== '+' ? ' · ' . esc($tel) : '') . ' · başlangıç ' . intl_fmt((int)($c['created'] ?? filemtime($f)), 'tr-TR', 'dMMMMHHmm') . '</p>'
+    . (!empty($c['ozet']) ? '<p><b>Özet:</b> ' . esc($c['ozet']) . '</p>' : '')
+    . (strlen($wlink) >= 11 ? '<p><a class="btn btn-violet btn-xs" href="https://wa.me/' . esc($wlink) . '" target="_blank" rel="noopener">WhatsApp’tan yaz</a></p>' : '') . '</div>';
+  return admin_shell('<p><a href="/admin/sohbetler">← Sohbetler</a></p><h1>Sohbet</h1>' . $bilgi . '<div class="sohbet-akis">' . $msgs . '</div>', 'sohbetler');
 }

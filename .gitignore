@@ -29,3 +29,5 @@ app/data/odeme-log.txt
 app/data/uyelik-tick.txt
 app/data/uye-giris-*.txt
 app/data/odeme-esik-*.txt
+# Asistan sohbetleri (kişisel veri, yalnız sunucuda)
+app/data/whatsapp/
