@@ -1,6 +1,6 @@
 <?php
 // Ödeme, üyelik ve üye alanı sayfaları + sözleşme metinleri
-const SOZLESME_SURUM = '2026-12-21';
+const SOZLESME_SURUM = '2026-12-21b';
 
 function satici_satir(): string {
   $s = Odeme::satici();
@@ -58,7 +58,7 @@ function page_odemeShopier(array $s, string $link): string {
       <ol class="shopier-steps">
         <li><b>Ödeme kodunuzu kopyalayın</b><div class="pay-code"><code data-kod>{$_(OFF . $kod . ON)}</code><button type="button" class="btn btn-line" data-kopyala>Kopyala</button></div></li>
         <li><b>Shopier’de ödemeyi yapın.</b> Açılan sayfada e-posta olarak <b>{$_(OFF . esc($s['email']) . ON)}</b> adresini yazın ve ödeme kodunu “sipariş notu” alanına yapıştırın.</li>
-        <li><b>Bu sayfaya geri dönün.</b> Ödemeniz bize ulaştığında kaydınız kendiliğinden onaylanır ve onay sayfası açılır.</li>
+        <li><b>Bu sayfaya geri dönün.</b> Ödemeniz bize ulaştığında bu sayfa kendiliğinden yenilenir. Ekibimiz sizi telefonla arayıp saati netleştirecek.</li>
       </ol>
       <div class="btn-row"><a class="btn btn-gold btn-lg" href="{$_(esc($link))}" target="_blank" rel="noopener" data-odeme-git>Shopier’de öde · {$_(OFF . $tutar . ON)}</a></div>
       <p class="small muted" data-bekle hidden>Ödemeniz bekleniyor… Ödemeyi tamamladıysanız bu sayfa birkaç saniye içinde yenilenecek.</p>
@@ -124,7 +124,7 @@ function page_odemeSonuc(array $s, bool $hataDondu): string {
   $durum = $s['durum'];
   if ($durum === 'odendi') {
     $git = in_array($s['tur'], ['uyelik', 'uyelik-yenileme'], true) ? '<a class="btn btn-gold" href="/uye">Üye alanına git</a>' : '';
-    if ($s['tur'] === 'randevu' && ($b = Booking::find($s['ref']))) return page_onay($b);
+    if ($s['tur'] === 'randevu' && ($b = Booking::find($s['ref']))) return $b['status'] === 'paid' ? page_odendi($b) : page_onay($b);
     return layout(['title' => 'Ödeme alındı', 'path' => '/odeme', 'noindex' => true, 'body' => okHero('Ödemeniz alındı.', OFF . esc($s['urun']) . ' · ' . tl($s['kurus'] / 100) . ON,
       "\n      <div class=\"btn-row load-in\" style=\"--d:350ms\">$git<a class=\"btn btn-line-light\" href=\"/\">Ana sayfa</a></div>")]);
   }
@@ -313,7 +313,7 @@ function yasal_satis(): string {
     <p><b>Satıcı / hizmet sağlayıcı:</b> $bilgi</p>
     <p><b>Konu:</b> Sitede satın alınan bireysel seans, danışmanlık, eğitim ve etkinlik hizmetleri ile aylık üyelik ve dijital içerikler (eğitim videoları ve dijital kitaplar).</p>
     <p><b>Fiyat ve ödeme:</b> Ödeme sayfasında gösterilen tutar, KDV dahil toplam bedeldir; ek ücret alınmaz. $odemeCumle</p>
-    <p><b>İfa:</b> Seans ve etkinlikler seçilen tarih ve saatte online ya da yüz yüze verilir; online görüşme bağlantısı ve yüz yüze çalışmaların adresi ödemeden sonra iletilir. Üyelik ve dijital içeriklere ödeme onaylanır onaylanmaz üye alanından erişilir.</p>
+    <p><b>İfa:</b> Seans ve etkinlikler seçilen tarih ve saatte online ya da yüz yüze verilir. Bireysel seanslarda ödemeden sonra Alıcı telefonla aranarak saat teyit edilir; saat iki tarafın onayıyla değiştirilebilir, uygun bir saatte anlaşılamazsa ödenen bedelin tamamı iade edilir; online görüşme bağlantısı ve yüz yüze çalışmaların adresi ödemeden sonra iletilir. Üyelik ve dijital içeriklere ödeme onaylanır onaylanmaz üye alanından erişilir.</p>
     <p><b>Cayma hakkı:</b> Mesafeli Sözleşmeler Yönetmeliği’nin 15. maddesi uyarınca; elektronik ortamda anında ifa edilen hizmetlerde ve anında teslim edilen gayrimaddi mallarda (üyelik, eğitim videoları, dijital kitaplar) ve tüketicinin onayıyla cayma süresi dolmadan ifasına başlanan hizmetlerde cayma hakkı bulunmaz. Seans ve etkinliklerde iptal ve iade aşağıdaki “İptal ve iade” koşullarına göre yapılır.</p>
     <p><b>Şikâyet ve itiraz:</b> Başvurularınızı yukarıdaki iletişim bilgilerinden yapabilirsiniz. Uyuşmazlıklarda, Ticaret Bakanlığınca her yıl ilan edilen parasal sınırlar dahilinde tüketicinin yerleşim yerindeki veya işlemin yapıldığı yerdeki Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir.</p>
 

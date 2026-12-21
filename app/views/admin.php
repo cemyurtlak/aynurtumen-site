@@ -4,7 +4,8 @@ function admin_when($iso): string { return $iso ? intl_fmt(strtotime((string)$is
 
 function admin_shell(string $body, ?string $tab = null): string {
   $tabs = [['randevular', 'Randevular'], ['odemeler', 'Ödemeler'], ['uyeler', 'Üyeler'], ['etkinlikler', 'Etkinlikler'], ['hizmetler', 'Hizmetler ve ücretler'], ['mesajlar', 'Mesajlar'], ['sohbetler', 'Sohbetler']];
-  $nav = $tab ? join_map($tabs, fn($x) => '<a href="/admin/' . $x[0] . '"' . ($x[0] === $tab ? ' aria-current="page"' : '') . '>' . $x[1] . '</a>') : '';
+  $tabs[] = ['/musaitlik', 'Müsaitlik takvimi'];
+  $nav = $tab ? join_map($tabs, fn($x) => '<a href="' . ($x[0][0] === '/' ? $x[0] : '/admin/' . $x[0]) . '"' . ($x[0] === $tab ? ' aria-current="page"' : '') . '>' . $x[1] . '</a>') : '';
   return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Yönetim paneli · Aynur Tümen</title><link rel="stylesheet" href="/css/site.css?v=' . asset_version() . '"></head>
   <body class="admin"><header class="admin-top"><div class="wrap admin-top-in"><b>Aynur Tümen · Yönetim</b><nav>' . $nav . '<a href="/" target="_blank">Siteyi aç</a>' . ($tab ? '<a href="/admin/cikis">Çıkış</a>' : '') . '</nav></div></header>
   <main class="wrap admin-main">' . $body . '</main></body></html>';
@@ -14,7 +15,7 @@ function admin_login(?string $error = null): string {
   return admin_shell('<form class="form admin-login" method="post" action="/admin/giris"><h1>Yönetim paneli</h1>' . ($error ? '<p class="form-error">' . esc($error) . '</p>' : '') . '<label>Şifre<input type="password" name="password" required autofocus></label><button class="btn btn-violet">Giriş yap</button></form>');
 }
 
-const STATUS_LABEL = ['confirmed' => 'Onaylandı', 'pending' => 'Ödeme bekleniyor', 'request' => 'Talep', 'cancelled' => 'İptal edildi', 'confirmed_pending_meeting' => 'Onaylanıyor'];
+const STATUS_LABEL = ['confirmed' => 'Onaylandı', 'paid' => 'Ödendi · arama bekliyor', 'pending' => 'Ödeme bekleniyor', 'request' => 'Talep', 'cancelled' => 'İptal edildi', 'confirmed_pending_meeting' => 'Onaylanıyor'];
 
 function admin_bookings(): string {
   $list = Store::read('bookings', []);
@@ -38,16 +39,17 @@ function admin_bookings(): string {
       <td><div class="actions">
         ' . (!empty($b['meeting']) ? '<a class="btn btn-violet btn-xs" href="/gorusme/' . $b['id'] . '?k=' . $b['key'] . '" target="_blank">Odaya gir</a>' : '') . '
         <a class="btn btn-wa btn-xs" href="' . esc($wa) . '" target="_blank">WhatsApp</a>
+        ' . ($b['status'] === 'paid' ? '<form class="onay-saat" method="post" action="/admin/randevular/' . $b['id'] . '/onayla" onsubmit="return confirm(\'Danışanla saat netleşti mi? Onaylanınca danışana onay e-postası gider. Ardından Shopier > Siparişler\\\'de bu siparişi tamamlandı olarak işaretleyin; para bundan sonra hesabınıza aktarılır.\')"><label>Kesin saat<input type="date" name="tarih" value="' . esc(substr($b['start'], 0, 10)) . '" required><input type="time" name="saat" step="1800" value="' . esc(substr($b['start'], 11, 5)) . '" required></label><button class="btn btn-violet btn-xs">Onayla</button></form>' : '') . '
         ' . ($b['status'] === 'request' || $b['status'] === 'pending' ? '<form method="post" action="/admin/randevular/' . $b['id'] . '/onayla" onsubmit="return confirm(\'Görüşme kesinleşti mi? Onaylanınca danışana onay e-postası gider.\')"><button class="btn btn-violet btn-xs">Onayla</button></form>' : '') . '
-        ' . ($b['status'] !== 'cancelled' ? '<form method="post" action="/admin/randevular/' . $b['id'] . '/iptal" onsubmit="return confirm(\'Bu randevu iptal edilsin mi?\')"><button class="btn btn-line btn-xs">İptal et</button></form>' : '') . '
+        ' . ($b['status'] !== 'cancelled' ? '<form method="post" action="/admin/randevular/' . $b['id'] . '/iptal" onsubmit="return confirm(\'' . (!empty($b['payment']) ? 'Bu randevunun ödemesi alınmış. İptal edilsin mi? Danışana iade e-postası gider; ardından Shopier > İadeler > İade Oluştur ile ücreti iade edin ve Ödemeler sekmesinde İade edildi olarak işaretleyin.' : 'Bu randevu iptal edilsin mi?') . '\')"><button class="btn btn-line btn-xs">İptal et</button></form>' : '') . '
         <form method="post" action="/admin/randevular/' . $b['id'] . '/sil" onsubmit="return confirm(\'Bu kayıt tamamen silinsin mi? Kimseye bildirim gitmez, geri alınamaz.\')"><button class="btn btn-line btn-xs">Sil</button></form>
       </div></td></tr>';
   };
   $table = fn($rows) => $rows ? '<div class="table-wrap"><table class="admin-table"><thead><tr><th>Zaman</th><th>Çalışma</th><th>Danışan</th><th>Durum</th><th></th></tr></thead><tbody>' . join_map($rows, $row) . '</tbody></table></div>' : '<p class="muted">Kayıt yok.</p>';
   $confirmed = count(array_filter($upcoming, fn($b) => $b['status'] === 'confirmed'));
-  $requests = count(array_filter($upcoming, fn($b) => $b['status'] === 'request'));
+  $requests = count(array_filter($upcoming, fn($b) => in_array($b['status'], ['request', 'paid'], true)));
   $unread = count(array_filter(Store::read('messages', []), fn($m) => empty($m['read'])));
-  return admin_shell("<div class=\"admin-stats\"><div><b>$requests</b><span>bekleyen talep</span></div><div><b>$confirmed</b><span>yaklaşan onaylı randevu</span></div><div><b>$unread</b><span>okunmamış mesaj</span></div></div>
+  return admin_shell("<div class=\"admin-stats\"><div><b>$requests</b><span>bekleyen talep / arama</span></div><div><b>$confirmed</b><span>yaklaşan onaylı randevu</span></div><div><b>$unread</b><span>okunmamış mesaj</span></div></div>
   <h1>Yaklaşan randevular</h1>" . $table($upcoming) . '<h2>Geçmiş</h2>' . $table($past), 'randevular');
 }
 
@@ -248,4 +250,26 @@ function admin_sohbet(string $id): ?string {
     . (!empty($c['ozet']) ? '<p><b>Özet:</b> ' . esc($c['ozet']) . '</p>' : '')
     . (strlen($wlink) >= 11 ? '<p><a class="btn btn-violet btn-xs" href="https://wa.me/' . esc($wlink) . '" target="_blank" rel="noopener">WhatsApp’tan yaz</a></p>' : '') . '</div>';
   return admin_shell('<p><a href="/admin/sohbetler">← Sohbetler</a></p><h1>Sohbet</h1>' . $bilgi . '<div class="sohbet-akis">' . $msgs . '</div>', 'sohbetler');
+}
+
+/* ---------- Müsaitlik takvimi (Aşama 22) ---------- */
+function musaitlik_giris(?string $hata = null): string {
+  return admin_shell('<form class="form admin-login" method="post" action="/musaitlik/giris"><h1>Müsaitlik takvimi</h1><p class="muted">Boş ve dolu saatlerinizi işaretlemek için şifrenizi yazın.</p>' . ($hata ? '<p class="form-error">' . esc($hata) . '</p>' : '') . '<label>Şifre<input type="password" name="sifre" required autofocus autocomplete="current-password"></label><button class="btn btn-violet">Giriş yap</button></form>');
+}
+
+function page_musaitlik(): string {
+  $admin = admin_ok();
+  $ust = $admin ? '<a href="/admin/randevular">← Yönetim paneli</a>' : '<a href="/musaitlik/cikis">Çıkış</a>';
+  return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Müsaitlik takvimi · Aynur Tümen</title><link rel="stylesheet" href="/css/site.css?v=' . asset_version() . '"></head>
+  <body class="admin musait-body"><header class="admin-top"><div class="wrap admin-top-in"><b>Müsaitlik takvimi</b><nav>' . $ust . '</nav></div></header>
+  <main class="wrap admin-main musait" data-musait>
+    <p class="musait-yardim"><span class="m-ornek m-acik"></span> Açık: danışanlar sitede bu saatlerden randevu alıp ödeme yapabilir. <span class="m-ornek m-kapali"></span> Kapalı. <span class="m-ornek m-dolu"></span> Randevu var. Değişiklikler kendiliğinden kaydedilir.</p>
+    <div class="musait-sekme" role="tablist"><button type="button" class="on" data-sekme="gunler">Günler</button><button type="button" data-sekme="hafta">Haftalık düzen</button><span class="musait-durum" data-durum aria-live="polite"></span></div>
+    <section data-panel="gunler"><div class="musait-izgara">
+      <div><div class="musait-takvim" data-takvim></div></div>
+      <div class="musait-gun" data-gun></div>
+    </div></section>
+    <section data-panel="hafta" hidden><p class="muted">Takvimde özel ayar yapmadığınız günler bu düzene göre açılır.</p><div data-hafta></div></section>
+  </main>
+  <script src="/js/musaitlik.js?v=' . asset_version() . '"></script></body></html>';
 }

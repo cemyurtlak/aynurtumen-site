@@ -949,6 +949,19 @@ function page_onay(array $b): string {
   return layout(['title' => 'Kaydın tamamlandı', 'path' => '/randevu', 'body' => $body]);
 }
 
+// Ödeme alındı, saat telefonla netleşecek (Aşama 22)
+function page_odendi(array $b): string {
+  $d = ist($b['start']);
+  $first = explode(' ', $b['name'])[0];
+  $rest = "\n      <p class=\"load-in\" style=\"--d:300ms\">Seçtiğin saat senin için ayrıldı. Ekibimiz seni arayarak saati netleştirecek; saat kesinleşince onay mesajı alacaksın. Görüşme yapılamazsa ödemenin tamamı iade edilir.</p>
+      <div class=\"btn-row load-in\" style=\"--d:350ms\">
+        <a class=\"btn btn-wa\" href=\"" . wa('Merhaba, ' . $b['itemName'] . ' için ödememi yaptım. (' . $b['id'] . ')') . "\" target=\"_blank\" rel=\"noopener\">" . WA_ICON . " WhatsApp'tan yaz</a>
+        <a class=\"btn btn-line-light\" href=\"/\">Ana sayfa</a>
+      </div>";
+  $body = okHero(OFF . esc(str_replace('{ad}', $first, (string)t('Ödemen alındı, {ad}.'))) . ON, esc(t($b['itemName'])) . " · {$d['long']}, {$d['hm']}", $rest);
+  return layout(['title' => 'Ödemen alındı', 'path' => '/randevu', 'body' => $body, 'noindex' => true]);
+}
+
 function page_gorusme(array $b): string {
   $_ = fn($x) => $x;
   $d = ist($b['start']);

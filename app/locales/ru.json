@@ -712,5 +712,15 @@
  "İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu konularında bire bir seans.": "Индивидуальная сессия: коучинг отношений, родителей и учащихся.",
  "Bilinçaltı dönüşüm seansı": "Сессия трансформации подсознания",
  "Tekrar eden duygu ve davranış kalıplarının bilinçaltındaki kaynağıyla çalışılan bire bir seans.": "Индивидуальная сессия, в которой мы работаем с подсознательными корнями повторяющихся эмоциональных и поведенческих шаблонов.",
- "İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu.": "Коучинг отношений, родителей и учащихся."
+ "İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu.": "Коучинг отношений, родителей и учащихся.",
+ "Ödemen alındı, {ad}.": "{ad}, ваша оплата получена.",
+ "Ödemen alındı": "Оплата получена",
+ "Seçtiğin saat senin için ayrıldı. Ekibimiz seni arayarak saati netleştirecek; saat kesinleşince onay mesajı alacaksın. Görüşme yapılamazsa ödemenin tamamı iade edilir.": "Выбранное вами время забронировано. Наша команда позвонит вам, чтобы согласовать время; после этого вы получите подтверждение. Если встреча не состоится, оплата будет полностью возвращена.",
+ "Ödemeden sonra ekibimiz seni telefonla arayıp saati netleştirecek. Görüşme yapılamazsa ödemenin tamamı iade edilir.": "После оплаты наша команда позвонит вам, чтобы согласовать время. Если встреча не состоится, оплата будет полностью возвращена.",
+ "Ödemeniz alındı": "Ваша оплата получена",
+ "Ödemeniz alındı:": "Ваша оплата получена:",
+ "Seçtiğiniz zaman": "Выбранное время",
+ "Ekibimiz sizi telefonla arayarak saati netleştirecek. Saat kesinleşince onay e-postası alacaksınız. Görüşme yapılamazsa ödemenizin tamamı iade edilir.": "Наша команда позвонит вам, чтобы согласовать время. После этого вы получите письмо с подтверждением. Если встреча не состоится, оплата будет полностью возвращена.",
+ "Randevunuz iptal edildi": "Ваша запись отменена",
+ "Randevunuz iptal edildi. Ödemenizin tamamı kartınıza iade edilecek; bankanıza göre hesabınıza yansıması birkaç iş günü sürebilir.": "Ваша запись отменена. Оплата будет полностью возвращена на вашу карту; в зависимости от банка зачисление может занять несколько рабочих дней."
 }

@@ -109,15 +109,18 @@
       ${payNow() ? `<dt>Tutar</dt><dd class="total">${st.item.priceLabel ? st.item.priceLabel + ' ' : ''}${tl(price())}</dd>` : ''}</dl></div>
       <div>${payNow() ? `<label class="check"><input type="checkbox" data-agree><span>Okudum ve kabul ediyorum: <a href="${P('/yasal')}#onbilgi" target="_blank">Ön bilgilendirme formu</a>, <a href="${P('/yasal')}#mesafeli" target="_blank">mesafeli satış sözleşmesi</a>, <a href="${P('/yasal')}#iade" target="_blank">iptal-iade koşulları</a>.</span></label>` : (WA ? `<p class="wa-note">Gönder’e bastığında bilgilerin ekibimize iletilir; onay için sana WhatsApp’tan döneceğiz.</p>` : `<p class="wa-note">Gönder’e bastığında WhatsApp açılır ve bilgilerin mesaja hazır yazılmış olur. Mesajı göndermen yeterli; onay için sana döneceğiz.</p>`)}
       ${payNow() ? `<div class="trust"><span>3D Secure</span><span>256-bit SSL</span><span>Visa · Mastercard · Troy</span></div>
-      <p class="small" style="margin-top:1rem">Ödemeyi onayladığında güvenli ödeme sayfasına yönlendirileceksin. Kart bilgilerin bu sitede saklanmaz.</p>` : ''}
+      <p class="small" style="margin-top:1rem">Ödemeyi onayladığında güvenli ödeme sayfasına yönlendirileceksin. Kart bilgilerin bu sitede saklanmaz.</p>
+      ${isEvent() ? '' : '<p class="small">Ödemeden sonra ekibimiz seni telefonla arayıp saati netleştirecek. Görüşme yapılamazsa ödemenin tamamı iade edilir.</p>'}` : ''}
       <p class="form-error" data-err hidden></p></div></div>`;
   }
 
   async function initCalendar() {
     const cal = body.querySelector('[data-cal]'), title = body.querySelector('[data-title]');
     const today = new Date(); if (!st.month) st.month = new Date(today.getFullYear(), today.getMonth(), 1);
-    if (!st.days[st.item.id]) st.days[st.item.id] = (await (await fetch(`/api/days?service=${st.item.id}`)).json()).days;
-    const avail = st.days[st.item.id];
+    const q = `service=${st.item.id}&mode=${st.mode || ''}&sehir=${encodeURIComponent(st.sehir || '')}`; // yüz yüze: yalnız o şehirde olduğu günler
+    if (!st.days[q]) st.days[q] = (await (await fetch(`/api/days?${q}`)).json()).days;
+    const avail = st.days[q];
+    if (st.date && !avail[st.date]) { st.date = null; st.time = null; }
     const draw = () => {
       title.textContent = `${MONTHS_TITLE[st.month.getMonth()]} ${st.month.getFullYear()}`;
       const first = (st.month.getDay() + 6) % 7, n = new Date(st.month.getFullYear(), st.month.getMonth() + 1, 0).getDate();
@@ -139,7 +142,7 @@
     const d = new Date(st.date + 'T12:00:00');
     t.textContent = fmtDay(st.date);
     box.innerHTML = '<span class="muted">Saatler yükleniyor…</span>';
-    const { slots } = await (await fetch(`/api/slots?service=${st.item.id}&date=${st.date}`)).json();
+    const { slots } = await (await fetch(`/api/slots?service=${st.item.id}&date=${st.date}&mode=${st.mode || ''}&sehir=${encodeURIComponent(st.sehir || '')}`)).json();
     const free = slots.filter(x => x.free);
     box.innerHTML = free.length ? free.map(x => `<button type="button" data-t="${x.time}" class="${st.time === x.time ? 'sel' : ''}"${away ? ` title="${esc(localHM(st.date, x.time))}"` : ''}>${x.time}${away ? `<small class="local-t">${new Date(`${st.date}T${x.time}:00+03:00`).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' })}</small>` : ''}</button>`).join('') : '<span class="muted">Bu gün için boş saat kalmadı.</span>';
     const note = body.querySelector('[data-tz-note]');

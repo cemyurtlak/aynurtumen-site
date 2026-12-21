@@ -712,5 +712,15 @@
  "İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu konularında bire bir seans.": "One-to-one session in relationship coaching, parent coaching and student coaching.",
  "Bilinçaltı dönüşüm seansı": "Subconscious transformation session",
  "Tekrar eden duygu ve davranış kalıplarının bilinçaltındaki kaynağıyla çalışılan bire bir seans.": "A one-to-one session working with the subconscious roots of recurring emotional and behavioural patterns.",
- "İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu.": "Relationship coaching, parent coaching and student coaching."
+ "İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu.": "Relationship coaching, parent coaching and student coaching.",
+ "Ödemen alındı, {ad}.": "Your payment has been received, {ad}.",
+ "Ödemen alındı": "Payment received",
+ "Seçtiğin saat senin için ayrıldı. Ekibimiz seni arayarak saati netleştirecek; saat kesinleşince onay mesajı alacaksın. Görüşme yapılamazsa ödemenin tamamı iade edilir.": "The time you chose is reserved for you. Our team will call you to confirm the time; once it is fixed you will receive a confirmation message. If the session cannot take place, your payment will be refunded in full.",
+ "Ödemeden sonra ekibimiz seni telefonla arayıp saati netleştirecek. Görüşme yapılamazsa ödemenin tamamı iade edilir.": "After payment, our team will call you to confirm the time. If the session cannot take place, your payment will be refunded in full.",
+ "Ödemeniz alındı": "Your payment has been received",
+ "Ödemeniz alındı:": "Your payment has been received:",
+ "Seçtiğiniz zaman": "Your chosen time",
+ "Ekibimiz sizi telefonla arayarak saati netleştirecek. Saat kesinleşince onay e-postası alacaksınız. Görüşme yapılamazsa ödemenizin tamamı iade edilir.": "Our team will call you to confirm the time. Once it is fixed you will receive a confirmation email. If the session cannot take place, your payment will be refunded in full.",
+ "Randevunuz iptal edildi": "Your appointment has been cancelled",
+ "Randevunuz iptal edildi. Ödemenizin tamamı kartınıza iade edilecek; bankanıza göre hesabınıza yansıması birkaç iş günü sürebilir.": "Your appointment has been cancelled. Your payment will be refunded in full to your card; depending on your bank it may take a few business days to appear."
 }

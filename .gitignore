@@ -32,3 +32,6 @@ app/data/odeme-esik-*.txt
 # Asistan sohbetleri (kişisel veri, yalnız sunucuda)
 app/data/whatsapp/
 app/data/shopier-osb.json
+# Müsaitlik takvimi (sunucuda düzenlenir, Aşama 22)
+app/data/musaitlik.json
+app/data/musait-giris-*.txt

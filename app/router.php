@@ -153,7 +153,7 @@ switch (true) {
     if ($oz === '' || $k === '' || !hash_equals($oz, hash('sha256', $k))) { html(page_notFound(), 404); break; }
     @set_time_limit(90); ignore_user_abort(true); header('X-Robots-Tag: noindex');
     json_out(YaziCeviri::run(max(15, min(45, (int)($_GET['sure'] ?? 40))))); break;
-  case $route === 'GET /api/slots': json_out(['slots' => Booking::slotsFor((string)($_GET['date'] ?? ''), (string)($_GET['service'] ?? ''))]); break;
+  case $route === 'GET /api/slots': json_out(['slots' => Booking::slotsFor((string)($_GET['date'] ?? ''), (string)($_GET['service'] ?? ''), ($_GET['mode'] ?? '') ?: null, ($_GET['sehir'] ?? '') ?: null)]); break;
   case $route === 'GET /api/days':
     // Önümüzdeki günlerden hangilerinde boş saat olduğunu döndürür
     $service = (string)($_GET['service'] ?? '');
@@ -162,7 +162,7 @@ switch (true) {
     for ($i = 0; $i <= $days; $i++) {
       $d = gmdate('Y-m-d', time() + 3 * 3600 + $i * 86400);
       $out[$d] = false;
-      foreach (Booking::slotsFor($d, $service) as $s) if ($s['free']) { $out[$d] = true; break; }
+      foreach (Booking::slotsFor($d, $service, ($_GET['mode'] ?? '') ?: null, ($_GET['sehir'] ?? '') ?: null) as $s) if ($s['free']) { $out[$d] = true; break; }
     }
     json_out(['days' => (object)$out]); break;
   case $route === 'POST /api/bookings':
@@ -185,7 +185,7 @@ switch (true) {
     $b = Booking::find($m[1], (string)($_GET['k'] ?? ''));
     if (!$b) { html(page_notFound(), 404); break; }
     if ($b['status'] === 'confirmed') { redirect("/randevu/onay/{$b['id']}?k={$b['key']}"); break; }
-    html(page_talep($b)); break;
+    html($b['status'] === 'paid' ? page_odendi($b) : page_talep($b)); break;
   case $method === 'GET' && (bool)preg_match('#^/randevu/onay/(\w+)$#', $path, $m):
     $b = Booking::find($m[1], (string)($_GET['k'] ?? ''));
     (!$b || $b['status'] !== 'confirmed') ? html(page_notFound(), 404) : html(page_onay($b)); break;
@@ -303,6 +303,25 @@ Henüz ödeme yapmadı."));
     Uye::erisim($u) ? html(page_uyeAlani($u)) : redirect('/uyelik'); break;
 
   /* ---------- Yönetim paneli ---------- */
+  /* ---------- Müsaitlik takvimi (Aşama 22): ayrı şifreyle (ayarlar.env MUSAITLIK_SIFRE) ya da yönetim paneli oturumuyla ---------- */
+  case $route === 'GET /musaitlik':
+    Musaitlik::girisli() ? html(page_musaitlik()) : html(musaitlik_giris(Musaitlik::sifreVar() ? null : 'Bu sayfanın şifresi henüz belirlenmedi (ayarlar.env: MUSAITLIK_SIFRE, en az 6 karakter).')); break;
+  case $route === 'POST /musaitlik/giris':
+    if (!Musaitlik::sifreVar()) { html(musaitlik_giris('Bu sayfanın şifresi henüz belirlenmedi.'), 403); break; }
+    $kf = DATA_DIR . '/musait-giris-' . substr(hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? '')), 0, 16) . '.txt';
+    [$n, $t0] = array_map('intval', explode(':', (string)@file_get_contents($kf) ?: '0:0') + [0, 0]);
+    if ($n >= 5 && time() - $t0 < 600) { html(musaitlik_giris('Çok fazla hatalı deneme. 10 dakika sonra tekrar deneyin.'), 429); break; }
+    if (!hash_equals(env('MUSAITLIK_SIFRE'), (string)($_POST['sifre'] ?? ''))) { @file_put_contents($kf, ($n + 1) . ':' . time()); html(musaitlik_giris('Şifre hatalı.'), 401); break; }
+    @unlink($kf); Musaitlik::girisYap(); redirect('/musaitlik', 303); break;
+  case $route === 'GET /musaitlik/cikis': Musaitlik::cikis(); redirect('/musaitlik'); break;
+  case $route === 'GET /musaitlik/veri':
+    if (!Musaitlik::girisli()) { json_out(['hata' => 'giris'], 401); break; }
+    header('Cache-Control: no-store'); json_out(Musaitlik::veri()); break;
+  case $route === 'POST /musaitlik/kaydet':
+    if (!Musaitlik::girisli()) { json_out(['hata' => 'Oturum kapandı, sayfayı yenileyip tekrar giriş yapın.'], 401); break; }
+    if (!str_contains((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')) { json_out(['hata' => 'Geçersiz istek.'], 400); break; }
+    $hata = Musaitlik::guncelle(body());
+    $hata ? json_out(['hata' => $hata], 400) : json_out(['ok' => true] + Musaitlik::veri()); break;
   case $route === 'GET /admin': admin_ok() ? redirect('/admin/randevular') : html(admin_login()); break;
   case $route === 'POST /admin/giris':
     $pw = env('ADMIN_PASSWORD');
@@ -333,12 +352,21 @@ Henüz ödeme yapmadı."));
   case $route === 'GET /admin/randevular': if (need_admin()) html(admin_bookings()); break;
   case $method === 'POST' && (bool)preg_match('#^/admin/randevular/(\w+)/onayla$#', $path, $m):
     if (!need_admin()) break;
-    try { Booking::confirm($m[1], ['provider' => 'manuel', 'at' => gmdate('Y-m-d\TH:i:s.v\Z')]); } catch (Throwable $e) { error_log('[onay] ' . $e->getMessage()); }
+    try {
+      $b = Booking::find($m[1]);
+      if ($b && !empty($_POST['tarih']) && !empty($_POST['saat'])) Booking::saatDegistir($m[1], (string)$_POST['tarih'], (string)$_POST['saat']);
+      Booking::confirm($m[1], $b && !empty($b['payment']) ? null : ['provider' => 'manuel', 'at' => gmdate('Y-m-d\TH:i:s.v\Z')]);
+    } catch (Throwable $e) { error_log('[onay] ' . $e->getMessage()); }
     redirect('/admin/randevular', 303); break;
   case $method === 'POST' && (bool)preg_match('#^/admin/randevular/(\w+)/iptal$#', $path, $m):
     if (!need_admin()) break;
     $id = $m[1];
+    $once = Booking::find($id);
     Store::update('bookings', [], fn($l) => array_map(fn($b) => $b['id'] === $id ? array_merge($b, ['status' => 'cancelled', 'cancelledAt' => gmdate('Y-m-d\TH:i:s.v\Z')]) : $b, $l));
+    if ($once && !empty($once['payment']) && $once['status'] !== 'cancelled') { // ödemesi alınmış randevu: danışana iade bilgisi
+      $L = $once['lang'] ?: 'tr'; $tt = fn($x) => t($x, $L);
+      Mailer::send($once['email'], $tt('Randevunuz iptal edildi') . ': ' . $tt($once['itemName']), '<p>' . $tt('Merhaba') . ' ' . esc($once['name']) . ',</p><p>' . $tt('Randevunuz iptal edildi. Ödemenizin tamamı kartınıza iade edilecek; bankanıza göre hesabınıza yansıması birkaç iş günü sürebilir.') . '</p><p>Aynur Tümen</p>');
+    }
     redirect('/admin/randevular', 303); break;
   // Kaydı tamamen siler; danışana, ekibe ya da kimseye bildirim gitmez
   case $method === 'POST' && (bool)preg_match('#^/admin/randevular/(\w+)/sil$#', $path, $m):

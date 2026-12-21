@@ -22,22 +22,28 @@ final class Booking {
   static function active(): array {
     $now = self::nowMs();
     return array_values(array_filter(Store::read('bookings', []), fn($b) =>
-      $b['status'] === 'confirmed'
+      $b['status'] === 'confirmed' || $b['status'] === 'paid'
       || ($b['status'] === 'pending' && $now - self::ms($b['createdAt']) < self::HOLD_MINUTES * 60000)
       || ($b['status'] === 'request' && $now - self::ms($b['createdAt']) < self::REQUEST_HOURS * 3600000)));
   }
 
   private static function toMin(string $hm): int { [$h, $m] = array_map('intval', explode(':', $hm)); return $h * 60 + $m; }
 
-  static function slotsFor(string $date, string $serviceId): array {
+  // Uygun saatler: Aynur Hanım'ın müsaitlik takvimindeki açık saatler (Musaitlik) − mevcut kayıtlar − Google Takvim'deki dolu saatler.
+  // Yüz yüze seçildiyse o gün yalnız online çalışıyorsa ya da başka şehirdeyse saat verilmez.
+  static function slotsFor(string $date, string $serviceId, ?string $mode = null, ?string $sehir = null): array {
     $settings = Store::read('settings', []);
     $service = null;
     foreach (Store::read('services', []) as $s) if ($s['id'] === $serviceId && !empty($s['bookable'])) $service = $s;
     if (!$service || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) return [];
-    $dow = (int)gmdate('w', strtotime("{$date}T12:00:00" . self::TZ));
-    $hours = $settings['hours'][(string)$dow] ?? null;
-    if (!$hours) return [];
-    [$open, $close] = [self::toMin($hours[0]), self::toMin($hours[1])];
+    $gun = Musaitlik::gun($date);
+    if (!$gun['saatler']) return [];
+    if ($mode === 'yuzyuze') {
+      if ($gun['sehir'] === 'online') return [];
+      if ($sehir && $gun['sehir'] !== '' && $gun['sehir'] !== $sehir) return [];
+    }
+    $acik = array_flip($gun['saatler']);
+    [$open, $close] = [min($gun['saatler']) * 60, (max($gun['saatler']) + 1) * 60];
     $buffer = (int)($settings['bufferMinutes'] ?? 0) * 60000;
     $dayStart = strtotime("{$date}T00:00:00" . self::TZ) * 1000; $dayEnd = $dayStart + 86400000;
     $busy = [];
@@ -46,6 +52,9 @@ final class Booking {
     $minStart = self::nowMs() + 12 * 3600 * 1000; // en az 12 saat önceden
     $out = [];
     for ($m = $open; $m + $service['duration'] <= $close; $m += 30) {
+      $ici = true; // seansın kapladığı her yarım saat açık bir saatin içinde olmalı
+      for ($x = $m; $x < $m + $service['duration']; $x += 30) if (!isset($acik[intdiv($x, 60)])) { $ici = false; break; }
+      if (!$ici) continue;
       $hm = sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
       $iso = "{$date}T{$hm}:00" . self::TZ;
       $s = self::ms($iso); $e = $s + $service['duration'] * 60000;
@@ -92,7 +101,7 @@ final class Booking {
         $mode = in_array($in['mode'] ?? null, $svc['modes'], true) ? $in['mode'] : $svc['modes'][0];
         if ($mode === 'yuzyuze') { $sehir = in_array($in['sehir'] ?? null, self::SEHIRLER, true) ? $in['sehir'] : null; if (!$sehir) $errors['item'] = 'Yüz yüze görüşme için şehir seçin (Antalya ya da İstanbul).'; }
         $slot = null;
-        foreach (self::slotsFor((string)($in['date'] ?? ''), $svc['id']) as $x) if ($x['time'] === ($in['time'] ?? null) && $x['free']) $slot = $x;
+        foreach (self::slotsFor((string)($in['date'] ?? ''), $svc['id'], $mode, $sehir) as $x) if ($x['time'] === ($in['time'] ?? null) && $x['free']) $slot = $x;
         if (!$slot) $errors['time'] = 'Seçtiğiniz saat artık uygun değil, lütfen başka bir saat seçin.';
         else { $item = ['id' => $svc['id'], 'name' => $svc['name']]; $start = $slot['start']; $duration = $svc['duration']; $price = self::price($svc, $mode); }
       }
@@ -138,7 +147,7 @@ final class Booking {
       if (!$meeting) { $domain = env('JITSI_DOMAIN', 'meet.jit.si'); $room = 'AynurTumen-' . rand_hex(6); $meeting = ['provider' => 'jitsi', 'domain' => $domain, 'room' => $room, 'joinUrl' => "https://$domain/$room"]; }
     }
     $now = self::nowIso();
-    $updated = Store::update('bookings', [], fn($all) => array_map(fn($x) => $x['id'] === $id ? array_merge($x, ['status' => 'confirmed', 'meeting' => $meeting, 'payment' => $payment, 'confirmedAt' => $now]) : $x, $all));
+    $updated = Store::update('bookings', [], fn($all) => array_map(fn($x) => $x['id'] === $id ? array_merge($x, ['status' => 'confirmed', 'meeting' => $meeting, 'payment' => $payment ?? ($x['payment'] ?? null), 'confirmedAt' => $now]) : $x, $all));
     $done = null; foreach ($updated as $x) if ($x['id'] === $id) $done = $x;
     $L = $done['lang'] ?: 'tr'; $tt = fn($x) => t($x, $L);
     $room = self::base() . I18n::prefix("/gorusme/{$done['id']}?k={$done['key']}", $L);
@@ -148,6 +157,28 @@ final class Booking {
       '<p>' . $tt('Sorunuz olursa WhatsApp hattımızdan yazabilirsiniz.') . '</p><p>Aynur Tümen</p>');
     if (env('ADMIN_EMAIL')) Mailer::send(env('ADMIN_EMAIL'), 'Randevu onaylandı: ' . $done['itemName'] . ' · ' . $done['name'], '<p>' . self::fmtDate($done['start']) . ' · ' . esc($done['phone']) . ' · ' . esc($done['email']) . '</p>');
     return $done;
+  }
+
+  // Ödeme alındı ama saat henüz telefonda netleşmedi (Aşama 22): saat ayrılı kalır, ekip arayıp panelden onaylar ya da iptal edip iade eder
+  static function odendi(string $id, array $payment): array {
+    $now = self::nowIso();
+    $updated = Store::update('bookings', [], fn($all) => array_map(fn($x) => $x['id'] === $id && in_array($x['status'], ['pending', 'request', 'cancelled'], true) ? array_merge($x, ['status' => 'paid', 'payment' => $payment, 'paidAt' => $now]) : $x, $all));
+    $b = null; foreach ($updated as $x) if ($x['id'] === $id) $b = $x;
+    if (!$b) throw new RuntimeException('Randevu bulunamadı');
+    $L = $b['lang'] ?: 'tr'; $tt = fn($x) => t($x, $L);
+    Mailer::send($b['email'], $tt('Ödemeniz alındı') . ': ' . $tt($b['itemName']),
+      '<p>' . $tt('Merhaba') . ' ' . esc($b['name']) . ',</p><p>' . $tt('Ödemeniz alındı:') . ' <b>' . esc($tt($b['itemName'])) . '</b></p><p>' . $tt('Seçtiğiniz zaman') . ': ' . self::fmtDate($b['start'], $L) . '</p><p>' . $tt('Ekibimiz sizi telefonla arayarak saati netleştirecek. Saat kesinleşince onay e-postası alacaksınız. Görüşme yapılamazsa ödemenizin tamamı iade edilir.') . '</p><p>Aynur Tümen</p>');
+    if (env('ADMIN_EMAIL')) Mailer::send(env('ADMIN_EMAIL'), 'Ödeme alındı, arama bekliyor: ' . $b['itemName'] . ' · ' . $b['name'], '<p>' . self::fmtDate($b['start']) . ' · ' . esc($b['phone']) . ' · ' . esc($b['email']) . '</p><p>Danışanı arayıp saati netleştirin, sonra yönetim panelinde Onayla (saat değiştiyse yeni saati yazın) ya da İptal.</p>');
+    return $b;
+  }
+
+  // Panelden saat değiştirme (onaylarken): 'YYYY-MM-DD' + 'HH:MM'
+  static function saatDegistir(string $id, string $date, string $time): bool {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !preg_match('/^\d{2}:\d{2}$/', $time)) return false;
+    $iso = "{$date}T{$time}:00" . self::TZ;
+    if (!strtotime($iso)) return false;
+    Store::update('bookings', [], fn($all) => array_map(fn($x) => $x['id'] === $id ? array_merge($x, ['start' => $iso, 'oncekiStart' => $x['oncekiStart'] ?? $x['start']]) : $x, $all));
+    return true;
   }
 
   // Randevu bilgilerinden Aynur Hanım'ın WhatsApp hattına gidecek hazır mesaj

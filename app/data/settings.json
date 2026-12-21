@@ -66,7 +66,7 @@
   },
   "satici": {
     "tip": "sirket",
-    "unvan": "Aynur Tümen Akademi Eğitim ve Danışmanlık Limited Şirketi",
+    "unvan": "S Aynur Tümen Akademi Eğitim ve Danışmanlık Limited Şirketi",
     "adres": "Mavi Su Caddesi No:42, Kilyos, Sarıyer / İstanbul",
     "vergiDairesi": "Sarıyer",
     "vergiNo": "7352182522",
@@ -104,6 +104,7 @@
         "bilincalti-donusum:yuzyuze": "54504109"
       },
       "_not": "Shopier'deki gizli dijital ürün numaraları (shopier.com/<numara>). Fiyatı değiştirirken Shopier'deki ürünün fiyatını da değiştirin. Ürünü olmayan hizmetler kartla değil WhatsApp talebiyle alınır."
-    }
+    },
+    "aramaOnayi": true
   }
 }

@@ -214,8 +214,12 @@ final class Odeme {
     $odeme = ['provider' => $s['saglayici'] ?? 'paytr', 'siparis' => $s['id'], 'tutar' => ($s['tahsil'] ?? $s['kurus']) / 100, 'at' => $s['paidAt'] ?? null, 'test' => ($p['test_mode'] ?? '0') === '1'];
     if ($s['tur'] === 'randevu') {
       if ($ok) {
-        $b = Booking::confirm($s['ref'], $odeme);
-        if (form_wa_on()) Asistan::team('💳 Ödemeli kayıt', $b['name'] . ' · ' . $b['phone'], 'Çalışma: ' . $b['itemName'] . "\nŞekil: " . Booking::sekil($b) . "\nZaman: " . Booking::fmtDate($b['start']) . "\nTutar: " . tl($odeme['tutar']) . "\nSipariş: " . $s['id'] . ($odeme['test'] ? "\n(TEST ödemesi)" : ''), 'Randevu otomatik onaylandı.');
+        $b0 = Booking::find($s['ref']);
+        $ara = $b0 && empty($b0['eventId']) && (Store::read('settings', [])['odeme']['aramaOnayi'] ?? true); // seanslarda saat telefonda netleşir (Aşama 22); etkinlikler doğrudan onaylanır
+        $b = $ara ? Booking::odendi($s['ref'], $odeme) : Booking::confirm($s['ref'], $odeme);
+        $tel = preg_replace('/\D/', '', $b['phone']); if (strlen($tel) === 10 && $tel[0] === '5') $tel = '90' . $tel; elseif (strlen($tel) === 11 && $tel[0] === '0') $tel = '9' . $tel;
+        if (form_wa_on()) Asistan::team($ara ? '💳 Ödeme alındı · danışanı arayın' : '💳 Ödemeli kayıt', $b['name'] . ' · ' . $b['phone'], 'Çalışma: ' . $b['itemName'] . "\nŞekil: " . Booking::sekil($b) . "\nİstediği zaman: " . Booking::fmtDate($b['start']) . "\nTutar: " . tl($odeme['tutar']) . "\nSipariş: " . $s['id'] . ($odeme['test'] ? "\n(TEST ödemesi)" : '') . "\n👉 wa.me/" . $tel,
+          $ara ? 'Danışanı arayıp saati netleştirin; sonra yönetim panelinden Onayla (saat değiştiyse yeni saati yazın) ya da İptal + Shopier iadesi.' : 'Randevu otomatik onaylandı.');
       } else {
         Store::update('bookings', [], fn($l) => array_map(fn($b) => $b['id'] === $s['ref'] && $b['status'] === 'pending' ? array_merge($b, ['status' => 'cancelled', 'cancelledAt' => gmdate('Y-m-d\TH:i:s.v\Z'), 'cancelReason' => 'ödeme başarısız']) : $b, $l));
       }

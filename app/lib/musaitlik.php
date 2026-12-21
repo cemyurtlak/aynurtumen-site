@@ -1,0 +1,113 @@
+<?php
+// Aynur Hanım'ın müsaitlik takvimi (Aşama 22).
+// "hafta": haftanın her günü için varsayılan açık saatler ve şehir; "gunler": tarihe özel ayarlar (haftalık düzeni o gün için ezer).
+// Saatler tam saat başlangıçlarıyla tutulur: 10 → 10:00–11:00 açık. Şehir: '' belirtilmedi, 'Antalya', 'İstanbul', 'online' (yalnız online).
+// Dosya (app/data/musaitlik.json) yalnız sunucuda tutulur; yoksa haftalık düzen settings.json'daki çalışma saatlerinden türetilir.
+final class Musaitlik {
+  const ILK = 7, SON = 22; // düzenlenebilen saat aralığı: 07:00 – 23:00
+  const SEHIRLER = ['', 'Antalya', 'İstanbul', 'online'];
+
+  static function oku(): array {
+    $d = Store::read('musaitlik', null);
+    if (!is_array($d) || empty($d['hafta'])) $d = ['hafta' => self::varsayilanHafta(), 'gunler' => []];
+    $d['gunler'] = (array)($d['gunler'] ?? []);
+    return $d;
+  }
+
+  private static function varsayilanHafta(): array {
+    $hours = Store::read('settings', [])['hours'] ?? [];
+    $out = [];
+    for ($w = 0; $w < 7; $w++) {
+      $h = $hours[(string)$w] ?? null; $s = [];
+      if ($h) for ($x = (int)substr($h[0], 0, 2); $x < (int)substr($h[1], 0, 2); $x++) $s[] = $x;
+      $out[(string)$w] = ['saatler' => $s, 'sehir' => ''];
+    }
+    return $out;
+  }
+
+  static function temizSaatler($l): array {
+    $s = array_values(array_unique(array_filter(array_map('intval', (array)$l), fn($h) => $h >= self::ILK && $h <= self::SON)));
+    sort($s); return $s;
+  }
+  static function temizSehir($s): string { return in_array($s, self::SEHIRLER, true) ? $s : ''; }
+
+  static function dow(string $date): int { return (int)gmdate('w', strtotime("{$date}T12:00:00+03:00")); }
+
+  // O günün geçerli ayarı: ['saatler' => [...], 'sehir' => '', 'ozel' => bool]
+  static function gun(string $date, ?array $d = null): array {
+    $d ??= self::oku();
+    if (isset($d['gunler'][$date])) return ['saatler' => self::temizSaatler($d['gunler'][$date]['saatler'] ?? []), 'sehir' => self::temizSehir($d['gunler'][$date]['sehir'] ?? ''), 'ozel' => true];
+    $h = $d['hafta'][(string)self::dow($date)] ?? ['saatler' => [], 'sehir' => ''];
+    return ['saatler' => self::temizSaatler($h['saatler'] ?? []), 'sehir' => self::temizSehir($h['sehir'] ?? ''), 'ozel' => false];
+  }
+
+  private static function kaydet(callable $fn): array {
+    return Store::update('musaitlik', null, function ($d) use ($fn) {
+      if (!is_array($d) || empty($d['hafta'])) $d = ['hafta' => self::varsayilanHafta(), 'gunler' => []];
+      $d['gunler'] = (array)($d['gunler'] ?? []);
+      $d = $fn($d);
+      $bugun = gmdate('Y-m-d', time() + 3 * 3600);
+      foreach (array_keys($d['gunler']) as $k) if ($k < $bugun) unset($d['gunler'][$k]); // geçmiş günleri temizle
+      ksort($d['gunler']);
+      $d['guncellendi'] = gmdate('Y-m-d\TH:i:s\Z');
+      return $d;
+    });
+  }
+
+  // $in: {tur: 'gun'|'sifirla'|'hafta', tarih|gun, saatler, sehir}
+  static function guncelle(array $in): ?string {
+    $tur = (string)($in['tur'] ?? '');
+    if ($tur === 'gun' || $tur === 'sifirla') {
+      $t = (string)($in['tarih'] ?? '');
+      if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $t) || !strtotime($t)) return 'Tarih okunamadı.';
+      self::kaydet(function ($d) use ($tur, $t, $in) {
+        if ($tur === 'sifirla') unset($d['gunler'][$t]);
+        else $d['gunler'][$t] = ['saatler' => self::temizSaatler($in['saatler'] ?? []), 'sehir' => self::temizSehir($in['sehir'] ?? '')];
+        return $d;
+      });
+      return null;
+    }
+    if ($tur === 'hafta') {
+      $w = (int)($in['gun'] ?? -1);
+      if ($w < 0 || $w > 6) return 'Gün okunamadı.';
+      self::kaydet(function ($d) use ($w, $in) { $d['hafta'][(string)$w] = ['saatler' => self::temizSaatler($in['saatler'] ?? []), 'sehir' => self::temizSehir($in['sehir'] ?? '')]; return $d; });
+      return null;
+    }
+    return 'Bilinmeyen işlem.';
+  }
+
+  // Sayfa için: önümüzdeki günler + o günlerdeki randevular
+  static function veri(): array {
+    $d = self::oku();
+    $gunSay = (int)(Store::read('settings', [])['bookingDaysAhead'] ?? 60);
+    $kayitlar = [];
+    foreach (Booking::active() as $b) {
+      if (empty($b['start'])) continue;
+      $t = strtotime($b['start']); $tarih = gmdate('Y-m-d', $t + 3 * 3600);
+      $kayitlar[$tarih][] = ['bas' => gmdate('H:i', $t + 3 * 3600), 'sure' => (int)$b['duration'], 'ad' => $b['name'], 'is' => $b['itemName'], 'sekil' => Booking::sekil($b), 'durum' => $b['status']];
+    }
+    $gunler = [];
+    for ($i = 0; $i <= $gunSay; $i++) {
+      $t = gmdate('Y-m-d', time() + 3 * 3600 + $i * 86400);
+      $gunler[] = ['tarih' => $t] + self::gun($t, $d) + ['randevular' => $kayitlar[$t] ?? []];
+    }
+    return ['gunler' => $gunler, 'hafta' => $d['hafta'], 'ilk' => self::ILK, 'son' => self::SON, 'guncellendi' => $d['guncellendi'] ?? null];
+  }
+
+  /* ---------- Giriş (ayarlar.env: MUSAITLIK_SIFRE) ---------- */
+  const CEREZ = 'at_musait';
+  private static function imza(int $bitis): string { return hash_hmac('sha256', 'musait|' . $bitis, 'musaitlik:' . env('MUSAITLIK_SIFRE')); }
+  static function sifreVar(): bool { return mb_strlen(env('MUSAITLIK_SIFRE')) >= 6; }
+  static function girisli(): bool {
+    if (admin_ok()) return true; // yönetim paneline girmiş olan da kullanabilir
+    if (!self::sifreVar()) return false;
+    $c = (string)($_COOKIE[self::CEREZ] ?? '');
+    if (!preg_match('/^(\d+)\.([a-f0-9]{64})$/', $c, $m)) return false;
+    return (int)$m[1] > time() && hash_equals(self::imza((int)$m[1]), $m[2]);
+  }
+  static function girisYap(): void {
+    $bitis = time() + 60 * 86400; // 60 gün hatırla
+    setcookie(self::CEREZ, $bitis . '.' . self::imza($bitis), ['expires' => $bitis, 'path' => '/musaitlik', 'httponly' => true, 'samesite' => 'Strict', 'secure' => (bool)$GLOBALS['https']]);
+  }
+  static function cikis(): void { setcookie(self::CEREZ, '', ['expires' => 1, 'path' => '/musaitlik', 'httponly' => true, 'samesite' => 'Strict', 'secure' => (bool)$GLOBALS['https']]); }
+}

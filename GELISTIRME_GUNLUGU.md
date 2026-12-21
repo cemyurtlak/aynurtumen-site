@@ -4,6 +4,23 @@
 
 ---
 
+## Aşama 22 – Müsaitlik takvimi sayfası + ödeme sonrası telefonla saat onayı (21.12.2026)
+**İstek:** Cem: Aynur Hanım şifreyle girdiği bir sayfada boş/dolu gün ve saatlerini kolayca işaretlesin; danışanlar yalnız açık saatlerden satın alsın. Ödeme yapan kişiyi arayıp saati netleştirelim; "onayla" deyince para hesaba geçsin, "iptal" deyince iade olsun. Üyelik ürünü Shopier'de de kapansın; unvan "S Aynur Tümen Akademi" doğru.
+
+**Yapılanlar:**
+- Yeni sayfa `/musaitlik` (noindex): şifre ayarlar.env `MUSAITLIK_SIFRE` (en az 6 karakter; 5 hatalı denemede 10 dk bekleme; 60 gün hatırlayan imzalı çerez `at_musait`, şifre değişince düşer). Yönetim paneline girmiş olan da açabilir (panel menüsünde "Müsaitlik takvimi").
+- Sayfada: önümüzdeki 60 günün takvimi (açık saat sayısı, şehir, randevu sayısı), seçilen gün için saat saat (07–23) dokunarak aç/kapat, "Bu gün neredesiniz?" (Belirtilmedi / Antalya / İstanbul / Yalnız online), hızlı düğmeler (bütün günü kapat, 10–20 aç, haftalık düzene döndür), o günkü randevular. "Haftalık düzen" sekmesi: özel ayar yapılmayan günlerin varsayılanı. Değişiklikler kendiliğinden kaydedilir.
+- `app/lib/musaitlik.php` + `app/data/musaitlik.json` (yalnız sunucuda, .gitignore). Dosya yoksa haftalık düzen settings.json `hours`'tan türetilir (eski çalışma saatleri korunur).
+- `Booking::slotsFor()` artık müsaitlik takviminden çalışır; yüz yüze seçen danışana o gün "Yalnız online" ya da başka şehir işaretliyse saat gösterilmez (sihirbaz `mode`/`sehir`'i /api/days ve /api/slots'a gönderir).
+- Ödeme sonrası akış (settings.json `odeme.aramaOnayi` = true): seans ödemesi gelince randevu "Ödendi · arama bekliyor" (`paid`) olur, saat ayrılı kalır; danışana "ödemeniz alındı, sizi arayacağız" sayfası/e-postası, ekibe danışanın numarasıyla bildirim. Panelde "Kesin saat" (tarih+saat) ile Onayla → saat değiştiyse güncellenir (eski saat `oncekiStart`), onay e-postası gider. İptal → danışana iade e-postası, Shopier'den iade hatırlatması. Etkinlikler eskisi gibi ödemeyle otomatik onaylanır.
+- Ön bilgilendirme "İfa" maddesine telefonla saat teyidi ve anlaşılamazsa tam iade eklendi (SOZLESME_SURUM 2026-12-21b); sihirbaz özetine ve Shopier ödeme adımlarına aynı bilgi. Yeni metinlerin EN/RU/DE çevirileri locales'e eklendi.
+- Shopier: aylık üyelik ürünü (54503514) stok 0 → "Tükendi", satın alınamıyor (açmak için stok tekrar 999).
+- settings.json satıcı unvanı: "S Aynur Tümen Akademi Eğitim ve Danışmanlık Limited Şirketi".
+
+**Değişen dosyalar:** app/lib/musaitlik.php (yeni), js/musaitlik.js (yeni), app/lib/booking.php, app/lib/odeme.php, app/router.php, app/bootstrap.php, app/views/admin.php, app/views/pages.php, app/views/odeme.php, js/booking.js, css/site.css, app/locales/en|ru|de.json, app/data/settings.json, .gitignore, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde: yanlış şifre 401, doğru şifre çerez; gün ayarı (14–16, İstanbul) kaydedildi; online 3 saat, yüz yüze Antalya 0 saat, İstanbul 3 saat; Antalya'yla kayıt reddedildi; sahte Shopier OSB → `paid`, saat dolu; sonuç sayfası TR/EN; panelde saat 14→15 değiştirilerek onaylandı, iptal çalıştı; sihirbazda Antalya seçince İstanbul günü kapalı, İstanbul seçince açık; masaüstü ve 390 px ekran görüntüleri kontrol edildi.
+
 ## Aşama 21 – Yüz yüze seanslar sitede kartla (Antalya / İstanbul) (21.12.2026)
 **İstek:** Cem: Yüz yüze bireysel seanslar da siteden satın alınabilsin; danışan Antalya ya da İstanbul'u seçsin. Ayrıca: işim çıkarsa satışı nasıl iptal ederim, para kaybeder miyim?
 
