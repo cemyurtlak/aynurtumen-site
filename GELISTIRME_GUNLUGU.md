@@ -4,6 +4,17 @@
 
 ---
 
+## Aşama 26 – Tek takvim (şehir ayarı kaldırıldı), kapalı saatler randevu listesinde (21.12.2026)
+**İstek:** Cem: Sistem karışık; şehir seçeneğine gerek yok, tek takvim olsun, oradan kapatılsın. Kapatılan zamanlar da randevular listesinde otomatik görünsün.
+
+**Yapılanlar:**
+- Müsaitlik sayfasından günlük ve haftalık şehir seçenekleri kaldırıldı; takvim kutularında şehir etiketi yok. `Booking::slotsFor` artık şehre bakmıyor: açık saat online ve yüz yüze (Antalya/İstanbul) için açık. Aynur Hanım başka şehirdeyken saatleri kapatır. (musaitlik.json'daki eski `sehir` değerleri yok sayılır.)
+- Randevular sekmesi artık kapatılan saatleri de tarih sırasıyla gösterir: haftalık düzende açık olup o gün kapatılan saatler + notlu kapalı saatler, ardışık saatler tek satırda (ör. "12:00–14:00 Kapalı · ✎ Diş hekimi"), "Takvimde aç" bağlantısıyla. Gün notu tarih başlığının altında. Durum filtresine "Kapalı saatler" eklendi; sekme sayacı yalnız randevuları sayar.
+
+**Değişen dosyalar:** app/lib/booking.php, app/lib/musaitlik.php, js/musaitlik.js, app/views/admin.php, css/site.css, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde eski "Antalya" ayarlı günde yüz yüze İstanbul için 9 boş saat geldi (şehir yok sayılıyor); 12–13 notlu ve 13–14 kapalı saat listede "12:00–14:00 Kapalı · ✎ Diş hekimi" olarak, gün notu başlık altında göründü; 390 px ekran görüntüsü kontrol edildi.
+
 ## Aşama 25 – Şehir seçeneğinin anlamı netleşti, Randevular sekmesine filtreler (21.12.2026)
 **İstek:** Cem: "Belirtilmedi / İstanbul / Antalya" filtre gibi duruyor; takvimde her şey seçilebilir olsun, filtreler randevular kısmında olsun.
 

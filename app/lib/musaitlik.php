@@ -114,12 +114,29 @@ final class Musaitlik {
       $liste[] = $r;
       if (!$r['etkinlik']) $kayitlar[$tarih][] = $r; // etkinlikler saat ızgarasını doldurmaz, listede görünür
     }
-    $gunler = [];
+    $gunler = []; $gunNotlari = [];
     for ($i = 0; $i <= $gunSay; $i++) {
       $t = gmdate('Y-m-d', time() + 3 * 3600 + $i * 86400);
-      $gunler[] = ['tarih' => $t] + self::gun($t, $d) + ['randevular' => $kayitlar[$t] ?? []];
+      $g = ['tarih' => $t] + self::gun($t, $d) + ['randevular' => $kayitlar[$t] ?? []];
+      $gunler[] = $g;
+      if ($g['gunNotu'] !== '') $gunNotlari[$t] = $g['gunNotu'];
+      // Aynur Hanım'ın kapattığı saatler (haftalık düzende açık olup o gün kapatılanlar + notlu kapalı saatler) listede de görünür
+      $haftalik = self::temizSaatler($d['hafta'][(string)self::dow($t)]['saatler'] ?? []);
+      $notlar = (array)$g['notlar'];
+      $kapali = [];
+      foreach ($haftalik as $h) if (!in_array($h, $g['saatler'], true)) $kapali[$h] = true;
+      foreach ($notlar as $h => $n) if (!in_array((int)$h, $g['saatler'], true)) $kapali[(int)$h] = true;
+      $kapali = array_keys($kapali); sort($kapali);
+      $bloklar = [];
+      foreach ($kapali as $h) { $n = count($bloklar); if ($n && $bloklar[$n - 1][1] === $h) $bloklar[$n - 1][1] = $h + 1; else $bloklar[] = [$h, $h + 1]; }
+      foreach ($bloklar as [$a, $b]) {
+        if (strtotime(sprintf('%sT%02d:00:00+03:00', $t, $b)) < $simdi) continue;
+        $ns = []; for ($h = $a; $h < $b; $h++) if (isset($notlar[(string)$h]) && $notlar[(string)$h] !== '') $ns[] = $notlar[(string)$h];
+        $liste[] = ['id' => '', 'tarih' => $t, 'bas' => sprintf('%02d:00', $a), 'bit' => sprintf('%02d:00', $b), 'sure' => ($b - $a) * 60, 'ad' => 'Kapalı', 'tel' => '', 'is' => '', 'sekil' => '', 'durum' => 'kapali', 'tip' => 'kapali', 'not' => implode(' · ', array_unique($ns)), 'etkinlik' => false];
+      }
     }
-    return ['gunler' => $gunler, 'hafta' => $d['hafta'], 'liste' => $liste, 'ilk' => self::ILK, 'son' => self::SON, 'guncellendi' => $d['guncellendi'] ?? null];
+    usort($liste, fn($x, $y) => strcmp($x['tarih'] . $x['bas'], $y['tarih'] . $y['bas']));
+    return ['gunler' => $gunler, 'hafta' => $d['hafta'], 'liste' => $liste, 'gunNotlari' => (object)$gunNotlari, 'ilk' => self::ILK, 'son' => self::SON, 'guncellendi' => $d['guncellendi'] ?? null];
   }
 
   /* ---------- Giriş (ayarlar.env: MUSAITLIK_SIFRE) ---------- */

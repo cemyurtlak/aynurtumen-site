@@ -866,3 +866,6 @@ html.duyuru-var{scroll-padding-top:9.5rem}
 .m-filtre button{font:inherit;font-size:.88rem;padding:.4rem .75rem;border-radius:999px;border:1.5px solid #CFC7E2;background:#fff;cursor:pointer;color:#333}
 .m-filtre button small{color:#888;font-size:.75rem}
 .m-filtre button.on{background:var(--violet);border-color:var(--violet);color:#fff}.m-filtre button.on small{color:#E6DCF7}
+.m-d-kapali{border-left-color:#B9B3C6;background:#F4F2F8}.m-d-kapali .m-rbilgi{color:#555}
+.m-rgit{font:inherit;font-weight:700;font-size:.85rem;background:none;border:0;padding:0;color:var(--violet);cursor:pointer}
+.m-lnot{margin:.1rem 0 .3rem;font-size:.9rem;color:var(--violet-ink)}

@@ -41,10 +41,7 @@ final class Booking {
     if (!$service || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) return [];
     $gun = Musaitlik::gun($date);
     if (!$gun['saatler']) return [];
-    if ($mode === 'yuzyuze') {
-      if ($gun['sehir'] === 'online') return [];
-      if ($sehir && $gun['sehir'] !== '' && $gun['sehir'] !== $sehir) return [];
-    }
+    // Aşama 26: takvimde şehir ayarı yok; açık saat her şekil için açıktır (Aynur Hanım başka şehirdeyken saatleri kapatır)
     $acik = array_flip($gun['saatler']);
     [$open, $close] = [min($gun['saatler']) * 60, (max($gun['saatler']) + 1) * 60];
     $buffer = (int)($settings['bufferMinutes'] ?? 0) * 60000;

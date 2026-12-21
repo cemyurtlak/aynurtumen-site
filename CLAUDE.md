@@ -95,3 +95,4 @@ Bu klasör **canlı sitenin kaynağıdır** (www.aynurtumen.com.tr, Hostinger). 
 - Aşama 23: randevu en erken `enAzSaatOnce` saat sonrasına (settings.json, şu an 48).
 - Aşama 24: müsaitlik sayfasında randevular (takvim kutusu + gün paneli + "Randevular" sekmesi, sıralı liste) ve saat/gün notları (`musaitlik.json` → `notlar`, yalnız bu sayfada). `Booking::create` çakışmayı kilit altında yeniden denetler (`Booking::tutuyor`).
 - Danışana bildirim: site e-postası kapalı (MAIL_ENABLED yok) olduğu sürece ödeme/onay/iptal e-postaları gitmez; danışan yalnız sonuç sayfasını ve Shopier makbuzunu görür. Ekip bildirimi WhatsApp botuyla (24 saat penceresi yoksa şablon/e-posta yedeği).
+- Aşama 26: müsaitlik takviminde şehir ayarı yok (tek takvim; `sehir` alanı yok sayılır, Booking::slotsFor şehre bakmaz). Randevular sekmesi kapatılan saatleri de listeler (haftalığa göre kapatılan + notlu kapalı saatler, `durum: kapali`).

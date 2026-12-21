@@ -269,7 +269,7 @@ function page_musaitlik(): string {
       <div><div class="musait-takvim" data-takvim></div></div>
       <div class="musait-gun" data-gun></div>
     </div></section>
-    <section data-panel="liste" hidden><p class="muted">Yaklaşan bütün randevular, tarih sırasıyla. Güne dokununca takvimde açılır. Liste 2 dakikada bir kendiliğinden yenilenir.</p><div data-liste></div></section>
+    <section data-panel="liste" hidden><p class="muted">Yaklaşan bütün randevular ve kapattığınız saatler, tarih sırasıyla. Güne dokununca takvimde açılır. Liste 2 dakikada bir kendiliğinden yenilenir.</p><div data-liste></div></section>
     <section data-panel="hafta" hidden><p class="muted">Takvimde özel ayar yapmadığınız günler bu düzene göre açılır.</p><div data-hafta></div></section>
   </main>
   <script src="/js/musaitlik.js?v=' . asset_version() . '"></script></body></html>';

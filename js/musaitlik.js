@@ -7,8 +7,6 @@
   const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   const KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-  const SEHIR = [['', 'Antalya ve İstanbul'], ['Antalya', 'Yalnız Antalya'], ['İstanbul', 'Yalnız İstanbul'], ['online', 'Yüz yüze yok, yalnız online']];
-  const SEHIR_KISA = { Antalya: 'ANT', 'İstanbul': 'İST', online: 'ONL' };
   const DURUM = { confirmed: 'Onaylı', paid: 'Ödendi · arama bekliyor', pending: 'Ödeme bekleniyor', request: 'WhatsApp talebi' };
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const hh = h => String(h).padStart(2, '0') + ':00';
@@ -72,7 +70,7 @@
       const ayEtiket = d.getMonth() !== ay ? ` <span class="m-ay">${AY[d.getMonth()].slice(0, 3)}</span>` : ''; ay = d.getMonth();
       const kisiler = rand.slice(0, 2).map(r => `<span class="m-kisi">${r.bas.slice(0, 2)} ${esc(ilkAd(r.ad))}</span>`).join('') + (rand.length > 2 ? `<span class="m-kisi">+${rand.length - 2}</span>` : '');
       h += `<button type="button" data-t="${g.tarih}" class="m-kutu ${acik ? 'acik' : 'kapali'} ${g.tarih === secili ? 'sec' : ''} ${g.ozel ? 'ozel' : ''}" aria-label="${gunAdi(g.tarih)}: ${acik ? acik + ' saat açık' : 'kapalı'}${rand.length ? ', randevular: ' + esc(rand.map(r => r.bas + ' ' + r.ad).join(', ')) : ''}">
-        <b>${d.getDate()}${ayEtiket}</b><small>${acik ? acik + ' sa' : 'Kapalı'}${g.sehir ? ' · ' + SEHIR_KISA[g.sehir] : ''}</small>${kisiler}${notVar ? '<span class="m-notisaret" title="Not var">✎</span>' : ''}</button>`;
+        <b>${d.getDate()}${ayEtiket}</b><small>${acik ? acik + ' sa' : 'Kapalı'}</small>${kisiler}${notVar ? '<span class="m-notisaret" title="Not var">✎</span>' : ''}</button>`;
     }
     return h;
   }
@@ -90,9 +88,10 @@
     }
     return h;
   }
-  const sehirSec = (ad, deger) => `<div class="m-sehir" role="radiogroup" aria-label="Şehir">${SEHIR.map(([v, t]) => `<label><input type="radio" name="${ad}" value="${v}" ${v === deger ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
 
   function randevuSatir(r) {
+    if (r.durum === 'kapali') return `<li class="m-rsatir m-d-kapali"><div class="m-rzaman"><b>${r.bas}–${r.bit}</b></div>
+      <div class="m-rbilgi"><b>Kapalı</b>${r.not ? ' · ✎ ' + esc(r.not) : ''}</div><div class="m-rson"><button type="button" class="m-rgit" data-git="${r.tarih}">Takvimde aç</button></div></li>`;
     const tel = telLink(r.tel);
     return `<li class="m-rsatir m-d-${esc(r.durum)}">
       <div class="m-rzaman"><b>${r.bas}–${r.bit}</b></div>
@@ -110,7 +109,6 @@
         <div class="m-hizli"><button type="button" class="btn btn-violet btn-xs" data-notkaydet>Notu kaydet</button>${notlar[notSaat] ? '<button type="button" class="btn btn-line btn-xs" data-notsil>Notu sil</button>' : ''}<button type="button" class="btn btn-line btn-xs" data-notkapat>Vazgeç</button></div></div>` : '';
     return `<h2>${gunAdi(g.tarih)}</h2>
       <p class="muted small">${g.ozel ? 'Bu güne özel ayar.' : `${GUN[dow(g.tarih)]} günlerinin haftalık düzeni uygulanıyor. Değiştirirseniz yalnız bu gün değişir.`}</p>
-      <p class="m-etiket">Bu gün yüz yüze seans hangi şehirde alınabilir?</p><p class="muted small m-acikla">Filtre değildir; danışanın randevu ekranını belirler. Örneğin o gün Antalya'daysanız “Yalnız Antalya” seçin, İstanbul'u seçen danışana o gün görünmez. Online seanslar her seçenekte açıktır.</p>${sehirSec('gsehir', g.sehir)}
       <p class="m-etiket">Saatler <small class="muted">(dokunarak açın / kapatın · ✎ ile neden kapalı olduğunu yazın)</small></p>
       <div class="m-saatler" data-gsaat>${saatKutulari(g.saatler, dolu, notlar, true)}</div>
       ${notKutusu}
@@ -125,7 +123,7 @@
   }
 
   // Randevular sekmesi filtreleri (tarayıcıda hatırlanır)
-  const F_DURUM = [['', 'Tümü'], ['paid', 'Arama bekliyor'], ['confirmed', 'Onaylı'], ['pending', 'Ödeme bekleniyor'], ['request', 'WhatsApp talebi']];
+  const F_DURUM = [['', 'Tümü'], ['paid', 'Arama bekliyor'], ['confirmed', 'Onaylı'], ['pending', 'Ödeme bekleniyor'], ['request', 'WhatsApp talebi'], ['kapali', 'Kapalı saatler']];
   const F_TIP = [['', 'Tümü'], ['online', 'Online'], ['Antalya', 'Yüz yüze · Antalya'], ['İstanbul', 'Yüz yüze · İstanbul'], ['etkinlik', 'Etkinlik']];
   let F = { durum: '', tip: '', ara: '' };
   try { F = { ...F, ...JSON.parse(localStorage.getItem('musait-filtre') || '{}'), ara: '' }; } catch (e) {}
@@ -137,14 +135,14 @@
     const n = V.liste.filter(r => ad === 'durum' ? (!v || r.durum === v) : (!v || r.tip === v)).length;
     return `<button type="button" data-f="${ad}" data-v="${esc(v)}" class="${v === deger ? 'on' : ''}">${t} <small>${n}</small></button>`; }).join('')}</div>`;
   function listePaneli() {
-    if (!V.liste.length) return '<p class="muted">Yaklaşan randevu yok.</p>';
+    if (!V.liste.length) return '<p class="muted">Yaklaşan randevu ya da kapattığınız saat yok.</p>';
     const ust = `<div class="m-filtreler"><input type="search" data-ara placeholder="Ad, telefon ya da hizmet ara" value="${esc(F.ara)}" aria-label="Randevularda ara">
       <p class="m-etiket">Durum</p>${cipler('durum', F_DURUM, F.durum)}<p class="m-etiket">Şekil</p>${cipler('tip', F_TIP, F.tip)}</div>`;
     const sec = V.liste.filter(uyar);
     if (!sec.length) return ust + '<p class="muted">Bu filtrelere uyan randevu yok.</p>';
-    let h = `<p class="small muted">${sec.length} randevu gösteriliyor.</p>`, son = '';
+    let h = `<p class="small muted">${sec.length} kayıt gösteriliyor.</p>`, son = '';
     for (const r of sec) {
-      if (r.tarih !== son) { if (son) h += '</ul>'; h += `<h3 class="m-lbaslik"><button type="button" data-git="${r.tarih}">${gunAdi(r.tarih)} ›</button></h3><ul class="m-rliste">`; son = r.tarih; }
+      if (r.tarih !== son) { if (son) h += '</ul>'; const gn = V.gunNotlari?.[r.tarih]; h += `<h3 class="m-lbaslik"><button type="button" data-git="${r.tarih}">${gunAdi(r.tarih)} ›</button></h3>${gn ? `<p class="m-lnot">✎ ${esc(gn)}</p>` : ''}<ul class="m-rliste">`; son = r.tarih; }
       h += randevuSatir(r);
     }
     return ust + h + '</ul>';
@@ -152,22 +150,22 @@
   function listeYenile() { const odak = document.activeElement?.matches?.('[data-ara]'); const poz = odak ? document.activeElement.selectionStart : 0; $('[data-liste]').innerHTML = listePaneli(); if (odak) { const i = $('[data-ara]'); i.focus(); i.setSelectionRange(poz, poz); } }
 
   function gunKaydet(g, saatler, sehir) {
-    g.saatler = saatler; g.sehir = sehir; g.ozel = true;
-    kaydet({ tur: 'gun', tarih: g.tarih, saatler, sehir });
+    g.saatler = saatler; g.ozel = true;
+    kaydet({ tur: 'gun', tarih: g.tarih, saatler, sehir: '' });
     ciz();
   }
 
   function haftaPaneli() {
     return [1, 2, 3, 4, 5, 6, 0].map(w => {
       const h = V.hafta[w] || { saatler: [], sehir: '' };
-      return `<div class="m-hafta" data-w="${w}"><h3>${GUN[w]}</h3>${sehirSec('hs' + w, h.sehir || '')}<div class="m-saatler">${saatKutulari(h.saatler || [], {}, {}, false)}</div></div>`;
+      return `<div class="m-hafta" data-w="${w}"><h3>${GUN[w]}</h3><div class="m-saatler">${saatKutulari(h.saatler || [], {}, {}, false)}</div></div>`;
     }).join('');
   }
 
   const sekme = () => kok.querySelector('[data-sekme].on')?.dataset.sekme || 'gunler';
   function ciz() {
     if (document.activeElement?.matches?.('[data-gunnotu],[data-notmetin]')) return; // yazı yazarken ekranı yeniden çizme
-    const sayi = kok.querySelector('[data-liste-sayi]'); if (sayi) sayi.textContent = V.liste.length ? ` (${V.liste.length})` : '';
+    const sayi = kok.querySelector('[data-liste-sayi]'); const rs = V.liste.filter(r => r.durum !== 'kapali').length; if (sayi) sayi.textContent = rs ? ` (${rs})` : '';
     const s = sekme();
     if (s === 'gunler') { $('[data-takvim]').innerHTML = takvim(); $('[data-gun]').innerHTML = gunPaneli(); }
     if (s === 'liste') listeYenile();
@@ -226,11 +224,6 @@
     }
   });
   kok.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-notmetin]')) { e.preventDefault(); notKaydet(e.target.value.trim()); } });
-  kok.addEventListener('change', e => {
-    if (e.target.name === 'gsehir') { const g = gunBul(secili); gunKaydet(g, g.saatler, e.target.value); }
-    const m = /^hs(\d)$/.exec(e.target.name);
-    if (m) { const h = V.hafta[m[1]] || (V.hafta[m[1]] = { saatler: [], sehir: '' }); h.sehir = e.target.value; kaydet({ tur: 'hafta', gun: +m[1], saatler: h.saatler || [], sehir: h.sehir }); }
-  });
   // Gün notu: yazmayı bırakınca kaydedilir
   let notZaman = null;
   kok.addEventListener('input', e => {
