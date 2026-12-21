@@ -22,7 +22,7 @@
   const DAYS = [...Array(7)].map((_, i) => cap(new Date(2026, 0, 4 + i).toLocaleDateString(LOC, { weekday: 'long' })));
   const DOW = LANG === 'tr' ? ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'] : [...Array(7)].map((_, i) => cap(new Date(2026, 0, 5 + i).toLocaleDateString(LOC, { weekday: 'short' })).replace('.', ''));
 
-  const st = { step: 0, kind: null, item: null, mode: null, date: null, time: null, month: null, days: {}, form: {} };
+  const st = { step: 0, kind: null, item: null, mode: null, sehir: null, date: null, time: null, month: null, days: {}, form: {} };
   const preS = root.dataset.preService, preE = root.dataset.preEvent;
   if (preE && events.find(e => e.id === preE)) { st.kind = 'event'; st.item = events.find(e => e.id === preE); }
   else if (preS && services.find(s => s.id === preS)) { st.kind = 'service'; st.item = services.find(s => s.id === preS); }
@@ -39,7 +39,7 @@
   // Görüşme şekline göre ücret (online / yüz yüze farklı olabilir)
   const price = () => (st.item.prices && st.mode && st.item.prices[st.mode] != null) ? st.item.prices[st.mode] : st.item.price;
   const goLabel = () => !payNow() ? (WA ? 'Kaydı gönder' : 'WhatsApp’tan gönder') : price() ? `${tl(price())} öde` : 'Kaydı tamamla';
-  const needMode = () => !isEvent() && st.item && st.item.modes.length > 1;
+  const needMode = () => !isEvent() && st.item && (st.item.modes.length > 1 || st.item.modes.includes('yuzyuze')); // yüz yüzede şehir seçilir
   const steps = () => [0, needMode() ? 1 : null, isEvent() ? null : 2, 3, 4].filter(x => x !== null);
   const whenText = () => isEvent() ? `${st.item.when.long}, ${st.item.when.hm}` : st.date ? `${fmtDay(st.date)}, ${st.time}${away && st.time ? ` (${T('Sizin saatinizle')}: ${localHM(st.date, st.time)})` : ''}` : '';
   // Türkiye dışındaki ziyaretçiye saati kendi saat diliminde de göster
@@ -79,10 +79,11 @@
       ${events.length ? `<p class="group-label">Yaklaşan etkinlikler</p><div class="choice-list">${ev}</div>` : ''}`;
   }
   function stepMode() {
-    const opt = (v, t, d) => `<div class="choice"><input type="radio" name="mode" id="m-${v}" value="${v}" ${st.mode === v ? 'checked' : ''}><label for="m-${v}"><b>${t}</b><small>${d}</small></label></div>`;
+    const SEHIRLER = ['Antalya', 'İstanbul'];
+    const opt = (v, t, d) => { const [m, c] = v.split(':'); const on = st.mode === m && (!c || st.sehir === c); return `<div class="choice"><input type="radio" name="mode" id="m-${v.replace(/\W/g, '')}" value="${v}" ${on ? 'checked' : ''}><label for="m-${v.replace(/\W/g, '')}"><b>${t}</b><small>${d}</small></label></div>`; };
     return `<h2>Nasıl görüşmek istersin?</h2><div class="choice-grid">
       ${st.item.modes.includes('online') ? opt('online', 'Online', 'Sitedeki görüşme odasından; uygulama indirmeden bilgisayar, tablet veya telefonla.') : ''}
-      ${st.item.modes.includes('yuzyuze') ? opt('yuzyuze', 'Yüz yüze', 'Sarıyer, İstanbul. Adres onay mesajında paylaşılır.') : ''}</div>`;
+      ${st.item.modes.includes('yuzyuze') ? SEHIRLER.map(c => opt('yuzyuze:' + c, 'Yüz yüze · ' + c, 'Adres onay mesajında paylaşılır.')).join('') : ''}</div>`;
   }
   function stepDate() {
     return `<h2>Sana uygun gün ve saati seç</h2><p class="muted">Saatler Türkiye saatine göredir. Dolu saatler gösterilmez.</p>
@@ -100,7 +101,7 @@
       <p class="form-error" data-err hidden></p></form>`;
   }
   function stepSummary() {
-    const modeText = isEvent() ? (st.item.type === 'online' ? 'Online' : st.item.location) : st.mode === 'online' ? 'Online · görüşme odası' : 'Yüz yüze · Sarıyer';
+    const modeText = isEvent() ? (st.item.type === 'online' ? 'Online' : st.item.location) : st.mode === 'online' ? 'Online · görüşme odası' : 'Yüz yüze · ' + (st.sehir || '');
     return `<h2>Özet</h2><div class="split"><div class="sum-box"><dl class="summary">
       <dt>Çalışma</dt><dd>${esc(st.item.name || st.item.title)}</dd>
       <dt>Zaman</dt><dd>${whenText()}</dd>
@@ -154,7 +155,7 @@
   function valid() {
     const s = st.step, f = st.form;
     if (s === 0) return !!st.item;
-    if (s === 1) return !!st.mode;
+    if (s === 1) return !!st.mode && (st.mode !== 'yuzyuze' || !!st.sehir);
     if (s === 2) return !!(st.date && st.time);
     if (s === 3) return f.name?.trim().length > 2 && (f.phone || '').replace(/\D/g, '').length >= 10 && ((!MAIL && !(f.email || '').trim()) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email || '')) && f.kvkk;
     if (s === 4) return !payNow() || !!body.querySelector('[data-agree]')?.checked;
@@ -162,8 +163,8 @@
   }
   function validate() { next.disabled = !valid(); }
   body.addEventListener('change', e => {
-    if (e.target.name === 'item') { const [k, id] = e.target.value.split(':'); st.kind = k === 'e' ? 'event' : 'service'; st.item = (k === 'e' ? events : services).find(x => x.id === id); st.mode = null; st.date = null; st.time = null; }
-    if (e.target.name === 'mode') st.mode = e.target.value;
+    if (e.target.name === 'item') { const [k, id] = e.target.value.split(':'); st.kind = k === 'e' ? 'event' : 'service'; st.item = (k === 'e' ? events : services).find(x => x.id === id); st.mode = null; st.sehir = null; st.date = null; st.time = null; }
+    if (e.target.name === 'mode') { const [m, c] = e.target.value.split(':'); st.mode = m; st.sehir = c || null; }
     validate();
   });
 
@@ -179,7 +180,7 @@
     if (!valid()) return;
     if (st.step !== 4) return go(1);
     next.disabled = true; next.textContent = payNow() ? 'Yönlendiriliyor…' : (WA ? 'Gönderiliyor…' : 'WhatsApp açılıyor…');
-    const payload = { ...st.form, lang: LANG, agree: payNow() ? 1 : 0, ...(isEvent() ? { eventId: st.item.id } : { serviceId: st.item.id, mode: st.mode, date: st.date, time: st.time }) };
+    const payload = { ...st.form, lang: LANG, agree: payNow() ? 1 : 0, ...(isEvent() ? { eventId: st.item.id } : { serviceId: st.item.id, mode: st.mode, sehir: st.sehir, date: st.date, time: st.time }) };
     try {
       const r = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const j = await r.json();

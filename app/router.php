@@ -172,7 +172,7 @@ switch (true) {
     if ($b['status'] === 'pending') { // ödemeye yönlendir
       $in = body();
       $s = Odeme::olustur(['tur' => 'randevu', 'ref' => $b['id'], 'ad' => $b['name'], 'email' => $b['email'] ?: ('musteri+' . $b['id'] . '@aynurtumen.com.tr'), 'tel' => $b['phone'],
-        'urun' => $b['itemName'] . ' · ' . Booking::fmtDate($b['start']), 'tutar' => $b['price'], 'lang' => $b['lang'], 'shopierUrun' => $b['itemId'] . ':' . $b['mode'],
+        'urun' => $b['itemName'] . ($b['mode'] === 'yuzyuze' && !empty($b['sehir']) ? ' · Yüz yüze, ' . $b['sehir'] : '') . ' · ' . Booking::fmtDate($b['start']), 'tutar' => $b['price'], 'lang' => $b['lang'], 'shopierUrun' => $b['itemId'] . ':' . $b['mode'],
         'onay' => ['at' => gmdate('Y-m-d\TH:i:s\Z'), 'ip' => (string)($_SERVER['REMOTE_ADDR'] ?? ''), 'surum' => SOZLESME_SURUM]]);
       Store::update('bookings', [], fn($l) => array_map(fn($x) => $x['id'] === $b['id'] ? array_merge($x, ['siparis' => $s['id']]) : $x, $l));
       json_out(['redirect' => "/odeme/{$s['id']}?k={$s['key']}"]); break;

@@ -215,7 +215,7 @@ final class Odeme {
     if ($s['tur'] === 'randevu') {
       if ($ok) {
         $b = Booking::confirm($s['ref'], $odeme);
-        if (form_wa_on()) Asistan::team('💳 Ödemeli kayıt', $b['name'] . ' · ' . $b['phone'], 'Çalışma: ' . $b['itemName'] . "\nZaman: " . Booking::fmtDate($b['start']) . "\nTutar: " . tl($odeme['tutar']) . "\nSipariş: " . $s['id'] . ($odeme['test'] ? "\n(TEST ödemesi)" : ''), 'Randevu otomatik onaylandı.');
+        if (form_wa_on()) Asistan::team('💳 Ödemeli kayıt', $b['name'] . ' · ' . $b['phone'], 'Çalışma: ' . $b['itemName'] . "\nŞekil: " . Booking::sekil($b) . "\nZaman: " . Booking::fmtDate($b['start']) . "\nTutar: " . tl($odeme['tutar']) . "\nSipariş: " . $s['id'] . ($odeme['test'] ? "\n(TEST ödemesi)" : ''), 'Randevu otomatik onaylandı.');
       } else {
         Store::update('bookings', [], fn($l) => array_map(fn($b) => $b['id'] === $s['ref'] && $b['status'] === 'pending' ? array_merge($b, ['status' => 'cancelled', 'cancelledAt' => gmdate('Y-m-d\TH:i:s.v\Z'), 'cancelReason' => 'ödeme başarısız']) : $b, $l));
       }

@@ -4,6 +4,20 @@
 
 ---
 
+## Aşama 21 – Yüz yüze seanslar sitede kartla (Antalya / İstanbul) (21.12.2026)
+**İstek:** Cem: Yüz yüze bireysel seanslar da siteden satın alınabilsin; danışan Antalya ya da İstanbul'u seçsin. Ayrıca: işim çıkarsa satışı nasıl iptal ederim, para kaybeder miyim?
+
+**Yapılanlar:**
+- Shopier'de 4 gizli dijital ürün daha: bireysel aile dizimi yüz yüze 15.000 TL (54504053), çift dizimi yüz yüze 15.000 TL (54504061), yaşam koçluğu yüz yüze 10.000 TL (54504083), bilinçaltı dönüşüm yüz yüze 10.000 TL (54504109). settings.json `odeme.kartlaSekiller` = online + yuzyuze.
+- Randevu sihirbazı "Görüşme şekli" adımında: Online / Yüz yüze · Antalya / Yüz yüze · İstanbul. Yüz yüzede şehir zorunlu (sunucuda da denetleniyor, `Booking::SEHIRLER`); randevuya `sehir` kaydedilir. Ödeme özetinde, ekip bildiriminde, WhatsApp mesajında ve paneldeki randevu listesinde "Yüz yüze · Antalya" görünür (`Booking::sekil()`).
+- Metinler: "Online ya da Antalya ve İstanbul'da yüz yüze"; /bilgi bireysel kartlarında "Yüz yüze · Antalya veya İstanbul" (grup çalışması İstanbul kaldı); iletişim "Antalya ve Sarıyer, İstanbul".
+- Panel > Ödemeler: Shopier sipariş no görünüyor; Shopier ödemesinde düğme "İade edildi olarak işaretle" (para Shopier panelinden iade edilir).
+- Etkinlikler Shopier ürünü olmadığı için eskisi gibi WhatsApp talebiyle.
+
+**Değişen dosyalar:** js/booking.js, app/lib/booking.php, app/lib/odeme.php, app/router.php, app/views/admin.php, app/views/pages.php, app/data/settings.json, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde: şehirsiz yüz yüze kayıt 400 hatası; Antalya seçilince ödeme sayfası 54504053 ürününe gidiyor, özet "Yüz yüze, Antalya"; sahte OSB ile randevu onaylandı, `sehir` = Antalya; /bilgi yeni metin; sihirbaz ekran görüntüsü kontrol edildi.
+
 ## Aşama 20 – Aylık üyelik satışı kapatıldı (21.12.2026)
 **İstek:** Cem: Aylık üyelik şimdilik kapansın; kitaplar ve videolar henüz hazır değil.
 

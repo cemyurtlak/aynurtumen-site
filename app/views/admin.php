@@ -32,7 +32,7 @@ function admin_bookings(): string {
     $wa = 'https://wa.me/' . $phone . '?text=' . js_uri($msg);
     return '<tr>
       <td><b>' . $d['day'] . ' ' . $d['month'] . '</b><br>' . $d['dow'] . ' ' . $d['hm'] . '</td>
-      <td>' . esc($b['itemName']) . '<br><small>' . ($b['mode'] === 'online' ? 'Online' : 'Yüz yüze') . ' · ' . I18n::duration((int)$b['duration'], 'tr') . '</small></td>
+      <td>' . esc($b['itemName']) . '<br><small>' . esc(Booking::sekil($b)) . ' · ' . I18n::duration((int)$b['duration'], 'tr') . '</small></td>
       <td>' . esc($b['name']) . $lang . '<br><small>' . esc($b['phone']) . ' · ' . esc($b['email']) . '</small>' . ($b['note'] ? '<br><small class="note-cell">“' . esc($b['note']) . '”</small>' : '') . '</td>
       <td><span class="status status-' . esc($b['status']) . '">' . (STATUS_LABEL[$b['status']] ?? esc($b['status'])) . '</span></td>
       <td><div class="actions">
@@ -139,12 +139,14 @@ function admin_odemeler(?string $not = null): string {
   $l = array_reverse(Store::read('siparisler', []));
   $l = array_values(array_filter($l, fn($s) => $s['durum'] !== 'bekliyor' || time() - strtotime($s['createdAt']) < 86400)); // yarım kalan eski denemeler gizlenir
   $toplam = array_sum(array_map(fn($s) => $s['durum'] === 'odendi' && gmdate('Y-m', strtotime($s['paidAt'] ?? $s['createdAt'])) === gmdate('Y-m') ? ($s['tahsil'] ?? $s['kurus']) : 0, $l)) / 100;
-  $row = fn($s) => '<tr><td>' . admin_when($s['paidAt'] ?? $s['createdAt']) . '<br><small>' . esc($s['id']) . '</small></td>'
+  $row = fn($s) => '<tr><td>' . admin_when($s['paidAt'] ?? $s['createdAt']) . '<br><small>' . esc($s['id']) . '</small>' . (!empty($s['bildirim']['orderid']) ? '<br><small>Shopier no: ' . esc($s['bildirim']['orderid']) . '</small>' : '') . '</td>'
     . '<td>' . esc(SIPARIS_TUR[$s['tur']] ?? $s['tur']) . '<br><small>' . esc($s['urun']) . '</small></td>'
     . '<td>' . esc($s['ad']) . '<br><small>' . esc($s['tel']) . ' · ' . esc($s['email']) . '</small></td>'
     . '<td><b>' . tl(($s['tahsil'] ?? $s['kurus']) / 100) . '</b>' . (!empty($s['bildirim']['test_mode']) && $s['bildirim']['test_mode'] === '1' ? '<br><small>TEST</small>' : '') . '</td>'
     . '<td><span class="status status-' . esc($s['durum']) . '">' . (SIPARIS_DURUM[$s['durum']] ?? esc($s['durum'])) . '</span>' . (!empty($s['bildirim']['failed_reason_msg']) ? '<br><small>' . esc($s['bildirim']['failed_reason_msg']) . '</small>' : '') . '</td>'
-    . '<td>' . ($s['durum'] === 'odendi' ? '<form method="post" action="/admin/odemeler/' . esc($s['id']) . '/iade" onsubmit="return confirm(\'' . tl(($s['tahsil'] ?? $s['kurus']) / 100) . ' kartına iade edilsin mi? Bu işlem geri alınamaz.\')"><button class="btn btn-line btn-xs">İade et</button></form>' : '') . '</td></tr>';
+    . '<td>' . ($s['durum'] === 'odendi' ? (($s['saglayici'] ?? 'paytr') === 'shopier'
+      ? '<form method="post" action="/admin/odemeler/' . esc($s['id']) . '/iade" onsubmit="return confirm(\'Bu ödeme Shopier üzerinden alındı. Parayı Shopier panelinde İadeler > İade Oluştur bölümünden iade edin. Burada yalnız kayıt iade olarak işaretlenecek. Devam edilsin mi?\')"><button class="btn btn-line btn-xs">İade edildi olarak işaretle</button></form>'
+      : '<form method="post" action="/admin/odemeler/' . esc($s['id']) . '/iade" onsubmit="return confirm(\'' . tl(($s['tahsil'] ?? $s['kurus']) / 100) . ' kartına iade edilsin mi? Bu işlem geri alınamaz.\')"><button class="btn btn-line btn-xs">İade et</button></form>') : '') . '</td></tr>';
   $oa = Odeme::ayar(); $yil = Odeme::yilToplam();
   $esikSatir = '<p class="muted">Bu yıl kartla tahsilat: <b>' . tl($yil) . '</b> / eşik ' . tl($oa['yillikEsik']) . ' (%' . number_format($oa['yillikEsik'] > 0 ? $yil / $oa['yillikEsik'] * 100 : 0, 1, ',', '.') . '). Kartla ödenen: ' . esc(implode(', ', array_map(fn($x) => $x === 'online' ? 'online hizmetler ve üyelik' : 'yüz yüze', $oa['kartlaSekiller']))) . '.</p>';
   $durum = Odeme::on() ? (Odeme::esikAsildi() ? '<p class="form-error">Yıllık eşiğe ulaşıldı: kartla ödeme yıl sonuna kadar kapalı.</p>' : '<p class="muted">Kartla ödeme <b>açık</b> (' . Odeme::saglayiciAd() . ')' . (Odeme::test() === '1' ? ' (deneme modu)' : '') . (Odeme::otomatik() ? ' · üyelik otomatik yenileme açık' : ' · üyelik otomatik yenileme kapalı') . '.</p>') . $esikSatir

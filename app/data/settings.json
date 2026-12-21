@@ -4,7 +4,7 @@
   "phoneDisplay": "0530 730 77 61",
   "phoneIntl": "905307307761",
   "assistant": "Meryem Hanım",
-  "city": "Sarıyer, İstanbul",
+  "city": "Antalya ve Sarıyer, İstanbul",
   "hours": {
     "1": [
       "10:00",
@@ -85,7 +85,8 @@
   },
   "odeme": {
     "kartlaSekiller": [
-      "online"
+      "online",
+      "yuzyuze"
     ],
     "yillikEsik": 0,
     "_not": "kartlaSekiller: kartla ödenebilen biçimler. yillikEsik: 0 = sınır yok (satıcı şirket; 20/B eşiği yalnız bireysel satıcıda gerekir). saglayici: paytr | shopier (ikisi de tanımlıysa hangisi kullanılacak).",
@@ -96,7 +97,11 @@
         "cift-dizimi:online": "54503459",
         "kocluk:online": "54503469",
         "bilincalti-donusum:online": "54503493",
-        "uyelik": "54503514"
+        "uyelik": "54503514",
+        "bireysel-dizim:yuzyuze": "54504053",
+        "cift-dizimi:yuzyuze": "54504061",
+        "kocluk:yuzyuze": "54504083",
+        "bilincalti-donusum:yuzyuze": "54504109"
       },
       "_not": "Shopier'deki gizli dijital ürün numaraları (shopier.com/<numara>). Fiyatı değiştirirken Shopier'deki ürünün fiyatını da değiştirin. Ürünü olmayan hizmetler kartla değil WhatsApp talebiyle alınır."
     }

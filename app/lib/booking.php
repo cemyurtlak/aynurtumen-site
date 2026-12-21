@@ -4,7 +4,15 @@
 // PayTR'de ödeme başarılı olunca kendiliğinden onaylanır (Odeme::isle → Booking::confirm).
 final class Booking {
   const TZ = '+03:00'; // Türkiye yaz/kış saati uygulamıyor
-  const HOLD_MINUTES = 60; // ödeme beklerken saat ayrılı kalır (Shopier'de danışan ayrı sayfada ödediği için 60 dk)
+  const HOLD_MINUTES = 60;
+  const SEHIRLER = ['Antalya', 'İstanbul']; // yüz yüze bireysel seansların yapıldığı şehirler (Aşama 21)
+  // "Online" / "Yüz yüze · Antalya" / etkinlikte yer
+  static function sekil(array $b, ?callable $tt = null): string {
+    $tt ??= fn($x) => $x;
+    $ev = !empty($b['eventId']) ? Events::find($b['eventId']) : null;
+    if ($ev) return $ev['type'] === 'online' ? 'Online' : $tt($ev['location']);
+    return $b['mode'] === 'online' ? 'Online' : $tt('Yüz yüze') . (!empty($b['sehir']) ? ' · ' . $b['sehir'] : '');
+  } // ödeme beklerken saat ayrılı kalır (Shopier'de danışan ayrı sayfada ödediği için 60 dk)
   const REQUEST_HOURS = 72; // talep, Aynur Hanım dönene kadar saati bu süre tutar
 
   private static function nowMs(): int { return (int)floor(microtime(true) * 1000); }
@@ -68,7 +76,7 @@ final class Booking {
     if (strlen(preg_replace('/\D/', '', $phone)) < 10) $errors['phone'] = 'Telefon numaranızı 05xx xxx xx xx biçiminde yazın.';
     if ((mail_on() || Odeme::on() || $email !== '') && !preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]+$/u', $email)) $errors['email'] = 'Geçerli bir e-posta adresi yazın.';
     if (empty($in['kvkk'])) $errors['kvkk'] = 'Devam etmek için KVKK aydınlatma metnini onaylayın.';
-    $item = null; $start = $duration = $mode = $price = null; $eventId = null;
+    $item = null; $start = $duration = $mode = $price = null; $eventId = null; $sehir = null;
     if (!empty($in['eventId'])) {
       $ev = Events::find((string)$in['eventId']);
       if (!$ev) $errors['item'] = 'Etkinlik bulunamadı.';
@@ -82,6 +90,7 @@ final class Booking {
       if (!$svc) $errors['item'] = 'Bir hizmet seçin.';
       else {
         $mode = in_array($in['mode'] ?? null, $svc['modes'], true) ? $in['mode'] : $svc['modes'][0];
+        if ($mode === 'yuzyuze') { $sehir = in_array($in['sehir'] ?? null, self::SEHIRLER, true) ? $in['sehir'] : null; if (!$sehir) $errors['item'] = 'Yüz yüze görüşme için şehir seçin (Antalya ya da İstanbul).'; }
         $slot = null;
         foreach (self::slotsFor((string)($in['date'] ?? ''), $svc['id']) as $x) if ($x['time'] === ($in['time'] ?? null) && $x['free']) $slot = $x;
         if (!$slot) $errors['time'] = 'Seçtiğiniz saat artık uygun değil, lütfen başka bir saat seçin.';
@@ -94,7 +103,7 @@ final class Booking {
     $b = [
       'id' => rand_hex(5), 'key' => rand_hex(12),
       'itemId' => $item['id'], 'itemName' => $item['name'], 'eventId' => $eventId,
-      'start' => $start, 'duration' => $duration, 'mode' => $mode, 'price' => $price,
+      'start' => $start, 'duration' => $duration, 'mode' => $mode, 'sehir' => $sehir, 'price' => $price,
       'name' => $name, 'phone' => $phone, 'email' => $email, 'note' => mb_substr((string)($in['note'] ?? ''), 0, 1000),
       'marketing' => !empty($in['marketing']),
       'lang' => in_array($in['lang'] ?? '', I18n::LANGS, true) ? $in['lang'] : 'tr',
@@ -144,8 +153,7 @@ final class Booking {
   // Randevu bilgilerinden Aynur Hanım'ın WhatsApp hattına gidecek hazır mesaj
   static function waUrl(array $b): string {
     $L = $b['lang'] ?: 'tr'; $tt = fn($x) => t($x, $L);
-    $ev = !empty($b['eventId']) ? Events::find($b['eventId']) : null;
-    $mode = $ev ? ($ev['type'] === 'online' ? 'Online' : $tt($ev['location'])) : ($b['mode'] === 'online' ? 'Online' : $tt('Yüz yüze'));
+    $mode = self::sekil($b, $tt);
     $lines = [
       $tt(!empty($b['eventId']) ? 'Merhaba, etkinliğe kayıt olmak istiyorum.' : 'Merhaba, randevu almak istiyorum.'), '',
       $tt('Çalışma') . ': ' . $tt($b['itemName']),
@@ -162,8 +170,7 @@ final class Booking {
 
   // Ekibe WhatsApp bildirimi (Türkçe, kişinin girdiği tüm bilgilerle)
   static function notifyTeam(array $b): bool {
-    $ev = !empty($b['eventId']) ? Events::find($b['eventId']) : null;
-    $mode = $ev ? ($ev['type'] === 'online' ? 'Online' : $ev['location']) : ($b['mode'] === 'online' ? 'Online' : 'Yüz yüze');
+    $mode = self::sekil($b);
     $tel = preg_replace('/\D/', '', $b['phone']);
     if (strlen($tel) === 10 && $tel[0] === '5') $tel = '90' . $tel; elseif (strlen($tel) === 11 && $tel[0] === '0') $tel = '9' . $tel;
     $lines = ['Çalışma: ' . $b['itemName'], 'Şekil: ' . $mode, 'Zaman: ' . self::fmtDate($b['start']) . ' (TR saati)'];

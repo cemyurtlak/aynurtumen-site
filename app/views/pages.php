@@ -329,7 +329,7 @@ $spot
 
   <section class="services">
     <div class="wrap">
-      <div class="section-head reveal"><h2>Birlikte nasıl çalışabiliriz?</h2><p class="lead">Online ya da Sarıyer'de yüz yüze; bire bir, grupta veya eğitimde.</p></div>
+      <div class="section-head reveal"><h2>Birlikte nasıl çalışabiliriz?</h2><p class="lead">Online ya da Antalya ve İstanbul'da yüz yüze; bire bir, grupta veya eğitimde.</p></div>
       <div class="service-grid">
         $svc
         <article class="service service-group reveal" style="--d:240ms">
@@ -459,7 +459,7 @@ function page_hizmetler(): string {
   $akademi = esc(settings()['social']['akademi']);
   $body = <<<HTML
 
-  {$_(pageHead('Birlikte nasıl çalışabiliriz?', "Bireysel seanslar online ya da Sarıyer'de yüz yüze yapılır.", 'Çalışmalar'))}
+  {$_(pageHead('Birlikte nasıl çalışabiliriz?', "Bireysel seanslar online ya da Antalya ve İstanbul'da yüz yüze yapılır.", 'Çalışmalar'))}
   <section><div class="wrap"><h2 class="reveal">Aile dizimi</h2><div class="offers">{$_($g(['dizim', 'kurumsal']))}</div></div></section>
   <section class="tint"><div class="wrap"><h2 class="reveal">Koçluk</h2><p class="lead reveal">2004'ten beri sürdürdüğüm koçluk çalışmaları; gerektiğinde aile dizimiyle birlikte.</p>
     <div class="offers">{$_($g(['kocluk']))}</div>
@@ -835,16 +835,16 @@ function bilgi_body(): string {
       'Gün içindeki açık büfe yiyecek ve içecek ikramı ücrete dahildir. Ücretler bir günlük katılım içindir.',
       'Tarihler etkinlikler sayfasında duyurulur. Tam adres kayıttan sonra iletilir.',
       'Kayıttan sonraki 24 saat içinde ödeme yapılmazsa kayıt talebi iptal olur.'])
-    . feeCard('Bireysel aile dizimi seansı', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('15.000 TL')]], [
+    . feeCard('Bireysel aile dizimi seansı', 'Yüz yüze · Antalya veya İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('15.000 TL')]], [
       'İlk seansta dinamikler belirlenir ve yol haritası çizilir; gerekirse 1-2 seans daha yapılır.',
       'Konum bilgisi randevunuz kesinleştikten sonra paylaşılır.'])
-    . feeCard('Çift dizimi', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('15.000 TL')]], [
+    . feeCard('Çift dizimi', 'Yüz yüze · Antalya veya İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('15.000 TL')]], [
       'Partnerlerin kendi aile sistemlerinden ilişkiye taşıdıklarına birlikte baktığımız çalışma.',
       'Konum bilgisi randevunuz kesinleştikten sonra paylaşılır.'])
-    . feeCard('Yaşam koçluğu seansı', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('10.000 TL')]], [
+    . feeCard('Yaşam koçluğu seansı', 'Yüz yüze · Antalya veya İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('10.000 TL')]], [
       'İlişki koçluğu, ebeveyn koçluğu ve öğrenci koçluğu konularında bire bir seans.',
       'Konum bilgisi randevunuz kesinleştikten sonra paylaşılır.'])
-    . feeCard('Bilinçaltı dönüşüm seansı', 'Yüz yüze · İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('10.000 TL')]], [
+    . feeCard('Bilinçaltı dönüşüm seansı', 'Yüz yüze · Antalya veya İstanbul', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('10.000 TL')]], [
       'Konum bilgisi randevunuz kesinleştikten sonra paylaşılır.']);
   $body = <<<HTML
 
