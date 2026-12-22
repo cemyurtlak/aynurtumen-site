@@ -788,14 +788,28 @@ function page_yasal(): string {
 
   {$_(pageHead('Yasal metinler', '', 'Yasal metinler'))}
   <section><div class="wrap narrow prose legal">
-    <nav class="chips"><a href="#kvkk">KVKK</a><a href="#cerez">Çerezler</a><a href="#onbilgi">Ön bilgilendirme</a><a href="#mesafeli">Mesafeli satış sözleşmesi</a><a href="#uyelik">Üyelik koşulları</a><a href="#iade">İptal ve iade</a></nav>
+    <nav class="chips"><a href="#kvkk">KVKK</a><a href="#gizlilik">Gizlilik politikası</a><a href="#cerez">Çerezler</a><a href="#onbilgi">Ön bilgilendirme</a><a href="#mesafeli">Mesafeli satış sözleşmesi</a><a href="#uyelik">Üyelik koşulları</a><a href="#teslimat">Teslimat şartları</a><a href="#iade">İptal ve iade</a></nav>
     <h2 id="kvkk">KVKK aydınlatma metni</h2>
     <p>Kişisel verileriniz (ad, soyad, telefon, e-posta ve randevu bilgileri) randevunuzun ve etkinlik kaydınızın yürütülmesi, sizinle iletişim kurulması ve yasal yükümlülüklerin yerine getirilmesi amacıyla, 6698 sayılı Kanun'a uygun olarak işlenir. Randevu talebiniz WhatsApp üzerinden iletildiğinde, mesajlaşma WhatsApp altyapısında gerçekleşir. Online görüşmeler için görüntülü görüşme altyapısı kullanılır. {$kartKvkk} Üyelik hesabı açtığınızda ad, e-posta, telefon ve üyelik bilgileriniz üyeliğin yürütülmesi için saklanır; hesabınızın silinmesini istediğinizde bilgileriniz yasal saklama süreleri dışında silinir. Kanun'un 11. maddesindeki haklarınız için iletişim sayfasındaki kanallardan başvurabilirsiniz.</p>
+    <h2 id="gizlilik">Gizlilik politikası</h2>
+    <p>Bu politika, aynurtumen.com.tr sitesini kullanırken paylaştığınız bilgilerin nasıl korunduğunu açıklar. Site işletmecisi S Aynur Tümen Akademi Eğitim ve Danışmanlık Limited Şirketi'dir.</p>
+    <ul><li>Randevu, kayıt, iletişim ve üyelik formlarında yalnızca hizmetin verilmesi için gereken bilgiler (ad, soyad, telefon, e-posta, randevu ve sipariş bilgileri) istenir.</li>
+      <li>Site, SSL sertifikasıyla şifreli bağlantı (https) üzerinden çalışır; formlarda gönderdiğiniz bilgiler aktarım sırasında şifrelenir.</li>
+      <li>Kart bilgileriniz bu sitede alınmaz, işlenmez ve saklanmaz. Kartla ödemeler, lisanslı ödeme kuruluşunun güvenli ödeme sayfasında, 3D Secure doğrulamasıyla alınır.</li>
+      <li>Bilgileriniz satılmaz, kiralanmaz ve reklam amacıyla üçüncü kişilerle paylaşılmaz. Yalnızca hizmetin yerine getirilmesi için gerekli olduğu ölçüde ödeme kuruluşu, iletişim altyapıları (WhatsApp, e-posta) ve yasal olarak yetkili kurumlarla paylaşılabilir.</li>
+      <li>Kişisel verileriniz, yasal saklama süreleri boyunca güvenli ortamda tutulur; süre dolunca silinir ya da anonim hâle getirilir.</li>
+      <li>Verilerinizle ilgili bilgi alma, düzeltme ve silme taleplerinizi iletişim sayfasındaki adreslerden bize iletebilirsiniz. Ayrıntılar için KVKK aydınlatma metnine bakabilirsiniz.</li></ul>
     <h2 id="cerez">Çerez politikası</h2>
     <p>Sitenin çalışması için zorunlu çerezler ve izninizle ziyaret istatistiği çerezleri kullanılır. Tercihinizi tarayıcınızdan çerezleri silerek değiştirebilirsiniz.</p>
 {$_(yasal_satis())}
 
-    <h2 id="iade">İptal ve iade</h2>
+    <h2 id="teslimat">Teslimat şartları</h2>
+    <p>Sitede satılan ürünler fiziksel ürün değil, hizmettir; kargo ile gönderim yapılmaz ve teslimat ücreti alınmaz.</p>
+    <ul><li><b>Bireysel seanslar:</b> Ödemenin ardından ekibimiz sizi telefonla arayarak seans saatini teyit eder. Online seanslar, kararlaştırılan tarih ve saatte WhatsApp görüntülü görüşme ya da onay mesajında iletilen görüntülü görüşme bağlantısıyla yapılır. Yüz yüze seanslar, seçtiğiniz şehirde (Antalya ya da İstanbul) onay mesajında bildirilen adreste yapılır.</li>
+      <li><b>Grup çalışmaları, etkinlikler ve kamplar:</b> Etkinlik sayfasında belirtilen tarih, saat ve yerde ya da online etkinliklerde kayıt sonrası iletilen bağlantıyla verilir.</li>
+      <li><b>Dijital içerikler ve üyelik:</b> Ödeme onaylandığında üye alanında erişime açılır; erişim bilgileri e-posta adresinize iletilir.</li>
+      <li>Hizmetin verilemeyeceği durumlarda (ör. seans saatinin karşılıklı olarak belirlenememesi) ödediğiniz ücretin tamamı iade edilir.</li></ul>
+    <h2 id="iade">İptal ve iade şartları</h2>
     <ul><li>Randevunuzu ertelemek ya da iptal etmek için en geç 24 saat önce WhatsApp’tan yazmanız yeterlidir. Seans saatinden 24 saat öncesine kadar yapılan iptallerde ödediğiniz ücretin tamamı iade edilir ya da seansınız yeni bir tarihe ertelenir.</li>
       <li>Seans saatine 24 saatten az kala yapılan iptallerde ve seansa katılınmadığında ücret iade edilmez; zorunlu durumlarda ekibin uygunluğuna göre bir defaya mahsus erteleme yapılabilir.</li>
       <li>Grup çalışması, etkinlik ve kamplarda etkinlik tarihinden 7 gün öncesine kadar yapılan iptallerde ücretin tamamı iade edilir; daha sonra yapılan iptallerde iade yapılmaz, kaydınız sonraki bir tarihe aktarılabilir.</li>

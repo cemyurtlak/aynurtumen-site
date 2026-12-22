@@ -4,6 +4,20 @@
 
 ---
 
+## Aşama 27 – iyzico web sitesi kriterleri (gizlilik, teslimat, logolar, Hakkımızda) (22.12.2026)
+**İstek:** Cem: iyzico şirket başvurusu tamamlandı; iyzico'nun istediği web sitesi kriterleri (Hakkımızda, SSL, Teslimat ve İade Şartları, Gizlilik Sözleşmesi, Mesafeli Satış Sözleşmesi, Visa/MasterCard logoları, iyzico ile Öde logosu) sitede var mı kontrol et, yoksa ekle.
+
+**Yapılanlar:**
+- /yasal: yeni "Gizlilik politikası" (`#gizlilik`: toplanan bilgiler, SSL, kart bilgisinin saklanmaması, paylaşım sınırları, saklama süresi, başvuru hakkı) ve "Teslimat şartları" (`#teslimat`: hizmet satışı, kargo yok; seans/etkinlik/dijital içeriğin nasıl verildiği, verilemezse tam iade) bölümleri; "İptal ve iade" başlığı "İptal ve iade şartları" oldu. Üstteki bölüm bağlantılarına eklendi.
+- Alt bilgi: yasal bağlantılar KVKK · Gizlilik politikası · Çerez politikası · Mesafeli satış sözleşmesi · Teslimat ve iade şartları (son span'ın yeri değişmedi). Altına iyzico'nun resmî logo bandı (iyzico ile Öde, Mastercard, Visa, American Express, Troy; beyaz sürüm, `images/odeme/iyzico-logo-bandi.png` + @2x) eklendi.
+- "Hakkında" menü adı "Hakkımızda", alt bilgideki "Hakkında ve basında" → "Hakkımızda ve basında" (adres /hakkinda aynı). Yeni başlık ve bağlantıların EN/RU/DE çevirileri eklendi; uzun paragraflar otomatik çeviriyle.
+- Zaten olanlar: SSL (https), Mesafeli satış sözleşmesi ve ön bilgilendirme (/yasal#mesafeli, #onbilgi), alt bilgide şirket unvanı/adres/VKN.
+- iyzico başvurusu (Aynur Hanım'ın hesabı, aynurtmn@gmail.com) 22.12.2026'da gönderildi; PayTR şirket ön başvurusu ref 1P70979S2100Q1Q9.
+
+**Değişen dosyalar:** app/views/pages.php, app/views/layout.php, css/site.css, app/locales/en|ru|de.json, images/odeme/iyzico-logo-bandi.png, images/odeme/iyzico-logo-bandi@2x.png, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde /yasal'da #gizlilik ve #teslimat var, alt bilgide logolar ve yeni bağlantılar; masaüstü ve 390 px alt bilgi ekran görüntüsü kontrol edildi.
+
 ## Aşama 26 – Tek takvim (şehir ayarı kaldırıldı), kapalı saatler randevu listesinde (21.12.2026)
 **İstek:** Cem: Sistem karışık; şehir seçeneğine gerek yok, tek takvim olsun, oradan kapatılsın. Kapatılan zamanlar da randevular listesinde otomatik görünsün.
 

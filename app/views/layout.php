@@ -10,7 +10,7 @@ function asset_version(): string {
 
 const NAV = [
   ['/', 'Ana sayfa'], ['/aile-dizimi', 'Aile dizimi'], ['/hizmetler', 'Çalışmalar'], ['/etkinlikler', 'Etkinlikler'],
-  ['/videolar', 'Videolar'], ['/kitap', 'Kitapları'], ['/yazilar', 'Yazılar'], ['/hakkinda', 'Hakkında'], ['/iletisim', 'İletişim'],
+  ['/videolar', 'Videolar'], ['/kitap', 'Kitapları'], ['/yazilar', 'Yazılar'], ['/hakkinda', 'Hakkımızda'], ['/iletisim', 'İletişim'],
 ];
 const GLOBE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-8.5 9h17M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3Z"/></svg>';
 
@@ -152,7 +152,7 @@ $body
       <li><a href="/videolar">Videolar</a></li>
       <li><a href="/kitap">Kitapları</a></li>
       <li><a href="/yazilar">Yazılar</a></li>
-      <li><a href="/hakkinda">Hakkında ve basında</a></li>
+      <li><a href="/hakkinda">Hakkımızda ve basında</a></li>
       <li><a href="/galeri">Fotoğraf galerisi</a></li>
       <li><a href="/iletisim">İletişim</a></li>{$_(Uye::satista() ? '
       <li><a href="/uyelik">Aylık üyelik</a></li>
@@ -168,8 +168,9 @@ $body
   <div class="wrap footer-bottom">
     <span>© $year Aynur Tümen</span>
     <span class="footer-credit">Web tasarım: <a href="https://alfalen.com/?utm_source=aynurtumen&amp;utm_medium=footer" target="_blank" rel="noopener">Alfalen</a></span>
-    <span><a href="/yasal#kvkk">KVKK</a><a href="/yasal#cerez">Çerez politikası</a><a href="/yasal#mesafeli">Mesafeli satış sözleşmesi</a><a href="/yasal#iade">İptal ve iade</a></span>
-  </div>{$_(Odeme::saticiTamam() ? '
+    <span><a href="/yasal#kvkk">KVKK</a><a href="/yasal#gizlilik">Gizlilik politikası</a><a href="/yasal#cerez">Çerez politikası</a><a href="/yasal#mesafeli">Mesafeli satış sözleşmesi</a><a href="/yasal#teslimat">Teslimat ve iade şartları</a></span>
+  </div>
+  <div class="wrap footer-pay"><img src="/images/odeme/iyzico-logo-bandi.png" srcset="/images/odeme/iyzico-logo-bandi@2x.png 2x" width="456" height="32" alt="iyzico ile Öde · Mastercard · Visa · American Express · Troy" loading="lazy"></div>{$_(Odeme::saticiTamam() ? '
   <div class="wrap footer-legal">' . OFF . satici_satir() . ON . '</div>' : '')}
 </footer>
 {$_($chat)}

@@ -869,3 +869,5 @@ html.duyuru-var{scroll-padding-top:9.5rem}
 .m-d-kapali{border-left-color:#B9B3C6;background:#F4F2F8}.m-d-kapali .m-rbilgi{color:#555}
 .m-rgit{font:inherit;font-weight:700;font-size:.85rem;background:none;border:0;padding:0;color:var(--violet);cursor:pointer}
 .m-lnot{margin:.1rem 0 .3rem;font-size:.9rem;color:var(--violet-ink)}
+.footer-pay{position:relative;z-index:1;display:flex;justify-content:center;padding:1.1rem 0 .7rem}
+.footer-pay img{max-width:100%;height:auto;opacity:.92}
