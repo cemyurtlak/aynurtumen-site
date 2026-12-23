@@ -110,6 +110,11 @@ function eventJsonLd(array $events): string {
       'organizer' => ['@type' => 'Person', 'name' => 'Aynur Tümen', 'url' => $site . '/'],
       'performer' => ['@type' => 'Person', 'name' => 'Aynur Tümen']];
     if ($img) $it['image'] = array_map(fn($u) => $site . $u, $img);
+    // Google "offers" alanını ister: yer ayırtma bağlantısı; ücret biliniyorsa fiyat (TRY)
+    $offer = ['@type' => 'Offer', 'url' => $site . I18n::prefix('/etkinlikler') . '#' . $e['id'],
+      'availability' => 'https://schema.org/InStock', 'validFrom' => date('c', ts($e['start']) - 30 * 86400)];
+    if (isset($e['price']) && is_numeric($e['price'])) { $offer['price'] = (string)(0 + $e['price']); $offer['priceCurrency'] = 'TRY'; }
+    $it['offers'] = $offer;
     $items[] = $it;
   }
   return $items ? '<script type="application/ld+json">' . str_replace('</', '<\/', js_json(count($items) === 1 ? $items[0] : $items)) . '</script>' : '';

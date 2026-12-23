@@ -57,6 +57,7 @@ Bu klasör **canlı sitenin kaynağıdır** (www.aynurtumen.com.tr, Hostinger). 
 - `featured: true` → ana sayfada hero altı bant + tüm sayfalarda üst duyuru şeridi (× ile kapatılır, localStorage `duyuru-kapali`) + schema.org Event + /etkinlikler paylaşım görseli. Aynı anda en yakın tek öne çıkan etkinlik gösterilir.
 - `saatBelli: false` → saat/süre yerine "Saat ve yer bilgisi WhatsApp'tan"; `gorunurBitis` → listeden düşme anı; `waText` → "Yerini ayırt" WhatsApp düğmesi; `image` → images/ altında uzantısız ad (`-kare` eki kare kesit).
 - Yeni metinlerin EN/RU/DE karşılıkları locales'e eklenmeli. Etkinlik geçince kayıt dosyada kalabilir, kendiliğinden gizlenir.
+- schema.org Event'te `offers` var (Google 19.12.2026'da eksik dedi): etkinlik bağlantısı + `price` sayıysa TRY fiyat. Ücretli öne çıkan etkinliğe `price` yazmak zengin sonucu iyileştirir.
 - Etkinlik botu ve panel bu dosyayı görmez (yalnız events.json); WhatsApp asistanı görür (Events::upcoming).
 
 ## WhatsApp'tan etkinlik takvimi

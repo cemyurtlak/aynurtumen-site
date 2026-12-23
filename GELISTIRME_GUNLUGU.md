@@ -4,6 +4,17 @@
 
 ---
 
+## Aşama 28 – Etkinlik yapısal verisine "offers" alanı (23.12.2026)
+**İstek:** Cem: tüm sitelerin Search Console'unu kontrol et, yapılması gereken bir şey var mı. Search Console 19.12.2026'da aynurtumen.com.tr için "Etkinlikler yapılandırılmış verisi: 'offers' alanı eksik" (kritik olmayan) uyarısı göndermişti.
+
+**Yapılanlar:**
+- `eventJsonLd()` (schema.org Event) her etkinliğe `offers` ekliyor: `Offer` + etkinlik bağlantısı (/etkinlikler#id), `availability` InStock, `validFrom` (etkinlikten 30 gün önce); `price` sayıysa `price` + `priceCurrency` TRY. Ücret belli değilse (`price: null`) fiyatsız teklif.
+- Search Console genel durumu (23.12.2026): site haritası başarılı (340 sayfa), 384 sayfa dizinde; dizinde olmayanların çoğu eski OpenCart adresleri, standart etiketli dil sürümleri ve kasıtlı noindex. Başka işlem gerekmedi.
+
+**Değişen dosyalar:** app/views/pages.php, GELISTIRME_GUNLUGU.md, CLAUDE.md
+
+**Test durumu:** Yerelde örnek iki etkinlikle JSON-LD üretildi; ücretsiz/ücreti belirsiz ve 900 TL'lik etkinlikte `offers` doğru çıktı. Sözdizimi denetimi temiz.
+
 ## Aşama 27 – iyzico web sitesi kriterleri (gizlilik, teslimat, logolar, Hakkımızda) (22.12.2026)
 **İstek:** Cem: iyzico şirket başvurusu tamamlandı; iyzico'nun istediği web sitesi kriterleri (Hakkımızda, SSL, Teslimat ve İade Şartları, Gizlilik Sözleşmesi, Mesafeli Satış Sözleşmesi, Visa/MasterCard logoları, iyzico ile Öde logosu) sitede var mı kontrol et, yoksa ekle.
 
