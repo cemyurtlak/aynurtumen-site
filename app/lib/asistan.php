@@ -211,14 +211,18 @@ TXT . "\n" . self::bilgi() . "\n\nBugünün tarihi: " . date('d.m.Y');
     if (!$tos || !WhatsApp::on()) return false;
     $ok = false; $durum = [];
     foreach ($tos as $to) {
-      $r = WhatsApp::sendText($to, "$title\n$person\n$detail" . ($footer !== '' ? "\n\n$footer" : ''));
+      // Meta, 24 saatlik pencere kapalıyken de düz mesajı "kabul edildi" diye yanıtlar ama teslim etmez (sonradan 131047 hatası).
+      // Bu yüzden numaranın bize son yazdığı zamana bakılır: pencere açıksa düz mesaj, kapalıysa (ya da hiç yazmadıysa) doğrudan şablon.
+      $pencere = (int)(self::load($to)['lastUser'] ?? 0) > time() - 23 * 3600 - 45 * 60;
+      $r = $pencere ? WhatsApp::sendText($to, "$title\n$person\n$detail" . ($footer !== '' ? "\n\n$footer" : '')) : ['ok' => false, 'error' => 'pencere kapalı (son mesaj 24 saatten eski)'];
+      self::log('EKIP ' . $to . ' ' . ($pencere ? ($r['ok'] ? 'duz mesaj' : 'duz mesaj HATA') : 'pencere kapali'));
       if ($r['ok']) { $ok = true; continue; }
       // Ücretsiz mesaj gitmedi (24 saatlik pencere kapalı): şablonu dene, durumu e-postaya yaz
       $tpl = env('WA_SABLON_BILDIRIM'); $sablon = false;
       if ($tpl !== '') {
         $r2 = WhatsApp::sendTemplate($to, $tpl, [$title, $person, $detail]);
         $sablon = $r2['ok'];
-        if ($sablon) $ok = true; else self::log("SABLON GONDERILEMEDI $to " . $r2['error']);
+        if ($sablon) { $ok = true; self::log("EKIP $to sablon gonderildi"); } else self::log("SABLON GONDERILEMEDI $to " . $r2['error']);
       }
       if (!$sablon) self::log("EKIP BILDIRIMI GONDERILEMEDI $to " . $r['error']);
       $durum[] = '+' . $to . ': ' . ($sablon ? 'ücretsiz mesaj gitmedi, ücretli şablonla gönderildi' : 'WhatsApp bildirimi gönderilemedi');

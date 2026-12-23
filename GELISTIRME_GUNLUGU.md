@@ -4,6 +4,19 @@
 
 ---
 
+## Aşama 29 – Ekip bildirimleri kapalı pencerede şablonla gider (23.12.2026)
+**İstek:** Cem: Siteden asistan mesajı ya da satın alma olunca WhatsApp bildirimi 3 numaraya da (0530 730 77 61, 0533 612 75 31, 0553 453 43 21) gitmeli; son denemede yalnız 0530 730 77 61'e geldi.
+
+**Bulgu:** ayarlar.env doğru: `ASISTAN_BILDIRIM_NUMARASI=905534534321`, `ASISTAN_BILDIRIM_HEDEF=905336127531,905307307761`, `WA_SABLON_BILDIRIM=ekip_bildirimi`. Sorun kodda: Meta, 24 saatlik pencere kapalı numaraya giden düz mesajı da "kabul edildi" diye yanıtlıyor (teslim etmiyor, sonradan 131047 hatası). Kod bunu başarı sayıp şablona hiç geçmiyordu; o gün bota yazmamış numaralara bildirim sessizce gitmiyordu. `_gunluk.log`'da hiç "GONDERILEMEDI" yoktu.
+
+**Yapılanlar:** `Asistan::team()`: her numara için kişinin bota son yazdığı zamana (`lastUser`) bakılır; son 23 saat 45 dakika içinde yazdıysa düz mesaj (ücretsiz), değilse doğrudan onaylı şablon (`ekip_bildirimi`, ücretli). Her gönderim `_gunluk.log`'a "EKIP <numara> duz mesaj / pencere kapali / sablon gonderildi" diye yazılır.
+
+**Değişen dosyalar:** app/lib/asistan.php, GELISTIRME_GUNLUGU.md, CLAUDE.md
+
+**Test durumu:** Sözdizimi temiz. Canlı deneme Cem'in onayıyla yapılacak (şablonun Meta'da onaylı ve ödeme yönteminin tanımlı olması gerekir; değilse log'da "SABLON GONDERILEMEDI" görünür).
+
+---
+
 ## Aşama 28 – Etkinlik yapısal verisine "offers" alanı (23.12.2026)
 **İstek:** Cem: tüm sitelerin Search Console'unu kontrol et, yapılması gereken bir şey var mı. Search Console 19.12.2026'da aynurtumen.com.tr için "Etkinlikler yapılandırılmış verisi: 'offers' alanı eksik" (kritik olmayan) uyarısı göndermişti.
 
