@@ -316,7 +316,7 @@ Henüz ödeme yapmadı."));
   /* ---------- Dijital kitap okuyucusu (Aşama 30) ---------- */
   case $method === 'GET' && (bool)preg_match('#^/uye/oku/([a-z0-9-]+)$#', $path, $m):
     $o = kitap_okur();
-    if (!$o) { redirect(Uye::aktif() ? '/uyelik' : '/uye/giris?sonra=/uye/oku/' . $m[1]); break; }
+    if (!$o) { redirect(Uye::aktif() ? '/uyelik' : '/uye/giris?sonra=/uye'); break; } // girişten sonra önce üye alanı (kitap listesi) açılır
     $k = Kitap::bul($m[1]);
     if (!$k || $k['sayfa'] < 1 || ($k['durum'] !== 'yayinda' && $o['id'] !== 'admin')) { redirect('/uye'); break; }
     header('Cache-Control: no-store, private'); header('X-Robots-Tag: noindex, nofollow');

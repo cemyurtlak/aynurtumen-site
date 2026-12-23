@@ -4,6 +4,20 @@
 
 ---
 
+## Aşama 31 – Telefonda sayfa çevirme, girişten sonra üye alanı (23.12.2026)
+**İstek:** Cem: Telefondan açınca sayfalar çevrilemiyor; üye girişi yapar yapmaz doğrudan kitap açıldı.
+
+**Yapılanlar:**
+- `js/okuyucu.js`: dokunmatik ekranlarda kendi dokunma işleyicisi: sola/sağa kaydırınca (40 px üstü) sonraki/önceki sayfa; sayfanın sağ %40'ına dokununca sonraki, sol %40'ına dokununca önceki. (page-flip kütüphanesinin dokunma işleyicisi telefonda sayfayı çevirmiyordu; alttaki çubuk düğmeleri zaten çalışıyordu.)
+- Giriş yapmadan kitap adresine gelinirse girişten sonra kitaba değil önce **üye alanına** (/uye, kitap listesi) dönülür; oturum kapanınca okuyucudan da /uye'ye.
+- Canlıda kitaplar panelden yüklendi: Aşk Kodları 200, Para Kodları 184 sayfa (Aşama 30). Cem deneme üye hesabı açtı, panelden 30 gün eklendi.
+
+**Değişen dosyalar:** js/okuyucu.js, app/router.php, app/views/kitap.php, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Playwright iPhone 13 öykünmesi: alt çubuk, kaydırma ve sağ kenara dokunma ile sayfa çevriliyor.
+
+---
+
 ## Aşama 30 – Üye alanında sayfa çevirmeli, indirilemez kitap okuyucusu (23.12.2026)
 **İstek:** Cem: Aynur Tümen'in kitapları (Desktop\Aynur Tümen Kitaplar: şimdilik Aşk Kodları ve Para Kodları, sayısı artacak) ücretli üyelikte üye profilinden "Kitaplar" bölümünde Yükseliş kataloğu gibi sayfa çevrilerek okunsun; kaldığı yerden devam etsin; kesinlikle indirilemesin, mümkünse ekran görüntüsü alınamasın. Örnek sayfa yapılsın, Cem kendisi girip kontrol edecek. Ayrıca: asistan "Test Bey/Hanım" yazmış; cinsiyet bilinmiyorsa yalnız adıyla hitap etsin.
 

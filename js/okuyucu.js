@@ -126,6 +126,17 @@
   document.getElementById('bFirst').onclick=function(){ pf.turnToPage(0); update(); };
   document.getElementById('bFull').onclick=function(){ var e=document.documentElement; if(document.fullscreenElement){document.exitFullscreen();} else if(e.requestFullscreen){e.requestFullscreen().catch(function(){});} };
 
+  // Dokunmatik ekran: kaydırınca ya da sayfanın sağ/sol kenarına dokununca çevir (kütüphanenin dokunma işleyicisi telefonda güvenilir değil)
+  if(touch){
+    var t0=null;
+    stage.addEventListener('touchstart',function(e){ if(e.touches.length!==1){t0=null;return;} var t=e.touches[0]; t0={x:t.clientX,y:t.clientY,z:Date.now()}; },{passive:true});
+    stage.addEventListener('touchend',function(e){
+      if(!t0) return; var t=e.changedTouches[0], dx=t.clientX-t0.x, dy=t.clientY-t0.y, dt=Date.now()-t0.z; t0=null;
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){ if(dx<0) next(); else prev(); return; }
+      if(Math.abs(dx)<12&&Math.abs(dy)<12&&dt<500){ var r=book.getBoundingClientRect(), x=(t.clientX-r.left)/r.width; if(x>0.6) next(); else if(x<0.4) prev(); }
+    },{passive:true});
+  }
+
   // sayfaya git
   var gk=document.getElementById('git'), gr=document.getElementById('gitR'), gn=document.getElementById('gitN');
   gr.max=N; num.onclick=function(){ gr.value=cur(); gn.textContent=gr.value; gk.classList.toggle('on'); };
