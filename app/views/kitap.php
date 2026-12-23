@@ -55,6 +55,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 9
 #ust a:hover{opacity:1;background:rgba(255,255,255,.1)}
 #ust h1{margin:0 auto;font:400 19px/1.2 Fraunces,Georgia,serif;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;padding-right:90px}
 #stage{position:fixed;inset:56px 0 76px 0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:10px 70px}
+#zw{transform-origin:0 0;flex:none}#zw.anim{transition:transform .25s ease}#stage.zoomed{cursor:grab}#stage.zoomed.drag{cursor:grabbing}
 #book{margin:0 auto;transition:transform .6s ease}
 .page{background:#fffdf8;overflow:hidden}
 .page canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -90,7 +91,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 9
 <body oncontextmenu="return false">
 <div id="loading"><div class="in"><div class="sp"></div>{$t['yukleniyor']}</div></div>
 <div id="ust"><a href="$geri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>{$t['geri']}</span></a><h1>$baslik</h1></div>
-<div id="stage"><div id="book"></div></div>
+<div id="stage"><div id="zw"><div id="book"></div></div></div>
 <button class="nav" id="prev" aria-label="{$t['onceki']}" disabled><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="nav" id="next" aria-label="{$t['sonraki']}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="toast"></div>

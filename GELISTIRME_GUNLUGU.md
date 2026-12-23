@@ -4,6 +4,17 @@
 
 ---
 
+## Aşama 32 – Okuyucuda Yükseliş kataloğuyla aynı yakınlaştırma ve dokunma (23.12.2026)
+**İstek:** Cem: Kullanım Yükseliş kataloğuyla aynı olsun, özellikle yakınlaştırma/uzaklaştırma (onunki kolaydı).
+
+**Yapılanlar:** `js/okuyucu.js`'ye Yükseliş `/katalog` flipbook'unun yakınlaştırma ve dokunma kodu aynen taşındı: bilgisayarda fare tekerleğiyle imlecin olduğu yere yakınlaştırma (1–4 kat), yakınken sürükleyerek gezinme, çift tıklamayla 2,2 kat yakınlaştır/geri; telefonda iki parmakla yakınlaştırma, yakınken tek parmakla gezinme, çift dokunmayla yakınlaştır/geri, kaydırarak ya da sağ/sol kenara dokunarak sayfa çevirme; sayfa çevrilince yakınlaştırma sıfırlanır, Esc kapatır. `#zw` sarmalayıcısı eklendi. Yakınlaşınca sayfalar daha yüksek çözünürlükte yeniden çizilir (bulanıklaşmaz, filigran da yeniden basılır).
+
+**Değişen dosyalar:** js/okuyucu.js, app/views/kitap.php, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Playwright: masaüstünde tekerlek ve çift tıklama; iPhone 13'te kaydırma, kenara dokunma, iki parmakla yakınlaştırma çalıştı, yakın görüntü net.
+
+---
+
 ## Aşama 31 – Telefonda sayfa çevirme, girişten sonra üye alanı (23.12.2026)
 **İstek:** Cem: Telefondan açınca sayfalar çevrilemiyor; üye girişi yapar yapmaz doğrudan kitap açıldı.
 
