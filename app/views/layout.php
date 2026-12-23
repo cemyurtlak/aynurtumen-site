@@ -35,6 +35,15 @@ function layout(array $o): string {
   $robots = !empty($o['noindex']) || !in_array($L, $langs, true) ? '<meta name="robots" content="noindex, follow">' : '';
   $langMenu = '<div class="lang" data-lang><button class="lang-btn" type="button" aria-expanded="false" aria-label="Dil / Language">' . GLOBE . '<span>' . strtoupper($L) . '</span></button><div class="lang-menu">'
     . join_map(I18n::LANGS, fn($l) => '<a href="@@' . esc(I18n::prefix($self, $l)) . '" hreflang="' . $l . '" lang="' . $l . '"' . ($l === $L ? ' aria-current="true"' : '') . '><b>' . strtoupper($l) . '</b>' . I18n::NAMES[$l] . '</a>') . '</div></div>';
+  // Aşama 34: giriş yapmış üyeye sağ üstte profil simgesi ve menüsü (üye alanı, kitaplarım, hesabım, çıkış)
+  $hesapMenu = '';
+  if (!empty($_COOKIE['at_uye']) && ($uy = Uye::aktif())) {
+    $ilk = mb_strtoupper(mb_substr(trim((string)$uy['ad']) ?: 'Ü', 0, 1));
+    $hesapMenu = '<div class="hesap-m" data-hesap><button class="hesap-btn" type="button" aria-expanded="false" aria-label="Hesabım">' . OFF . esc($ilk) . ON . '</button><div class="hesap-menu">'
+      . '<div class="hesap-kim">' . OFF . '<b>' . esc($uy['ad']) . '</b><small>' . esc($uy['email']) . '</small>' . ON . '</div>'
+      . (Uye::erisim($uy) ? '<a href="/uye">Üye alanı</a><a href="/uye#kitaplar">Kitaplarım</a>' : '<a href="/uyelik">Üyelik</a>')
+      . '<a href="/hesap">Hesabım</a><a href="/uye/cikis" class="hesap-cikis">Çıkış yap</a></div></div>';
+  }
   $social = $s['social'] ?? [];
   $nav = join_map(NAV, function ($n) use ($path) {
     [$href, $tr] = $n;
@@ -128,6 +137,7 @@ $head
       $langMenu
       <a class="btn btn-gold nav-cta" href="/randevu">Randevu al</a>
     </nav>
+    $hesapMenu
     <button class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menüyü aç"><span></span><span></span></button>
   </div>
 </header>

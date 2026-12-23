@@ -884,3 +884,16 @@ a.kitap-kart:hover{transform:translateY(-3px);box-shadow:0 24px 60px -24px rgba(
 .kitap-ilerleme{display:block;width:100%;height:5px;border-radius:9px;background:var(--lilac);overflow:hidden}
 .kitap-ilerleme i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--orchid));border-radius:9px}
 @media (max-width:480px){.kitap-kart{grid-template-columns:5.2rem 1fr}}
+
+/* Aşama 34: üye hesabı simgesi ve menüsü (sağ üst; telefonda menü düğmesinin yanında) */
+.hesap-m{position:relative;flex:none;margin-left:-.5rem}
+.hesap-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:linear-gradient(135deg,var(--violet),var(--orchid));color:#fff;font:700 1rem var(--sans);cursor:pointer;display:grid;place-items:center;transition:transform .2s,border-color .2s}
+.hesap-btn:hover,.hesap-m.open .hesap-btn{border-color:#fff;transform:scale(1.05)}
+.hesap-menu{position:absolute;right:0;top:calc(100% + .6rem);min-width:220px;background:#fff;border-radius:16px;box-shadow:0 24px 50px -20px rgba(29,18,64,.45);padding:.4rem;display:grid;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s;z-index:90}
+.hesap-m.open .hesap-menu{opacity:1;visibility:visible;transform:none}
+.hesap-kim{display:grid;gap:.1rem;padding:.6rem .75rem .7rem;border-bottom:1px solid var(--line);margin-bottom:.3rem}
+.hesap-kim b{color:var(--ink);font-size:.95rem}.hesap-kim small{color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.hesap-menu a{color:var(--ink);text-decoration:none;padding:.6rem .75rem;border-radius:10px;font-size:.95rem;font-weight:600}
+.hesap-menu a:hover{background:var(--mist);color:var(--ink)}
+.hesap-menu a.hesap-cikis{color:#9B2C2C}
+@media (max-width:1260px){.hesap-m{margin-left:auto;margin-right:-.6rem}}

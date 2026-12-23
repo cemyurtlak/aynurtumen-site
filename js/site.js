@@ -27,6 +27,15 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { lang.classList.remove('open'); btn.setAttribute('aria-expanded', false); } });
   }
 
+  // Üye hesabı menüsü (sağ üstteki profil simgesi)
+  const hes = document.querySelector('[data-hesap]');
+  if (hes) {
+    const hb = hes.querySelector('.hesap-btn');
+    hb.addEventListener('click', e => { e.stopPropagation(); const o = hes.classList.toggle('open'); hb.setAttribute('aria-expanded', o); });
+    document.addEventListener('click', e => { if (!hes.contains(e.target)) { hes.classList.remove('open'); hb.setAttribute('aria-expanded', false); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { hes.classList.remove('open'); hb.setAttribute('aria-expanded', false); } });
+  }
+
   // Kaydırınca beliren öğeler
   const io = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(entries => {
     entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });

@@ -215,7 +215,7 @@ HTML;
     $form = <<<HTML
 <form class="form uye-form" method="post" action="/uye/giris">$h
       <input type="hidden" name="sonra" value="$sn">
-      <label>E-posta<input name="email" type="email" autocomplete="email" value="{$v('email')}" required autofocus></label>
+      <label>E-posta ya da kullanıcı adı<input name="email" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="{$v('email')}" required autofocus></label>
       <label>Şifre<input name="sifre" type="password" autocomplete="current-password" required></label>
       <button class="btn btn-violet">Giriş yap</button>
       <p class="small">$unuttum · Hesabınız yok mu? <a href="/uye/kayit?sonra=$sn">Üye olun</a></p>

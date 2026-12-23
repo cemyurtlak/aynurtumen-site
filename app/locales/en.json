@@ -738,5 +738,7 @@
  "Kitaplarım": "My books",
  "Dijital kitaplar hazırlanıyor.": "Digital books are being prepared.",
  "Yönetici önizlemesi: üyelerin göreceği sayfa.": "Admin preview: the page members will see.",
- "İçerikler kişisel kullanım içindir; indirilemez, kaydedilemez ve paylaşılamaz. Kitap sayfalarında adınız ve e-posta adresiniz silik olarak görünür.": "Content is for personal use only; it cannot be downloaded, saved or shared. Your name and email appear faintly on the book pages."
+ "İçerikler kişisel kullanım içindir; indirilemez, kaydedilemez ve paylaşılamaz. Kitap sayfalarında adınız ve e-posta adresiniz silik olarak görünür.": "Content is for personal use only; it cannot be downloaded, saved or shared. Your name and email appear faintly on the book pages.",
+ "Üye alanı": "Members' area",
+ "E-posta ya da kullanıcı adı": "Email or username"
 }

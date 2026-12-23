@@ -4,6 +4,20 @@
 
 ---
 
+## Aşama 34 – Profil simgesi ve menüsü, kullanıcı adıyla giriş, tanıtım hesabı (23.12.2026)
+**İstek:** Cem: Aynur Hanım'a örnek göstermek için kullanıcı adı "aynur", şifresi "aynur" olan bir hesap; üye çıkışını bulmak zor — bilgisayarda sağ üstte profil simgesi, altında menü (çıkış vb.), telefonda menü düğmesinin yanında.
+
+**Yapılanlar:**
+- `layout.php`: giriş yapmış üyeye üst çubukta sağda (telefonda menü düğmesinin solunda) adının baş harfiyle yuvarlak profil simgesi; tıklayınca ad/e-posta, Üye alanı, Kitaplarım, Hesabım, Çıkış yap (üyeliği yoksa "Üyelik"). Yalnız `at_uye` çerezi varken üye okunur. `site.js` aç/kapa, `site.css` stilleri.
+- `Uye::dogrula`: e-posta bulunamazsa `kadi` (kullanıcı adı) alanıyla da giriş. Giriş formunda alan "E-posta ya da kullanıcı adı" (type=text). Yeni metinler EN/RU/DE.
+- Tanıtım hesabı sunucudaki `app/data/uyeler.json`'a doğrudan eklendi (git'e girmez): kullanıcı adı `aynur`, ad "Aynur Tümen (tanıtım)", e-posta yok, `tanitim: true`, 14 gün üyelik. Şifre kısa ve tahmin edilebilir olduğu için hesap süreli; tanıtımdan sonra panelden süresi dolmaya bırakılmalı ya da kaldırılmalı.
+
+**Değişen dosyalar:** app/views/layout.php, js/site.js, css/site.css, app/lib/uye.php, app/views/odeme.php, app/locales/en|ru|de.json, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde (Playwright) masaüstü ve iPhone 13: "aynur" kullanıcı adıyla giriş, profil menüsü açılıyor, Çıkış yap ana sayfaya döndürüyor ve simge kayboluyor.
+
+---
+
 ## Aşama 33 – Filigrana site ve Instagram adresi (23.12.2026)
 **İstek:** Cem: Filigranda üyenin e-postası yerine site adresi ya da Aynur Tümen'in Instagram adresi, ya da ikisi birden daha mantıklı değil mi?
 

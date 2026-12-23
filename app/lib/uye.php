@@ -64,8 +64,10 @@ final class Uye {
     Store::update('uyeler', [], function ($l) use ($u) { $l[] = $u; return $l; });
     return ['uye' => $u];
   }
+  // Giriş: e-posta ya da (tanıtım hesapları gibi) kullanıcı adı ("kadi" alanı) ile
   static function dogrula(string $email, string $sifre): ?array {
     $u = self::epostaIle($email);
+    if (!$u) { $k = mb_strtolower(trim($email)); foreach (self::hepsi() as $x) if ($k !== '' && mb_strtolower((string)($x['kadi'] ?? '')) === $k) { $u = $x; break; } }
     return $u && password_verify($sifre, $u['sifre']) ? $u : null;
   }
   // Şifre yenileme bağlantısı (e-posta açıksa e-postayla gider; değilse yönetim panelinden kopyalanıp WhatsApp'tan iletilir)
