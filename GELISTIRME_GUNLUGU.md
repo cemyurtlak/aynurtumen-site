@@ -4,6 +4,25 @@
 
 ---
 
+## Aşama 30 – Üye alanında sayfa çevirmeli, indirilemez kitap okuyucusu (23.12.2026)
+**İstek:** Cem: Aynur Tümen'in kitapları (Desktop\Aynur Tümen Kitaplar: şimdilik Aşk Kodları ve Para Kodları, sayısı artacak) ücretli üyelikte üye profilinden "Kitaplar" bölümünde Yükseliş kataloğu gibi sayfa çevrilerek okunsun; kaldığı yerden devam etsin; kesinlikle indirilemesin, mümkünse ekran görüntüsü alınamasın. Örnek sayfa yapılsın, Cem kendisi girip kontrol edecek. Ayrıca: asistan "Test Bey/Hanım" yazmış; cinsiyet bilinmiyorsa yalnız adıyla hitap etsin.
+
+**Yapılanlar:**
+- `app/lib/kitap.php` (Kitap sınıfı): kitap listesi = `app/icerik/kitaplar.json` sırası + panelden eklenenler; sayfalar yalnız sunucuda `app/data/kitaplar/<id>/s001.webp…` (+ `meta.json`, klasörde `.htaccess` ile ikinci kilit; GitHub'a gitmez, deploy silmez). Okuyucu anahtarı: kişi + kitap + gün için HMAC (gizli anahtar `app/data/kitaplar/_anahtar.txt`, ilk kullanımda üretilir). Sayfa baytları anahtar + sayfa no'dan türeyen 32 baytlık diziyle XOR'lanarak gönderilir. Hız sınırı: kişi başı dakikada 90, günde 1500 sayfa (`app/data/kitap-hiz.json`). Kaldığı yer `app/data/kitap-ilerleme.json`.
+- Okuyucu `/uye/oku/<id>` (`app/views/kitap.php` + `js/okuyucu.js` + `js/vendor/page-flip-2.0.7.browser.js`, MIT, Yükseliş kataloğundaki kütüphane): masaüstünde çift sayfa, telefonda tek sayfa; köşeden çevirme, oklar, sayfaya git kaydırıcısı, büyüt, tam ekran; sayfa `<img>` değil tuvale (canvas) çizilir; her sayfada okuyanın adı ve e-postası silik çapraz filigran + alt satır. Açılışta kaldığı sayfadan başlar ("Baştan başla" düğmesi). Yalnız yakın sayfalar bellekte tutulur.
+- Koruma (caydırıcı): sağ tık, seçme, sürükleme, Ctrl+S/P/C/U/A, F12, Ctrl+Shift+I/J/C/S engelli; PrintScreen'de ve pencereden çıkınca (masaüstü) / sekme gizlenince içerik perdeyle kapanır, pano temizlenir; yazdırmada boş sayfa. Sayfa adresi tarayıcıda doğrudan açılırsa 403 (anahtar başlığı + Sec-Fetch kontrolü). Okuyucu sayfası noindex, no-store, iframe'e konamaz.
+- Üye alanı (`page_uyeAlani`): Dijital kitaplar kapaklı kartlar (books.json renkli kapakları), ilerleme çubuğu, "Devam et / Oku"; sayfası yüklenmemiş kitap "Yakında". Hesabım'a "Kitaplarım" düğmesi. Yönetici oturumuyla /uye ve okuyucu "Yönetici önizlemesi" olarak açılır (filigranda bu yazar).
+- Yönetim paneli > **Kitaplar** (`/admin/kitaplar`): her kitapta "PDF yükle" → PDF tarayıcıda pdf.js (cdnjs 3.11.174) ile 1100 px genişliğinde sayfa görsellerine çevrilir, tek tek sunucuya yüklenir (eskisi silinir), sonunda sayfa sayısı doğrulanır; "Okuyucuda aç", "Üyelere kapat/aç"; "Yeni kitap ekle" (ad + kısa adres + PDF).
+- `kitaplar.json`'dan `durum` alanı kaldırıldı (durum artık sayfaların yüklenmesinden çıkar). Üyelik sayfasındaki kitap sayısı da buradan.
+- Yeni metinlerin EN/RU/DE karşılıkları locales'e eklendi; okuyucu arayüzü 4 dilde (`okuyucu_metin()`).
+- Asistan (`Asistan::system()` 8. kural): "Bey/Hanım" yalnız cinsiyet kesin belliyse; emin değilse yalnız adıyla, ad yoksa hitapsız.
+
+**Değişen dosyalar:** app/lib/kitap.php (yeni), app/views/kitap.php (yeni), js/okuyucu.js (yeni), js/vendor/page-flip-2.0.7.browser.js + page-flip-LICENSE.txt (yeni), app/bootstrap.php, app/router.php, app/views/odeme.php, app/views/admin.php, app/icerik/kitaplar.json, app/locales/en|ru|de.json, css/site.css, app/lib/asistan.php, .gitignore, GELISTIRME_GUNLUGU.md, CLAUDE.md
+
+**Test durumu:** Yerelde (Playwright): panelden Aşk Kodları PDF'si yüklendi (200 sayfa, ~36 MB, ~35 sn); deneme üyesiyle masaüstü (çift sayfa) ve 390 px telefon (tek sayfa) okuma, filigran, oklarla çevirme, kapatıp açınca kaldığı sayfadan devam, sayfa adresine doğrudan girişte 403, yönetici önizlemesi ve büyütme denendi. Not: ekran görüntüsü tamamen engellenemez (telefonun kendi ekran görüntüsü, başka cihazla fotoğraf); filigran kimin paylaştığını gösterir.
+
+---
+
 ## Aşama 29 – Ekip bildirimleri kapalı pencerede şablonla gider (23.12.2026)
 **İstek:** Cem: Siteden asistan mesajı ya da satın alma olunca WhatsApp bildirimi 3 numaraya da (0530 730 77 61, 0533 612 75 31, 0553 453 43 21) gitmeli; son denemede yalnız 0530 730 77 61'e geldi.
 
@@ -12,6 +31,8 @@
 **Yapılanlar:** `Asistan::team()`: her numara için kişinin bota son yazdığı zamana (`lastUser`) bakılır; son 23 saat 45 dakika içinde yazdıysa düz mesaj (ücretsiz), değilse doğrudan onaylı şablon (`ekip_bildirimi`, ücretli). Her gönderim `_gunluk.log`'a "EKIP <numara> duz mesaj / pencere kapali / sablon gonderildi" diye yazılır.
 
 **Değişen dosyalar:** app/lib/asistan.php, GELISTIRME_GUNLUGU.md, CLAUDE.md
+
+**Yayın:** GitHub Actions Hostinger bot korumasına (403) takıldığı için Aşama 28 (app/views/pages.php) ve Aşama 29 (app/lib/asistan.php) dosyaları Hostinger Dosya Yöneticisi editörüyle sunucuya yazıldı (GitHub'daki ham dosya panoya alınıp editöre yapıştırıldı, Ctrl+S). Kayıttan sonra sunucudaki içerik GitHub'dakiyle birebir karşılaştırıldı: aynı. Site açılıyor.
 
 **Test durumu:** Sözdizimi temiz. Canlı deneme Cem'in onayıyla yapılacak (şablonun Meta'da onaylı ve ödeme yönteminin tanımlı olması gerekir; değilse log'da "SABLON GONDERILEMEDI" görünür).
 

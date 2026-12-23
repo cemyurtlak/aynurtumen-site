@@ -66,6 +66,15 @@ function admin_ok(): bool {
 // Giriş/kayıt sonrası dönülecek sayfa (yalnız site içi adresler)
 function uye_sonra(): string { $s = (string)($_POST['sonra'] ?? $_GET['sonra'] ?? '/uye'); return preg_match('#^/[a-z0-9/_-]*$#', $s) ? $s : '/uye'; }
 function need_admin(): bool { if (admin_ok()) return true; redirect('/admin'); return false; }
+// Aşama 30: kitabı okuyan kişi — üyeliği aktif üye ya da (önizleme için) yönetim paneli oturumu
+function kitap_okur(): ?array {
+  $u = Uye::aktif();
+  if ($u && Uye::erisim($u)) return ['id' => 'u:' . $u['id'], 'ad' => (string)$u['ad'], 'email' => (string)$u['email'], 'uye' => $u];
+  if (!isset($_COOKIE['at_admin']) || !preg_match('/^[A-Za-z0-9,-]{16,128}$/', (string)$_COOKIE['at_admin'])) return null;
+  if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); session_id((string)$_COOKIE['at_admin']); } // üye oturumu kapanır, yönetici oturumuna bakılır
+  if (admin_ok()) return ['id' => 'admin', 'ad' => 'Yönetici önizlemesi', 'email' => '', 'uye' => null];
+  return null;
+}
 
 $m = [];
 $route = $method . ' ' . $path;
@@ -299,8 +308,37 @@ Henüz ödeme yapmadı."));
     redirect('/hesap', 303); break;
   case $route === 'GET /uye':
     $u = Uye::aktif();
-    if (!$u) { redirect('/uye/giris?sonra=/uye'); break; }
-    Uye::erisim($u) ? html(page_uyeAlani($u)) : redirect('/uyelik'); break;
+    if ($u && Uye::erisim($u)) { html(page_uyeAlani($u)); break; }
+    $o = kitap_okur(); // yönetici önizlemesi
+    if ($o && $o['id'] === 'admin') { html(page_uyeAlani(null)); break; }
+    redirect($u ? '/uyelik' : '/uye/giris?sonra=/uye'); break;
+
+  /* ---------- Dijital kitap okuyucusu (Aşama 30) ---------- */
+  case $method === 'GET' && (bool)preg_match('#^/uye/oku/([a-z0-9-]+)$#', $path, $m):
+    $o = kitap_okur();
+    if (!$o) { redirect(Uye::aktif() ? '/uyelik' : '/uye/giris?sonra=/uye/oku/' . $m[1]); break; }
+    $k = Kitap::bul($m[1]);
+    if (!$k || $k['sayfa'] < 1 || ($k['durum'] !== 'yayinda' && $o['id'] !== 'admin')) { redirect('/uye'); break; }
+    header('Cache-Control: no-store, private'); header('X-Robots-Tag: noindex, nofollow');
+    header("Content-Security-Policy: frame-ancestors 'none'");
+    http_response_code(200); header('Content-Type: text/html; charset=utf-8');
+    echo page_okuyucu($k, $o, Kitap::anahtar($o['id'], $k['id']), Kitap::yer($o['id'], $k['id'])); break;
+  case $method === 'GET' && (bool)preg_match('#^/uye/kitap/([a-z0-9-]+)/(\d{1,4})$#', $path, $m):
+    // Yalnız okuyucunun kendi isteği: anahtar başlıkta, tarayıcıdan doğrudan açılan adres (ör. adres çubuğu) reddedilir
+    $o = kitap_okur(); $tok = (string)($_SERVER['HTTP_X_OKUR'] ?? '');
+    $sfs = (string)($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin'); $sfd = (string)($_SERVER['HTTP_SEC_FETCH_DEST'] ?? 'empty');
+    if (!$o || !Kitap::anahtarGecerli($o['id'], $m[1], $tok) || $sfs !== 'same-origin' || $sfd !== 'empty') { http_response_code(403); echo 'Yetkisiz'; break; }
+    $k = Kitap::bul($m[1]); $n = (int)$m[2];
+    if (!$k || ($k['durum'] !== 'yayinda' && $o['id'] !== 'admin') || $n > $k['sayfa'] || !($f = Kitap::sayfaDosyasi($k['id'], $n))) { http_response_code(404); echo 'Yok'; break; }
+    if (!Kitap::hiz($o['id'])) { http_response_code(429); header('Retry-After: 10'); echo 'Yavas'; break; }
+    header('Content-Type: application/octet-stream'); header('Cache-Control: no-store, private, max-age=0'); header('X-Robots-Tag: noindex');
+    echo Kitap::karistir((string)file_get_contents($f), $tok, $n); break;
+  case $method === 'POST' && (bool)preg_match('#^/uye/kitap/([a-z0-9-]+)/yer$#', $path, $m):
+    $o = kitap_okur(); $tok = (string)($_SERVER['HTTP_X_OKUR'] ?? '');
+    if (!$o || !Kitap::anahtarGecerli($o['id'], $m[1], $tok)) { json_out(['ok' => false], 403); break; }
+    $k = Kitap::bul($m[1]); $s = (int)(body()['s'] ?? 0);
+    if ($k && $s >= 1 && $s <= $k['sayfa']) Kitap::yerYaz($o['id'], $k['id'], $s);
+    json_out(['ok' => true]); break;
 
   /* ---------- Yönetim paneli ---------- */
   /* ---------- Müsaitlik takvimi (Aşama 22): ayrı şifreyle (ayarlar.env MUSAITLIK_SIFRE) ya da yönetim paneli oturumuyla ---------- */
@@ -385,6 +423,33 @@ Henüz ödeme yapmadı."));
     $r = Odeme::iade($m[1]);
     $r['ok'] ? redirect('/admin/odemeler', 303) : html(admin_odemeler('İade yapılamadı: ' . $r['msg']), 400); break;
   case $route === 'GET /admin/uyeler': if (need_admin()) html(admin_uyeler()); break;
+  /* ---------- Kitap sayfaları yükleme (Aşama 30): PDF tarayıcıda görsele çevrilir, sayfalar tek tek gelir ---------- */
+  case $route === 'GET /admin/kitaplar': if (need_admin()) html(admin_kitaplar()); break;
+  case $method === 'POST' && (bool)preg_match('#^/admin/kitaplar/([a-z0-9-]+)/(basla|sayfa/(\d{1,4})|bitti|durum)$#', $path, $m):
+    if (!admin_ok()) { http_response_code(403); echo 'Yetkisiz'; break; }
+    $org = (string)($_SERVER['HTTP_ORIGIN'] ?? ''); if ($org !== '' && preg_replace('#^https?://#', '', $org) !== ($_SERVER['HTTP_HOST'] ?? '')) { http_response_code(403); echo 'Yetkisiz'; break; }
+    $id = $m[1];
+    if (!Kitap::gecerliId($id)) { http_response_code(400); echo 'Geçersiz kitap adresi (yalnız küçük harf, rakam, tire).'; break; }
+    if ($m[2] === 'basla') {
+      $b = body(); $eski = Kitap::meta($id) ?? [];
+      Kitap::sayfalariSil($id);
+      Kitap::metaYaz($id, array_merge($eski, ['baslik' => trim((string)($b['baslik'] ?? ($eski['baslik'] ?? $id))) ?: $id, 'sayfa' => 0, 'durum' => 'yukleniyor', 'eskiDurum' => ($eski['durum'] ?? '') === 'gizli' ? 'gizli' : 'yayinda']));
+      json_out(['ok' => true]);
+    } elseif ($m[2] === 'bitti') {
+      $b = body(); $eski = Kitap::meta($id) ?? [];
+      $n = (int)($b['sayfa'] ?? 0); $var = 0; for ($i = 1; $i <= $n; $i++) if (Kitap::sayfaDosyasi($id, $i)) $var++;
+      if ($n < 1 || $var !== $n) { http_response_code(400); echo "Eksik sayfa var ($var / $n). PDF'yi yeniden yükleyin."; break; }
+      Kitap::metaYaz($id, array_merge($eski, ['sayfa' => $n, 'en' => (int)($b['en'] ?? 0), 'boy' => (int)($b['boy'] ?? 0), 'durum' => ($eski['eskiDurum'] ?? 'yayinda') === 'gizli' ? 'gizli' : 'yayinda', 'yuklendi' => gmdate('Y-m-d\TH:i:s\Z')]));
+      json_out(['ok' => true]);
+    } elseif ($m[2] === 'durum') {
+      $eski = Kitap::meta($id);
+      if ($eski) Kitap::metaYaz($id, array_merge($eski, ['durum' => ($_POST['d'] ?? '') === 'gizli' ? 'gizli' : 'yayinda']));
+      redirect('/admin/kitaplar', 303);
+    } else {
+      $hata = Kitap::sayfaKaydet($id, (int)$m[3], (string)file_get_contents('php://input'));
+      $hata ? (function () use ($hata) { http_response_code(400); echo $hata; })() : json_out(['ok' => true]);
+    }
+    break;
   case $method === 'POST' && (bool)preg_match('#^/admin/uyeler/(\w+)/sifre$#', $path, $m):
     if (need_admin()) html(admin_uyeler(Uye::yenilemeLinki($m[1]))); break;
   case $method === 'POST' && (bool)preg_match('#^/admin/uyeler/(\w+)/uzat$#', $path, $m):

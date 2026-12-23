@@ -149,7 +149,7 @@ function page_uyelik(?array $u, ?string $hata = null): string {
   $_ = fn($x) => $x;
   $a = Uye::ayar();
   $fiyat = OFF . tl($a['ucret']) . ON;
-  $egitim = count(Uye::icerik('egitimler')); $kitap = count(array_filter(Uye::icerik('kitaplar'), fn($k) => ($k['durum'] ?? '') === 'yayinda'));
+  $egitim = count(Uye::icerik('egitimler')); $kitap = count(array_filter(Kitap::liste(), fn($k) => $k['durum'] === 'yayinda'));
   $otomatik = Odeme::otomatik();
   if (!Uye::satista()) {
     $cta = '<p class="muted">Üyelik çok yakında açılıyor. Haber almak için WhatsApp’tan yazabilirsiniz.</p><div class="btn-row"><a class="btn btn-wa" href="' . wa('Merhaba, aylık üyelik açılınca haber almak istiyorum.') . '" target="_blank" rel="noopener">' . WA_ICON . ' Haber ver</a></div>';
@@ -254,7 +254,7 @@ function page_hesap(array $u): string {
       . ($oto ? '<p>Otomatik yenileme açık' . (!empty($ab['kart']) ? ' (' . OFF . esc($ab['kart']) . ON . ')' : '') . '. Bir sonraki ücret bitiş tarihinde alınır.</p>
         <form method="post" action="/hesap/yenileme" onsubmit="return confirm(\'Otomatik yenileme kapatılsın mı? Üyeliğiniz bitiş tarihine kadar sürer.\')"><input type="hidden" name="ac" value="0"><button class="btn btn-line">Otomatik yenilemeyi kapat</button></form>'
       : '<p>Otomatik yenileme kapalı; üyeliğiniz bitiş tarihinde sona erer.</p>' . (!empty($ab['ctoken']) && Odeme::otomatik() ? '<form method="post" action="/hesap/yenileme"><input type="hidden" name="ac" value="1"><button class="btn btn-line">Otomatik yenilemeyi aç</button></form>' : '<a class="btn btn-line" href="/uyelik">Şimdi uzat</a>'))
-      . '<div class="btn-row"><a class="btn btn-gold" href="/uye">Üye alanına git</a></div>';
+      . '<div class="btn-row"><a class="btn btn-gold" href="/uye">Üye alanına git</a><a class="btn btn-line" href="/uye#kitaplar">Kitaplarım</a></div>';
   } else $durum = '<p>Üyeliğiniz ' . $bit . ' tarihinde sona erdi.' . (($ab['durum'] ?? '') === 'odeme-alinamadi' ? ' Kayıtlı kartınızdan ücret alınamadı.' : '') . '</p><a class="btn btn-gold" href="/uyelik">Üyeliği yenile</a>';
   $body = <<<HTML
 
@@ -269,23 +269,33 @@ HTML;
 }
 
 /* ---------- Üye alanı ---------- */
-function page_uyeAlani(array $u): string {
+function page_uyeAlani(?array $u): string {
   $_ = fn($x) => $x;
+  $okur = $u ? 'u:' . $u['id'] : 'admin';
   $videolar = Uye::icerik('egitimler');
-  $kitaplar = Uye::icerik('kitaplar');
+  $kitaplar = Kitap::liste();
+  if ($u) $kitaplar = array_values(array_filter($kitaplar, fn($k) => $k['durum'] !== 'gizli'));
+  $bk = []; foreach (books() as $b) $bk[$b['id']] = $b;
   $v = $videolar ? join_map($videolar, fn($x) => '<a class="uye-kart" href="/uye/izle/' . esc($x['id']) . '"><b>' . esc($x['baslik']) . '</b>' . (!empty($x['sure']) ? '<small>' . esc($x['sure']) . '</small>' : '') . '</a>')
     : '<p class="muted">Eğitim videoları hazırlanıyor. Yayına alındıkça burada görünecek.</p>';
-  $k = join_map($kitaplar, fn($x) => ($x['durum'] ?? '') === 'yayinda'
-    ? '<a class="uye-kart" href="/uye/oku/' . esc($x['id']) . '"><b>' . esc($x['baslik']) . '</b><small>Okumaya başla</small></a>'
-    : '<div class="uye-kart is-soon"><b>' . esc($x['baslik']) . '</b><small>Yakında</small></div>');
-  $bit = OFF . date('d.m.Y', Uye::bitis($u)) . ON;
+  $k = join_map($kitaplar, function ($x) use ($bk, $okur) {
+    $b = $bk[$x['id']] ?? ['id' => $x['id'], 'title' => $x['baslik'], 'colors' => ['#7B4BB5', '#2D1D63']];
+    $b['title'] = $x['baslik'];
+    $kapak = '<div class="kitap-kapak">' . cover($b) . '</div>';
+    if ($x['durum'] === 'yakinda' || $x['sayfa'] < 1) return '<div class="kitap-kart is-soon">' . $kapak . '<div class="kitap-bilgi"><b>' . esc($x['baslik']) . '</b><small>Yakında</small></div></div>';
+    $yer = Kitap::yer($okur, $x['id']); $yuzde = (int)round(100 * $yer / max(1, $x['sayfa']));
+    $alt = $yer > 1 ? 'Kaldığınız sayfa: ' . OFF . $yer . ' / ' . $x['sayfa'] . ON : OFF . $x['sayfa'] . ON . ' sayfa';
+    return '<a class="kitap-kart" href="/uye/oku/' . esc($x['id']) . '">' . $kapak . '<div class="kitap-bilgi"><b>' . esc($x['baslik']) . '</b><small>' . $alt . '</small>'
+      . ($yer > 1 ? '<span class="kitap-ilerleme" aria-hidden="true"><i style="width:' . $yuzde . '%"></i></span>' : '') . '<span class="btn btn-violet btn-xs">' . ($yer > 1 ? 'Devam et' : 'Oku') . '</span></div></a>';
+  }) ?: '<p class="muted">Dijital kitaplar hazırlanıyor.</p>';
+  $ust = $u ? 'Üyeliğiniz ' . OFF . date('d.m.Y', Uye::bitis($u)) . ON . ' tarihine kadar aktif.' : 'Yönetici önizlemesi: üyelerin göreceği sayfa.';
   $body = <<<HTML
 
-  {$_(pageHead('Üye alanı', 'Üyeliğiniz ' . $bit . ' tarihine kadar aktif.', 'Üye alanı'))}
+  {$_(pageHead('Üye alanı', $ust, 'Üye alanı'))}
   <section><div class="wrap">
-    <h2>Eğitim videoları</h2><div class="uye-grid">$v</div>
-    <h2 class="about-h">Dijital kitaplar</h2><div class="uye-grid">$k</div>
-    <p class="small muted">İçerikler kişisel kullanım içindir; indirilemez, kaydedilemez ve paylaşılamaz. <a href="/hesap">Hesabım</a></p>
+    <h2 id="kitaplar">Dijital kitaplar</h2><div class="kitap-grid">$k</div>
+    <h2 class="about-h">Eğitim videoları</h2><div class="uye-grid">$v</div>
+    <p class="small muted">İçerikler kişisel kullanım içindir; indirilemez, kaydedilemez ve paylaşılamaz. Kitap sayfalarında adınız ve e-posta adresiniz silik olarak görünür. <a href="/hesap">Hesabım</a></p>
   </div></section>
 HTML;
   return layout(['title' => 'Üye alanı', 'path' => '/uye', 'body' => $body, 'noindex' => true]);

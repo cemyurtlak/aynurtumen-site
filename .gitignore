@@ -35,3 +35,7 @@ app/data/shopier-osb.json
 # Müsaitlik takvimi (sunucuda düzenlenir, Aşama 22)
 app/data/musaitlik.json
 app/data/musait-giris-*.txt
+# Dijital kitap sayfaları ve okuma ilerlemesi (yalnız sunucuda; Aşama 30)
+app/data/kitaplar/
+app/data/kitap-ilerleme.json
+app/data/kitap-hiz.json

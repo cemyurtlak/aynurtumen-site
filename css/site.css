@@ -871,3 +871,16 @@ html.duyuru-var{scroll-padding-top:9.5rem}
 .m-lnot{margin:.1rem 0 .3rem;font-size:.9rem;color:var(--violet-ink)}
 .footer-pay{position:relative;z-index:1;display:flex;justify-content:center;padding:1.1rem 0 .7rem}
 .footer-pay img{max-width:100%;height:auto;opacity:.92}
+
+/* Aşama 30: üye alanı dijital kitaplar */
+.kitap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1.2rem;margin:1rem 0 2.4rem}
+.kitap-kart{display:grid;grid-template-columns:6.5rem 1fr;gap:1rem;align-items:center;padding:1rem;border-radius:var(--r-m);background:#fff;box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+a.kitap-kart:hover{transform:translateY(-3px);box-shadow:0 24px 60px -24px rgba(45,29,99,.55)}
+.kitap-kart.is-soon{opacity:.6}
+.kitap-kapak{box-shadow:6px 8px 18px -8px rgba(30,20,70,.55);border-radius:3px 10px 10px 3px}
+.kitap-bilgi{display:flex;flex-direction:column;gap:.45rem;align-items:flex-start;min-width:0}
+.kitap-bilgi b{font-family:var(--serif);font-weight:500;font-size:1.25rem;line-height:1.2;color:var(--ink)}
+.kitap-bilgi small{color:var(--muted);font-size:.85rem;line-height:1.4}
+.kitap-ilerleme{display:block;width:100%;height:5px;border-radius:9px;background:var(--lilac);overflow:hidden}
+.kitap-ilerleme i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--orchid));border-radius:9px}
+@media (max-width:480px){.kitap-kart{grid-template-columns:5.2rem 1fr}}

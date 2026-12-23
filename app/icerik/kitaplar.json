@@ -1,8 +1,17 @@
 {
-  "_aciklama": "Üye alanındaki dijital kitaplar. PDF'ler sayfa görsellerine çevrilip okuyucuya eklenince durum 'yayinda' yapılır (indirilemez, her sayfada okuyucunun adı filigran olarak görünür).",
+  "_aciklama": "Üye alanındaki dijital kitapların listesi ve sırası (Aşama 30). Sayfalar yönetim paneli > Kitaplar'dan PDF seçilerek yüklenir ve yalnız sunucuda (app/data/kitaplar/) durur; sayfası yüklenen kitap kendiliğinden 'yayında' olur. Burada 'durum' alanı kullanılmaz.",
   "liste": [
-    {"id": "ask-kodlari", "baslik": "Aşk Kodları", "durum": "yakinda"},
-    {"id": "para-kodlari", "baslik": "Para Kodları", "durum": "yakinda"},
-    {"id": "cinsel-kodlar", "baslik": "Cinsel Kodlar", "durum": "yakinda"}
+    {
+      "id": "ask-kodlari",
+      "baslik": "Aşk Kodları"
+    },
+    {
+      "id": "para-kodlari",
+      "baslik": "Para Kodları"
+    },
+    {
+      "id": "cinsel-kodlar",
+      "baslik": "Cinsel Kodlar"
+    }
   ]
 }

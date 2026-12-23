@@ -3,7 +3,7 @@
 function admin_when($iso): string { return $iso ? intl_fmt(strtotime((string)$iso), 'tr-TR', 'dMMMMHHmm') : '—'; }
 
 function admin_shell(string $body, ?string $tab = null): string {
-  $tabs = [['randevular', 'Randevular'], ['odemeler', 'Ödemeler'], ['uyeler', 'Üyeler'], ['etkinlikler', 'Etkinlikler'], ['hizmetler', 'Hizmetler ve ücretler'], ['mesajlar', 'Mesajlar'], ['sohbetler', 'Sohbetler']];
+  $tabs = [['randevular', 'Randevular'], ['odemeler', 'Ödemeler'], ['uyeler', 'Üyeler'], ['kitaplar', 'Kitaplar'], ['etkinlikler', 'Etkinlikler'], ['hizmetler', 'Hizmetler ve ücretler'], ['mesajlar', 'Mesajlar'], ['sohbetler', 'Sohbetler']];
   $tabs[] = ['/musaitlik', 'Müsaitlik takvimi'];
   $nav = $tab ? join_map($tabs, fn($x) => '<a href="' . ($x[0][0] === '/' ? $x[0] : '/admin/' . $x[0]) . '"' . ($x[0] === $tab ? ' aria-current="page"' : '') . '>' . $x[1] . '</a>') : '';
   return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Yönetim paneli · Aynur Tümen</title><link rel="stylesheet" href="/css/site.css?v=' . asset_version() . '"></head>
