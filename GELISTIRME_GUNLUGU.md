@@ -12,7 +12,9 @@
 - Giriş yapmadan kitap adresine gelinirse girişten sonra kitaba değil önce **üye alanına** (/uye, kitap listesi) dönülür; oturum kapanınca okuyucudan da /uye'ye.
 - Canlıda kitaplar panelden yüklendi: Aşk Kodları 200, Para Kodları 184 sayfa (Aşama 30). Cem deneme üye hesabı açtı, panelden 30 gün eklendi.
 
-**Değişen dosyalar:** js/okuyucu.js, app/router.php, app/views/kitap.php, GELISTIRME_GUNLUGU.md
+- Düzeltme (aynı gün): telefon eski `okuyucu.js`'yi önbellekten kullanıyordu (sürüm etiketi `asset_version()` yalnız site.css/site.js tarihine bakıyordu, JS 7 gün önbellekte). Okuyucu sayfası artık kendi sürüm etiketini okuyucu.js + page-flip + kitap.php tarihlerinden üretir. Üye alanına "Hesabım" ve "Çıkış yap" düğmeleri eklendi (Cem çıkış yerini bulamadı).
+
+**Değişen dosyalar:** js/okuyucu.js, app/router.php, app/views/kitap.php, app/views/odeme.php, GELISTIRME_GUNLUGU.md
 
 **Test durumu:** Playwright iPhone 13 öykünmesi: alt çubuk, kaydırma ve sağ kenara dokunma ile sayfa çevriliyor.
 

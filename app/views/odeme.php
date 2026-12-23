@@ -295,7 +295,8 @@ function page_uyeAlani(?array $u): string {
   <section><div class="wrap">
     <h2 id="kitaplar">Dijital kitaplar</h2><div class="kitap-grid">$k</div>
     <h2 class="about-h">Eğitim videoları</h2><div class="uye-grid">$v</div>
-    <p class="small muted">İçerikler kişisel kullanım içindir; indirilemez, kaydedilemez ve paylaşılamaz. Kitap sayfalarında adınız ve e-posta adresiniz silik olarak görünür. <a href="/hesap">Hesabım</a></p>
+    <p class="small muted">İçerikler kişisel kullanım içindir; indirilemez, kaydedilemez ve paylaşılamaz. Kitap sayfalarında adınız ve e-posta adresiniz silik olarak görünür.</p>
+    <div class="btn-row"><a class="btn btn-line" href="/hesap">Hesabım</a><a class="btn btn-line" href="/uye/cikis">Çıkış yap</a></div>
   </div></section>
 HTML;
   return layout(['title' => 'Üye alanı', 'path' => '/uye', 'body' => $body, 'noindex' => true]);

@@ -30,7 +30,8 @@ function page_okuyucu(array $k, array $okur, string $tok, int $bas): string {
   $geri = esc(I18n::prefix('/uye'));
   $baslik = esc($k['baslik']);
   $lang = esc(I18n::lang());
-  $v = asset_version();
+  // Okuyucu dosyaları değişince telefon önbelleği eski sürümü kullanmasın: sürüm bu dosyaların tarihinden
+  $v = base_convert((string)max((int)@filemtime(PUBLIC_DIR . '/js/okuyucu.js'), (int)@filemtime(PUBLIC_DIR . '/js/vendor/page-flip-2.0.7.browser.js'), (int)@filemtime(__FILE__)), 10, 36);
   return <<<HTML
 <!doctype html>
 <html lang="$lang">
