@@ -4,6 +4,17 @@
 
 ---
 
+## Aşama 33 – Filigrana site ve Instagram adresi (23.12.2026)
+**İstek:** Cem: Filigranda üyenin e-postası yerine site adresi ya da Aynur Tümen'in Instagram adresi, ya da ikisi birden daha mantıklı değil mi?
+
+**Karar ve yapılanlar:** İkisi birlikte: çapraz satırlar sırayla "aynurtumen.com.tr · @aynurtumen" (görüntü paylaşılırsa tanıtım olur) ve okuyan üyenin adı/e-postası (paylaşanın kim olduğu belli olur, caydırıcı). Alt satırda ikisi yan yana. `okuyucu.js` filigran(), `kitap.php` ayarına `marka`.
+
+**Değişen dosyalar:** js/okuyucu.js, app/views/kitap.php, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** JS sözdizimi temiz; canlıda okuyucu açılıp görüntü kontrol edildi.
+
+---
+
 ## Aşama 32 – Okuyucuda Yükseliş kataloğuyla aynı yakınlaştırma ve dokunma (23.12.2026)
 **İstek:** Cem: Kullanım Yükseliş kataloğuyla aynı olsun, özellikle yakınlaştırma/uzaklaştırma (onunki kolaydı).
 

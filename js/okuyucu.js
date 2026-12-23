@@ -54,11 +54,12 @@
     x.globalAlpha=.075; x.fillStyle='#3b2470';
     var fs=Math.max(10,Math.round(w/24)); x.font='600 '+fs+'px Manrope, sans-serif'; x.textAlign='center'; x.textBaseline='middle';
     x.translate(w/2,h/2); x.rotate(-Math.atan2(h,w)*.75);
-    var adim=fs*6.5, uz=Math.hypot(w,h);
-    for(var yy=-uz/2;yy<=uz/2;yy+=adim){ x.fillText(t,(Math.round(yy/adim)%2)*fs*3,yy); }
+    // Çapraz satırlar sırayla: site + Instagram adresi (tanıtım) ve okuyan üyenin adı/e-postası (paylaşanı belli eder)
+    var adim=fs*6.5, uz=Math.hypot(w,h), m=C.marka||t;
+    for(var yy=-uz/2;yy<=uz/2;yy+=adim){ var sira=Math.round(yy/adim); x.fillText(sira%2?t:m,(sira%2)*fs*3,yy); }
     x.restore();
     x.save(); x.globalAlpha=.32; x.fillStyle='#3b2470'; x.font='500 '+Math.max(8,Math.round(w/60))+'px Manrope, sans-serif'; x.textAlign='center';
-    x.fillText(t,w/2,h-Math.max(8,Math.round(w/45))); x.restore();
+    x.fillText((C.marka?C.marka+'  ·  ':'')+t,w/2,h-Math.max(8,Math.round(w/45))); x.restore();
   }
   // Görünmeyen sayfaların ölçüsü 0 olduğundan genişlik görünen bir sayfadan alınır
   function sayfaEn(){ for(var i=0;i<PAGES.length;i++){ if(PAGES[i].clientWidth>0) return PAGES[i].clientWidth; }

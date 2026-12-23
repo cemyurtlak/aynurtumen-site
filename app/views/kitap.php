@@ -25,7 +25,8 @@ function page_okuyucu(array $k, array $okur, string $tok, int $bas): string {
   $t = okuyucu_metin();
   $ayar = json_encode([
     'id' => $k['id'], 'n' => $k['sayfa'], 'en' => $k['en'] ?: 1000, 'boy' => $k['boy'] ?: 1553, 'tok' => $tok, 'bas' => max(1, min($k['sayfa'], $bas)),
-    'filigran' => trim($okur['ad'] . ($okur['email'] !== '' ? ' · ' . $okur['email'] : '')), 'giris' => I18n::prefix('/uye/giris?sonra=/uye'), 't' => $t,
+    'filigran' => trim($okur['ad'] . ($okur['email'] !== '' ? ' · ' . $okur['email'] : '')),
+    'marka' => 'aynurtumen.com.tr · @aynurtumen', 'giris' => I18n::prefix('/uye/giris?sonra=/uye'), 't' => $t,
   ], $j);
   $geri = esc(I18n::prefix('/uye'));
   $baslik = esc($k['baslik']);
