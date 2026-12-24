@@ -833,6 +833,11 @@ function feeCard(string $title, string $meta, array $fees, array $notes): string
   return "\n    <article class=\"fee-card reveal\"><div class=\"fee-head\"><h3>$title</h3><div class=\"offer-meta\">$meta</div></div><div class=\"fees\">$f</div><ul>$n</ul></article>";
 }
 function bilgi_body(): string {
+  // Ödeme açıksa (Shopier) iki yol: sitede kartla online ödeme ya da WhatsApp + IBAN/dekont (Aşama 35)
+  $kayitAdim = Odeme::on()
+    ? '<li><b>Online kayıt ve kartla ödeme.</b> Randevu sayfasından çalışmayı, görüşme şeklini ve gün-saati seçin; açılan güvenli ödeme sayfasında kartla ödeyin. Ödemeniz bize otomatik ulaşır, onay WhatsApp’tan gelir.</li>'
+      . '<li><b>Ya da WhatsApp’tan yazın.</b> Hangi çalışmaya katılmak istediğinizi belirtin; havale ile ödemek isterseniz IBAN bilgisi size WhatsApp’tan iletilir, dekontu aynı hatta gönderdiğinizde kaydınız kesinleşir.</li>'
+    : '<li><b>WhatsApp’tan yazın.</b> Hangi çalışmaya katılmak istediğinizi belirtin.</li><li><b>Ödeme bilgisini alın.</b> IBAN bilgisi size WhatsApp’tan iletilir.</li><li><b>Dekontu gönderin.</b> Ödeme dekontunu aynı WhatsApp hattına gönderdiğinizde kaydınız kesinleşir.</li>';
   $_ = fn($x) => $x;
   $T = fn($x) => OFF . $x . ON; // tutarlar her dilde aynı yazılır
   $online = feeCard('Bireysel aile dizimi seansı', 'Online · WhatsApp görüntülü görüşme', [['Seans süresi', '1 saat'], ['Seans ücreti', $T('6.500 TL')]], [
@@ -879,9 +884,7 @@ function bilgi_body(): string {
   <section><div class="wrap narrow">
     <h2 class="reveal">Nasıl kayıt olunur?</h2>
     <ol class="how reveal">
-      <li><b>WhatsApp’tan yazın.</b> Hangi çalışmaya katılmak istediğinizi belirtin.</li>
-      <li><b>Ödeme bilgisini alın.</b> IBAN bilgisi size WhatsApp’tan iletilir.</li>
-      <li><b>Dekontu gönderin.</b> Ödeme dekontunu aynı WhatsApp hattına gönderdiğinizde kaydınız kesinleşir.</li>
+{$kayitAdim}
       <li><b>Gün ve saat belirlenir.</b> Seansınız ya da çalışmanız için gün ve saat birlikte belirlenir.</li>
     </ol>
     <h2 class="reveal about-h">Aile dizimi nedir?</h2>

@@ -4,6 +4,20 @@
 
 ---
 
+## Aşama 35 – Bilgi sayfası ve asistan kartla ödemeyi de anlatıyor (25.12.2026)
+**İstek:** Cem: Siteye Shopier bağlandı, tüm ödemeler kartla da yapılabiliyor; asistan ve bilgiler hâlâ yalnız IBAN'ı anlatıyordu (Instagram DM asistanı hazırlığında fark edildi).
+
+**Yapılanlar:**
+- `/bilgi` "Nasıl kayıt olunur?": ödeme açıksa (`Odeme::on()`) iki yol: randevu sayfasından kayıt + güvenli sayfada kartla ödeme (ödeme otomatik bildirilir, onay WhatsApp'tan) ya da WhatsApp + IBAN/dekont. Ödeme kapalıysa eski 3 adım. Yeni metinler EN/RU/DE.
+- `Asistan::system()` kural 4: ödeme açıksa kişiye iki yol söylenir; kartla ödemek isteyene randevu bağlantısı verilir (devir yok), havale isteyene IBAN için ekip döner (devir: kayıt). IBAN yine yazılmaz.
+- Kural 13: "yazılım stüdyosu" → "yazılım firması" (Alfalen metinlerinde "stüdyo" kullanılmaz).
+
+**Değişen dosyalar:** app/views/pages.php, app/lib/asistan.php, app/locales/en|ru|de.json, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; yerelde /bilgi ve /en/bilgi açılıyor (yerelde ödeme kapalı olduğu için eski adımlar görünüyor), canlıda kartla ödeme adımı kontrol edildi.
+
+---
+
 ## Aşama 34 – Profil simgesi ve menüsü, kullanıcı adıyla giriş, tanıtım hesabı (23.12.2026)
 **İstek:** Cem: Aynur Hanım'a örnek göstermek için kullanıcı adı "aynur", şifresi "aynur" olan bir hesap; üye çıkışını bulmak zor — bilgisayarda sağ üstte profil simgesi, altında menü (çıkış vb.), telefonda menü düğmesinin yanında.
 

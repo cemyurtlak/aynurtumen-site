@@ -740,5 +740,9 @@
  "Yönetici önizlemesi: üyelerin göreceği sayfa.": "Admin-Vorschau: So sehen Mitglieder die Seite.",
  "İçerikler kişisel kullanım içindir; indirilemez, kaydedilemez ve paylaşılamaz. Kitap sayfalarında adınız ve e-posta adresiniz silik olarak görünür.": "Die Inhalte sind nur für den persönlichen Gebrauch; sie können nicht heruntergeladen, gespeichert oder geteilt werden. Ihr Name und Ihre E-Mail-Adresse erscheinen blass auf den Buchseiten.",
  "Üye alanı": "Mitgliederbereich",
- "E-posta ya da kullanıcı adı": "E-Mail oder Benutzername"
+ "E-posta ya da kullanıcı adı": "E-Mail oder Benutzername",
+ "Online kayıt ve kartla ödeme.": "Online-Buchung und Kartenzahlung.",
+ "Randevu sayfasından çalışmayı, görüşme şeklini ve gün-saati seçin; açılan güvenli ödeme sayfasında kartla ödeyin. Ödemeniz bize otomatik ulaşır, onay WhatsApp’tan gelir.": "Wählen Sie auf der Buchungsseite das Angebot, die Form sowie Datum und Uhrzeit und zahlen Sie auf der sich öffnenden sicheren Zahlungsseite mit Karte. Ihre Zahlung erreicht uns automatisch, die Bestätigung kommt per WhatsApp.",
+ "Ya da WhatsApp’tan yazın.": "Oder schreiben Sie uns auf WhatsApp.",
+ "Hangi çalışmaya katılmak istediğinizi belirtin; havale ile ödemek isterseniz IBAN bilgisi size WhatsApp’tan iletilir, dekontu aynı hatta gönderdiğinizde kaydınız kesinleşir.": "Teilen Sie uns mit, an welchem Angebot Sie teilnehmen möchten; bei Überweisung erhalten Sie die IBAN per WhatsApp, und Ihre Buchung ist bestätigt, sobald Sie den Beleg an dieselbe Nummer senden."
 }
