@@ -1,0 +1,127 @@
+{
+  "_aciklama": "Instagram yorum → DM kuralları (@aynurtumen, Aşama 36). Yorumda 'kelimeler'den biri ayrı kelime olarak geçerse kişiye 'dm' Instagram özel yanıtıyla gider (yorum başına 1, 7 gün içinde) ve yorumun altına 'yorum_cevaplari'ndan biri yazılır. Büyük/küçük ve İ/I farkı önemsiz. 'bitis' tarihinden sonra kural kapanır; 'kapali': true kuralı durdurur; 'medya': [gönderi kimlikleri] kuralı o gönderilerle sınırlar. Metinler Cem ve Aynur Hanım'ın 25.12.2026 onayıyla ('siz' hitabı).",
+  "kurallar": [
+    {
+      "ad": "RANDEVU",
+      "kelimeler": [
+        "RANDEVU",
+        "SEANS"
+      ],
+      "dm": "Merhaba, yazdığınız için teşekkür ederim. Bireysel çalışmalar online ya da Antalya ve İstanbul'da yüz yüze yapılıyor. Aşağıdaki sayfadan çalışmayı ve size uygun saati seçebilir, kartla online ödeyebilirsiniz; onay için ekibimiz WhatsApp'tan dönecek. 🤍\nhttps://www.aynurtumen.com.tr/randevu",
+      "yorum_cevaplari": [
+        "Mesaj kutunuza gönderdim 🤍",
+        "Bilgiyi DM'den ilettim, isteklere de bakar mısınız?",
+        "Gönderdim. Sevgiyle."
+      ]
+    },
+    {
+      "ad": "TAKVİM",
+      "kelimeler": [
+        "TAKVIM",
+        "TAKVİM",
+        "ETKINLIK",
+        "ETKİNLİK"
+      ],
+      "dm": "Merhaba, yaklaşan çalışmaların hepsi aşağıdaki sayfada. Tarihleri oradan görebilir, \"Kayıt ol\" ile yerinizi ayırtabilirsiniz. Sorunuz olursa buraya yazmanız yeterli.\nhttps://www.aynurtumen.com.tr/etkinlikler",
+      "yorum_cevaplari": [
+        "Takvimi DM'den gönderdim 🤍",
+        "Tarihler mesaj kutunuzda.",
+        "Gönderdim, isteklere bakar mısınız?"
+      ]
+    },
+    {
+      "ad": "NİYET",
+      "kelimeler": [
+        "NIYET",
+        "NİYET"
+      ],
+      "dm": "Merhaba, 31 Aralık Perşembe saat 21.00'de online ve canlı olarak buluşuyoruz; yeni yıl niyetlerimizi birlikte yazacağız, bir saat sürecek. Kayıt için aşağıdaki sayfadaki \"Kayıt ol\"u kullanabilirsiniz; bilgiler WhatsApp'tan gelecek. 🙏\nhttps://www.aynurtumen.com.tr/etkinlikler",
+      "yorum_cevaplari": [
+        "Kayıt bilgisini gönderdim 🙏",
+        "Mesaj kutunuza bakar mısınız?",
+        "Gönderdim, orada buluşalım."
+      ],
+      "bitis": "2027-01-01T00:00:00+03:00"
+    },
+    {
+      "ad": "KAMP",
+      "kelimeler": [
+        "KAMP"
+      ],
+      "dm": "Merhaba, Çıralı'daki üç günlük \"Anadolu kadim şifa ritüelleri kampı\" 1 Mayıs 2027 Cumartesi saat 10.00'da başlıyor. Ayrıntılar ve kayıt aşağıdaki sayfada; konaklama seçeneklerini kayıttan sonra WhatsApp'tan iletiyoruz.\nhttps://www.aynurtumen.com.tr/etkinlikler",
+      "yorum_cevaplari": [
+        "Kamp bilgisini DM'den gönderdim 🤍",
+        "Ayrıntılar mesaj kutunuzda.",
+        "Gönderdim, isteklere de bakar mısınız?"
+      ]
+    },
+    {
+      "ad": "KİTAP",
+      "kelimeler": [
+        "KITAP",
+        "KİTAP"
+      ],
+      "dm": "Merhaba, kitaplarımın hepsi ve nereden alınabilecekleri aşağıdaki sayfada. Son kitabım \"Görünmeyen Bağlar: Bu His Benim Değil\". Okurken aklınıza takılan olursa yazın. 🤍\nhttps://www.aynurtumen.com.tr/kitap",
+      "yorum_cevaplari": [
+        "Kitap bağlantısını gönderdim 🤍",
+        "Mesaj kutunuza bakar mısınız?",
+        "Gönderdim, iyi okumalar."
+      ]
+    },
+    {
+      "ad": "DİZİM",
+      "kelimeler": [
+        "DIZIM",
+        "DİZİM"
+      ],
+      "dm": "Merhaba, aile diziminin ne olduğunu ve nasıl çalıştığını aşağıdaki sayfada anlattım. Önce onu okumanızı isterim. Sonra bir çalışmaya katılmak isterseniz buradan yazabilirsiniz.\nhttps://www.aynurtumen.com.tr/aile-dizimi",
+      "yorum_cevaplari": [
+        "Yazıyı DM'den gönderdim 🤍",
+        "Bağlantı mesaj kutunuzda.",
+        "Gönderdim, isteklere bakar mısınız?"
+      ]
+    },
+    {
+      "ad": "CÜMLE",
+      "kelimeler": [
+        "CUMLE",
+        "CÜMLE"
+      ],
+      "dm": "Merhaba, videodaki cümle şu: \"{cumle}\". Bir kâğıda yazın, birkaç gün gözünüzün önünde dursun. Bu konudaki yazılarım da aşağıda.\nhttps://www.aynurtumen.com.tr/yazilar",
+      "yorum_cevaplari": [
+        "Cümleyi DM'den gönderdim 🤍",
+        "Mesaj kutunuzda.",
+        "Gönderdim. Sevgiyle."
+      ],
+      "kapali": true,
+      "not": "Video paylaşılınca: dm içindeki {cumle} yerine cümle yazılır, 'medya' alanına gönderi kimliği eklenir, kapali kaldırılır."
+    },
+    {
+      "ad": "EĞİTİM",
+      "kelimeler": [
+        "EGITIM",
+        "EĞİTİM",
+        "AKADEMI",
+        "AKADEMİ"
+      ],
+      "dm": "Merhaba, S. Aynur Tümen Akademi'de kademeli ve sertifikalı konstelasyon eğitimi, online bilinçaltı eğitimleri ve kişisel dönüşüm programları var. Programlar aşağıdaki sayfada; ön kayıt ve bilgi WhatsApp'tan: 0530 730 77 61.\nhttps://www.aynurtumen.com.tr/hizmetler#akademi",
+      "yorum_cevaplari": [
+        "Eğitim bilgisini gönderdim 🤍",
+        "Ayrıntılar DM'de.",
+        "Gönderdim, isteklere de bakar mısınız?"
+      ]
+    },
+    {
+      "ad": "VİDEO",
+      "kelimeler": [
+        "VIDEO",
+        "VİDEO"
+      ],
+      "dm": "Merhaba, videoların tamamı aşağıdaki sayfada, konulara göre. İzlerken aklınıza takılan olursa buraya yazabilirsiniz. 🤍\nhttps://www.aynurtumen.com.tr/videolar",
+      "yorum_cevaplari": [
+        "Videoları DM'den gönderdim 🤍",
+        "Mesaj kutunuza bakar mısınız?"
+      ]
+    }
+  ]
+}

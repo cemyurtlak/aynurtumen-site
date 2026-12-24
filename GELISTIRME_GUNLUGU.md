@@ -4,6 +4,22 @@
 
 ---
 
+## Aşama 36 – Instagram yorum → DM ve DM asistanı (@aynurtumen) (25.12.2026)
+**İstek:** Cem: alfalen.com'daki Instagram otomasyonu Aynur Hanım'ın hesabına da kurulsun (yorumlara otomatik DM, DM'lere otomatik cevap); sitedeki asistandan yararlanılsın. Kurallar Aynur Hanım'ı tanıyan sohbette hazırlandı, Cem düzeltti; Aynur Hanım hepsini onayladı. DM'lerde "siz"; bildirimler Cem, Meryem Hanım ve Aynur Hanım'a; basın/iş birliği de aynı kişilere; ekip her zaman cevap verebiliyor (mesai saati yok); seansları Aynur Hanım kendisi yapıyor; yabancı dilde de seans yapılabiliyor. Asistan "siteyi kim yaptı" sorusunda Alfalen'i ayrıntılı anlatsın.
+
+**Yapılanlar:**
+- `app/lib/igoto.php` (yeni, `IgOto`; ana sayfa akışındaki `Instagram` sınıfından ayrı): yorum → DM (Instagram özel yanıtı, yorum başına 1, 7 gün içinde, + kısa yorum cevabı) ve DM asistanı. DM'lere `Asistan::claude` (sitenin BİLGİ'si ve kuralları) + `IgOto::durum()` Instagram kuralları (siz hitabı, yasak kelimeler, acil 112/183 metni, yas mesajı, devir durumları, kartla ödeme/havale) cevap verir. Konuşmanın ilk cevabında (ve 7 günlük aradan sonra) "Aynur Tümen'in dijital asistanıyım" tanıtımı. Ekip DM'ye elle yazarsa 12 saat susar; yalnız son 24 saatteki mesajlar. Devir/acil → `Asistan::team` (bildirim numaralarının hepsine). Yorumlara yapay zekâ ile herkese açık cevap YOK.
+- `app/ig-kurallar.json` (yeni): RANDEVU, TAKVİM, NİYET (31.12.2026'da biter, `bitis`), KAMP, KİTAP, DİZİM, CÜMLE (kapalı; video başına kurulacak), EĞİTİM, VİDEO.
+- `/admin/instagram` (panel sekmesi): durum, kurallar, son işlemler, "Şimdi tara". `GET /api/ig-tara?k=IG_TARAMA_ANAHTARI`. `IgOto::tick()` ziyaretlerde 2 dk'da bir; `cron.php` de tarar.
+- `Asistan::system()` kural 13: siteyi kimin yaptığı sorulunca Alfalen'i ayrıntılı anlatır (bu sitedeki özellikler örnek, alfalen.com/ornek-siteler, /fiyatlar, WhatsApp 0553 453 43 21; rakam söylemez).
+- Ayarlar (yalnız sunucudaki ayarlar.env): IG_TOKEN, IG_USER_ID, IG_KULLANICI_ADI=aynurtumen, IG_TARAMA_ANAHTARI; kapatmak için IG_DM_ASISTAN=0.
+
+**Değişen dosyalar:** app/lib/igoto.php (yeni), app/ig-kurallar.json (yeni), app/lib/asistan.php, app/bootstrap.php, app/router.php, app/views/admin.php, app/cron.php, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** PHP sözdizimi temiz; yerelde ana sayfa 200, /admin/instagram girişe yönlendiriyor, /api/ig-tara anahtarsız 403; anahtar kelime eşleşmeleri (KİTAP/kıtap, NİYET, RANDEVU) denendi. Canlı bağlantı @aynurtumen Meta uygulamasına bağlanınca (test kullanıcısı daveti + token) yapılacak.
+
+---
+
 ## Aşama 35 – Bilgi sayfası ve asistan kartla ödemeyi de anlatıyor (25.12.2026)
 **İstek:** Cem: Siteye Shopier bağlandı, tüm ödemeler kartla da yapılabiliyor; asistan ve bilgiler hâlâ yalnız IBAN'ı anlatıyordu (Instagram DM asistanı hazırlığında fark edildi).
 

@@ -3,7 +3,7 @@
 function admin_when($iso): string { return $iso ? intl_fmt(strtotime((string)$iso), 'tr-TR', 'dMMMMHHmm') : '—'; }
 
 function admin_shell(string $body, ?string $tab = null): string {
-  $tabs = [['randevular', 'Randevular'], ['odemeler', 'Ödemeler'], ['uyeler', 'Üyeler'], ['kitaplar', 'Kitaplar'], ['etkinlikler', 'Etkinlikler'], ['hizmetler', 'Hizmetler ve ücretler'], ['mesajlar', 'Mesajlar'], ['sohbetler', 'Sohbetler']];
+  $tabs = [['randevular', 'Randevular'], ['odemeler', 'Ödemeler'], ['uyeler', 'Üyeler'], ['kitaplar', 'Kitaplar'], ['etkinlikler', 'Etkinlikler'], ['hizmetler', 'Hizmetler ve ücretler'], ['mesajlar', 'Mesajlar'], ['sohbetler', 'Sohbetler'], ['instagram', 'Instagram']];
   $tabs[] = ['/musaitlik', 'Müsaitlik takvimi'];
   $nav = $tab ? join_map($tabs, fn($x) => '<a href="' . ($x[0][0] === '/' ? $x[0] : '/admin/' . $x[0]) . '"' . ($x[0] === $tab ? ' aria-current="page"' : '') . '>' . $x[1] . '</a>') : '';
   return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Yönetim paneli · Aynur Tümen</title><link rel="stylesheet" href="/css/site.css?v=' . asset_version() . '"></head>
@@ -273,4 +273,19 @@ function page_musaitlik(): string {
     <section data-panel="hafta" hidden><p class="muted">Takvimde özel ayar yapmadığınız günler bu düzene göre açılır.</p><div data-hafta></div></section>
   </main>
   <script src="/js/musaitlik.js?v=' . asset_version() . '"></script></body></html>';
+}
+
+/* ---------- Instagram otomasyonu (/admin/instagram, Aşama 36) ---------- */
+function admin_instagram(): string {
+  $d = IgOto::durumBilgi();
+  $sonuc = $_SESSION['ig_sonuc'] ?? null; unset($_SESSION['ig_sonuc']);
+  $t = fn($x) => $x ? date('d.m.Y H:i', $x) : '—';
+  $h = '<h1>Instagram otomasyonu</h1><ul><li>Bağlantı: ' . ($d['on'] ? 'açık (@' . esc(env('IG_KULLANICI_ADI') ?: 'aynurtumen') . ')' : 'ayarlı değil (ayarlar.env: IG_TOKEN, IG_USER_ID)') . '</li><li>DM asistanı: ' . ($d['dm'] ? 'açık' : 'kapalı') . '</li><li>Son tarama: ' . $t($d['son_tarama']) . '</li>'
+    . ($d['token_bitis'] ? '<li>Token geçerlilik sonu: ' . $t($d['token_bitis']) . ' (30 günde bir kendiliğinden yenilenir)</li>' : '') . ($d['son_hata'] !== '' ? '<li style="color:#b00">Son hata: ' . esc($d['son_hata']) . '</li>' : '') . '</ul>';
+  if ($sonuc) $h .= '<p style="padding:.5rem .7rem;border-radius:8px;background:#eef6ee">Tarama: ' . esc(json_encode($sonuc, JSON_UNESCAPED_UNICODE)) . '</p>';
+  $h .= '<form method="post" action="/admin/instagram/tara"><button class="btn" type="submit">Şimdi tara</button></form><h2>Kurallar (app/ig-kurallar.json)</h2><ul>';
+  foreach (IgOto::kurallar() as $r) $h .= '<li><b>' . esc($r['ad'] ?? '') . '</b> · ' . esc(implode(', ', (array)($r['kelimeler'] ?? []))) . (!empty($r['bitis']) ? ' · bitiş ' . esc(substr((string)$r['bitis'], 0, 10)) : '') . '<br><small style="white-space:pre-line;color:#555">' . esc((string)$r['dm']) . '</small></li>';
+  $h .= '</ul><h2>Son işlemler</h2><ul>';
+  foreach (array_slice($d['kayit'], 0, 100) as $e) $h .= '<li>' . esc($t((int)$e['at'])) . ' · ' . (($e['ok'] ?? false) ? '✅' : '⚠️') . ' ' . (!empty($e['kullanici']) ? '<a href="https://instagram.com/' . esc($e['kullanici']) . '" target="_blank" rel="noopener">@' . esc($e['kullanici']) . '</a> · ' : '') . esc($e['kural'] ?? $e['tur'] ?? '') . ' · ' . esc($e['not'] ?? '') . (!empty($e['yorum']) ? '<br><small>“' . esc($e['yorum']) . '”</small>' : '') . '</li>';
+  return admin_shell($h . '</ul>', 'instagram');
 }

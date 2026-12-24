@@ -52,6 +52,7 @@ Calendar::tick();
 Translate::tick();
 YaziCeviri::tick();
 Asistan::tick();
+IgOto::tick(); // Instagram yorum → DM ve DM asistanı (en çok 2 dakikada bir, arka planda)
 later([Uye::class, 'tick']); // üyelik yenileme ve hatırlatma (saatte bir)
 
 // Yönetim paneli oturumu
@@ -503,6 +504,15 @@ Henüz ödeme yapmadı."));
     later([Translate::class, 'syncNow']);
     redirect('/admin/hizmetler', 303); break;
   case $route === 'GET /admin/sohbetler': if (need_admin()) html(admin_sohbetler($_GET)); break;
+  /* ---------- Instagram otomasyonu (@aynurtumen, Aşama 36) ---------- */
+  case $route === 'GET /admin/instagram': if (need_admin()) html(admin_instagram()); break;
+  case $route === 'POST /admin/instagram/tara':
+    if (!need_admin()) break;
+    $_SESSION['ig_sonuc'] = ['yorum' => IgOto::tara(), 'dm' => IgOto::dmTara()]; redirect('/admin/instagram', 303); break;
+  case $route === 'GET /api/ig-tara':
+    $k = env('IG_TARAMA_ANAHTARI');
+    if (strlen($k) < 16 || !hash_equals($k, (string)($_GET['k'] ?? ''))) { http_response_code(403); echo 'yetki yok'; break; }
+    json_out(['yorum' => IgOto::tara(), 'dm' => IgOto::dmTara()]); break;
   case $method === 'GET' && (bool)preg_match('#^/admin/sohbetler/([wk]_[a-f0-9]{16,40})$#', $path, $m):
     if (!need_admin()) break;
     $h = admin_sohbet($m[1]); $h === null ? html(admin_shell('<p>Sohbet bulunamadı.</p>', 'sohbetler'), 404) : html($h); break;
