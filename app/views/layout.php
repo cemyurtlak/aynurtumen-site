@@ -168,7 +168,7 @@ $body
       <li><a href="/uyelik">Aylık üyelik</a></li>
       <li><a href="/uye/giris">Üye girişi</a></li>' : '')}</ul></div>
     <div><h3>Takip edin</h3><ul class="social">
-      {$_($socialLi('instagram', 'Instagram · 212 bin'))}
+      {$_($socialLi('instagram', str_replace('{n}', (string)IgOto::takipciBin(), (string)t('Instagram · {n} bin'))))}
       {$_($socialLi('youtube', 'YouTube'))}
       {$_($socialLi('akademi', 'Instagram · Akademi'))}
       {$_($socialLi('tiktok', 'TikTok'))}

@@ -227,7 +227,7 @@ function page_home(array $videos, array $ig, array $posts): string {
   $services = array_values(array_filter(Store::read('services', []), fn($x) => !empty($x['bookable']) && $x['id'] !== 'on-gorusme'));
   $shortsBy = fn($id) => array_slice(array_values(array_filter($videos['shorts'], fn($x) => ($x['topic'] ?? '') === $id)), 0, 3);
   $media = ['Bugün · Saba Tümer', 'KRT TV · Gerçeği Duymaya Hazır Mısınız?', 'Migros TV', 'Uçankuş TV', 'Bunu Konuşmamız Lazım', '“Yılın Yaşam Koçu”', 'Gazete ve dergi röportajları'];
-  $sp = sp();
+  $sp = sp(); $igBin = IgOto::takipciBin();
 
   $arch = $portrait ? '<div class="arch"><img src="' . $portrait . '" alt="Aynur Tümen" width="520" height="680" fetchpriority="high"></div>' : '';
   $hero = '';
@@ -262,7 +262,7 @@ function page_home(array $videos, array $ig, array $posts): string {
   $popular = join_map(array_slice($videos['popular'], 0, 3), fn($v) => yt($v));
   $igSec = $ig ? "\n  <section class=\"ig-sec\">
     <div class=\"wrap\">
-      <div class=\"section-head section-head-row reveal\"><div><h2>Instagram'da</h2><p class=\"lead\">@aynurtumen · 212 bin kişilik topluluk</p></div><a class=\"btn btn-line btn-sm\" href=\"" . esc($s['social']['instagram']) . "\" target=\"_blank\" rel=\"noopener\">Takip et</a></div>
+      <div class=\"section-head section-head-row reveal\"><div><h2>Instagram'da</h2><p class=\"lead\">" . esc(str_replace('{n}', (string)IgOto::takipciBin(), (string)t('@aynurtumen · {n} bin kişilik topluluk'))) . "</p></div><a class=\"btn btn-line btn-sm\" href=\"" . esc($s['social']['instagram']) . "\" target=\"_blank\" rel=\"noopener\">Takip et</a></div>
       <div class=\"ig-grid\">" . join_map(array_slice($ig, 0, 3), fn($u) => igEmbed($u)) . "</div>
     </div>
   </section>" : '';
@@ -287,7 +287,7 @@ function page_home(array $videos, array $ig, array $posts): string {
           <a class="btn btn-yt" href="{$_(esc($s['social']['youtube']))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.8 15.1V8.9l5.4 3.1-5.4 3.1Z"/></svg> YouTube</a>
         </div>
         <ul class="hero-proof load-in" style="--d:480ms">
-          <li><b><span data-count="212">212</span>{$sp}bin</b><span>Instagram'da takip eden</span></li>
+          <li><b><span data-count="{$igBin}">{$igBin}</span>{$sp}bin</b><span>Instagram'da takip eden</span></li>
           <li><b>2004</b><span>yılından beri</span></li>
           <li><b><span data-count="40">40</span>{$sp}bin+ saat</b><span>bireysel ve kurumsal çalışma</span></li>
         </ul>
@@ -673,7 +673,7 @@ function page_hakkinda(array $v): string {
   $portrait = image('portre');
   $press = gallery('basin');
   $tv = [['Bugün', 'Saba Tümer ile, aşk köşesi'], ['Gerçeği Duymaya Hazır Mısınız?', 'KRT TV, Bihin Edige ile · 2018–2019'], ['Migros TV', 'Konuk uzman'], ['Uçankuş TV', 'İlişkiler ve sadakat'], ['Bunu Konuşmamız Lazım', 'Konuk yaşam koçu'], ['Yılın Yaşam Koçu', 'Yılın en iyileri oylaması']];
-  $sp = sp();
+  $sp = sp(); $igBin = IgOto::takipciBin();
   $visual = $portrait ? '<div class="arch arch-sm load-in" style="--d:150ms"><img src="' . $portrait . '" alt="Aynur Tümen"></div>' : '<div class="video-hero load-in" style="--d:150ms">' . yt(['id' => '72kTtzLVJqE', 'title' => 'Neden aile dizimi yaptırmalısın?']) . '</div>';
   $tvHtml = join_map($tv, fn($x, $i) => '<div class="tv reveal" style="--d:' . ($i * 60) . 'ms"><b>' . $x[0] . '</b><span>' . $x[1] . '</span></div>');
   $pressSec = $press ? '<section><div class="wrap"><div class="section-head reveal"><h2>Basında</h2></div><div class="press-grid">' . join_map($press, fn($src) => '<a class="press reveal" href="' . $src . '" data-lightbox><img loading="lazy" src="' . $src . '" alt="Basında çıkan haber"></a>') . '</div></div></section>' : '';
@@ -699,7 +699,7 @@ function page_hakkinda(array $v): string {
     <aside class="stats reveal">
       <div><b data-count="2004">2004</b><span>yılından beri</span></div>
       <div><b><span data-count="40">40</span>{$sp}bin+</b><span>saat çalışma</span></div>
-      <div><b><span data-count="212">212</span>{$sp}bin</b><span>Instagram topluluğu</span></div>
+      <div><b><span data-count="{$igBin}">{$igBin}</span>{$sp}bin</b><span>Instagram topluluğu</span></div>
       <div><b><span data-count="1740">1740</span>+</b><span>YouTube videosu</span></div>
     </aside>
   </div></section>

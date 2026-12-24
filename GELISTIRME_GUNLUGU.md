@@ -4,6 +4,19 @@
 
 ---
 
+## Aşama 37 – Instagram takipçi sayısı kendiliğinden güncelleniyor (25.12.2026)
+**İstek:** Cem: Aynur Hanım'ın takipçisi 213 bin oldu, sitede hâlâ 212 bin yazıyor; otomatik güncellensin.
+
+**Yapılanlar:**
+- `IgOto::takipciBin()` / `takipciYenile()`: takipçi sayısı 6 saatte bir arka planda Instagram API'sinden (`followers_count`; önce IG_TOKEN, yoksa IG_ACCESS_TOKEN) okunur, `app/data/ig-takipci.json`'da saklanır, bin olarak aşağı yuvarlanır. Okunamazsa settings.json `instagramTakipciBin`, o da yoksa 213.
+- Sabit "212 bin" yazan 4 yer (alt bilgi "Instagram · N bin", ana sayfa Instagram bölümü, ana sayfa ve Hakkında sayaçları) artık bu değeri kullanıyor. Çeviri anahtarları `{n}` yer tutuculu: "Instagram · {n} bin", "@aynurtumen · {n} bin kişilik topluluk" (EN/RU/DE).
+
+**Değişen dosyalar:** app/lib/igoto.php, app/views/layout.php, app/views/pages.php, app/locales/en|ru|de.json, CLAUDE.md, GELISTIRME_GUNLUGU.md
+
+**Test durumu:** Yerelde TR/EN/RU/DE ana sayfa ve Hakkında'da 213 bin / 213K / 213 тыс. / 213 Tsd. görünüyor; PHP sözdizimi temiz. Gerçek sayı, @aynurtumen bağlanınca (IG_TOKEN) kendiliğinden gelecek.
+
+---
+
 ## Aşama 36 – Instagram yorum → DM ve DM asistanı (@aynurtumen) (25.12.2026)
 **İstek:** Cem: alfalen.com'daki Instagram otomasyonu Aynur Hanım'ın hesabına da kurulsun (yorumlara otomatik DM, DM'lere otomatik cevap); sitedeki asistandan yararlanılsın. Kurallar Aynur Hanım'ı tanıyan sohbette hazırlandı, Cem düzeltti; Aynur Hanım hepsini onayladı. DM'lerde "siz"; bildirimler Cem, Meryem Hanım ve Aynur Hanım'a; basın/iş birliği de aynı kişilere; ekip her zaman cevap verebiliyor (mesai saati yok); seansları Aynur Hanım kendisi yapıyor; yabancı dilde de seans yapılabiliyor. Asistan "siteyi kim yaptı" sorusunda Alfalen'i ayrıntılı anlatsın.
 

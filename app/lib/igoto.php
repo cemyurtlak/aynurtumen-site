@@ -224,6 +224,27 @@ INSTAGRAM KURALLARI (yukarıdaki kurallarla birlikte uygula; çelişirse bunlar 
 TXT;
   }
 
+  // Instagram takipçi sayısı (bin olarak, aşağı yuvarlanmış) — sitede "213 bin" yazan yerler buradan (Aşama 37).
+  // 6 saatte bir arka planda Instagram'dan yenilenir: önce IG_TOKEN (otomasyon), yoksa IG_ACCESS_TOKEN (gönderi akışı).
+  // Hiç okunamazsa settings.json "instagramTakipciBin" ya da TAKIPCI_VARSAYILAN kullanılır.
+  const TAKIPCI_VARSAYILAN = 213;
+  static function takipciBin(): int {
+    $c = Store::read('ig-takipci', []);
+    if ((int)($c['at'] ?? 0) < time() - 6 * 3600 && empty($GLOBALS['__ig_takipci'])) { $GLOBALS['__ig_takipci'] = 1; later([self::class, 'takipciYenile']); }
+    $n = (int)($c['n'] ?? 0);
+    if ($n >= 1000) return intdiv($n, 1000);
+    return (int)((settings()['instagramTakipciBin'] ?? 0) ?: self::TAKIPCI_VARSAYILAN);
+  }
+  static function takipciYenile(): void {
+    $c = Store::read('ig-takipci', []); $n = 0;
+    if (self::on()) { $r = self::api('GET', env('IG_USER_ID'), ['fields' => 'followers_count']); $n = (int)($r['data']['followers_count'] ?? 0); }
+    if ($n < 1000 && env('IG_ACCESS_TOKEN') !== '') {
+      [$code, $body] = http_get('https://graph.instagram.com/me?fields=followers_count&access_token=' . rawurlencode(env('IG_ACCESS_TOKEN')), 8);
+      $n = (int)((json_decode((string)$body, true) ?: [])['followers_count'] ?? 0);
+    }
+    Store::write('ig-takipci', $n >= 1000 ? ['n' => $n, 'at' => time()] : ['n' => (int)($c['n'] ?? 0), 'at' => time(), 'hata' => 'okunamadı']);
+  }
+
   static function kaydet(array $e): void { $e = ['at' => time()] + $e; Store::update('ig-kayit', [], function ($l) use ($e) { $l[] = $e; return array_slice($l, -400); }); }
   static function uyar(string $baslik, string $detay): void { if (WhatsApp::on()) Asistan::team($baslik, 'Instagram @aynurtumen', $detay); }
   static function durumBilgi(): array {
