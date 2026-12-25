@@ -283,9 +283,62 @@ function admin_instagram(): string {
   $h = '<h1>Instagram otomasyonu</h1><ul><li>Bağlantı: ' . ($d['on'] ? 'açık (@' . esc(env('IG_KULLANICI_ADI') ?: 'aynurtumen') . ')' : 'ayarlı değil (ayarlar.env: IG_TOKEN, IG_USER_ID)') . '</li><li>DM asistanı: ' . ($d['dm'] ? 'açık' : 'kapalı') . '</li><li>Son tarama: ' . $t($d['son_tarama']) . '</li>'
     . ($d['token_bitis'] ? '<li>Token geçerlilik sonu: ' . $t($d['token_bitis']) . ' (30 günde bir kendiliğinden yenilenir)</li>' : '') . ($d['son_hata'] !== '' ? '<li style="color:#b00">Son hata: ' . esc($d['son_hata']) . '</li>' : '') . '</ul>';
   if ($sonuc) $h .= '<p style="padding:.5rem .7rem;border-radius:8px;background:#eef6ee">Tarama: ' . esc(json_encode($sonuc, JSON_UNESCAPED_UNICODE)) . '</p>';
-  $h .= '<form method="post" action="/admin/instagram/tara"><button class="btn" type="submit">Şimdi tara</button></form><h2>Kurallar (app/ig-kurallar.json)</h2><ul>';
+  $h .= '<form method="post" action="/admin/instagram/tara"><button class="btn" type="submit">Şimdi tara</button></form>' . admin_ig_takvim() . '<h2>Kurallar (app/ig-kurallar.json)</h2><ul>';
   foreach (IgOto::kurallar() as $r) $h .= '<li><b>' . esc($r['ad'] ?? '') . '</b> · ' . esc(implode(', ', (array)($r['kelimeler'] ?? []))) . (!empty($r['bitis']) ? ' · bitiş ' . esc(substr((string)$r['bitis'], 0, 10)) : '') . '<br><small style="white-space:pre-line;color:#555">' . esc((string)$r['dm']) . '</small></li>';
   $h .= '</ul><h2>Son işlemler</h2><ul>';
   foreach (array_slice($d['kayit'], 0, 100) as $e) $h .= '<li>' . esc($t((int)$e['at'])) . ' · ' . (($e['ok'] ?? false) ? '✅' : '⚠️') . ' ' . (!empty($e['kullanici']) ? '<a href="https://instagram.com/' . esc($e['kullanici']) . '" target="_blank" rel="noopener">@' . esc($e['kullanici']) . '</a> · ' : '') . esc($e['kural'] ?? $e['tur'] ?? '') . ' · ' . esc($e['not'] ?? '') . (!empty($e['yorum']) ? '<br><small>“' . esc($e['yorum']) . '”</small>' : '') . '</li>';
   return admin_shell($h . '</ul>', 'instagram');
+}
+
+
+// Aşama 38: Instagram paylaşım takvimi — video/fotoğraf yükle, açıklama ve zaman yaz; zamanı gelince otomatik paylaşılır
+function admin_ig_takvim(): string {
+  $not = $_SESSION['ig_yayin_not'] ?? null; unset($_SESSION['ig_yayin_not']);
+  $durumAd = ['bekliyor' => '🕓 Bekliyor', 'konteyner' => '⏳ Instagram işliyor', 'yayinda' => '✅ Paylaşıldı', 'hata' => '⚠️ Paylaşılamadı', 'gecikti' => '⏰ Zamanı geçti'];
+  $tur = ''; foreach (IgYayin::TURLER as $k => $v) $tur .= '<option value="' . $k . '">' . esc($v) . '</option>';
+  $h = '<h2 id="takvim">Paylaşım takvimi</h2>'
+    . (IgYayin::on() ? '' : '<p style="color:#b00">Instagram hesabı bağlanınca paylaşım başlar. Şimdiden yükleyip takvime ekleyebilirsiniz.</p>')
+    . ($not ? '<p style="padding:.5rem .7rem;border-radius:8px;background:' . (str_starts_with($not, '✅') ? '#eef6ee' : '#fdecec') . '">' . esc($not) . '</p>' : '')
+    . '<p>Videoyu ya da fotoğrafları telefondan seçin, açıklamayı yazın, paylaşım zamanını seçin. Zamanı gelince sistem Instagram’da paylaşır ve size WhatsApp’tan haber verir.</p>'
+    . '<form class="form ig-yukle" data-ig-yukle method="post" action="/admin/instagram/ekle" enctype="multipart/form-data" style="max-width:640px">'
+    . '<label>Ne paylaşılacak?<select name="tur" required>' . $tur . '</select></label>'
+    . '<label>Video ya da fotoğraf(lar)<input type="file" data-dosya accept="video/mp4,video/quicktime,image/jpeg" multiple required></label>'
+    . '<label data-kapak-kutu>Kapak fotoğrafı (isteğe bağlı, yalnız Reels, JPG)<input type="file" name="kapak" accept="image/jpeg"></label>'
+    . '<label>Açıklama<textarea name="aciklama" rows="6" maxlength="2200" placeholder="Gönderinin açıklaması, etiketler (#) dahil"></textarea></label>'
+    . '<label>Paylaşım zamanı<input type="datetime-local" name="zaman" required value="' . esc(IgYayin::onerilenZaman()) . '"></label>'
+    . '<p data-feed-kutu><label style="display:inline"><input type="checkbox" name="sadece_reels" value="1" style="width:auto;display:inline;margin-right:.4rem">Yalnız Reels sekmesinde görünsün (profil ızgarasına düşmesin)</label></p>'
+    . '<input type="hidden" name="dosyalar" value="">'
+    . '<button class="btn btn-violet" type="submit">Yükle ve takvime ekle</button><p data-ilerleme aria-live="polite" style="font-weight:600"></p></form>'
+    . '<p style="font-size:.9em;color:#555">Hikâyede açıklama görünmez. Video en fazla ' . IgYayin::MAKS_MB . ' MB; Reels için dikey (9:16), 3 sn – 15 dk. Fotoğraflar JPG olmalı (Instagram PNG kabul etmez).</p>';
+  $l = IgYayin::plan();
+  if (!$l) return $h . '<p>Takvimde gönderi yok.</p>' . admin_ig_js();
+  $h .= '<ul style="list-style:none;padding:0">';
+  foreach (array_reverse($l) as $g) {
+    $id = esc($g['id']); $zt = date('Y-m-d\TH:i', strtotime((string)$g['zaman']));
+    $on = '';
+    foreach ((array)$g['medya'] as $f) if (empty($g['temiz'])) $on .= preg_match('/\.(mp4|mov)$/i', $f) ? '<video src="' . esc(IgYayin::yol($g, $f)) . '" preload="metadata" muted style="height:120px;border-radius:8px;margin-right:6px"></video>' : '<img src="' . esc(IgYayin::yol($g, $f)) . '" alt="" loading="lazy" style="height:120px;border-radius:8px;margin-right:6px">';
+    $degis = in_array($g['durum'], ['bekliyor', 'hata', 'gecikti'], true);
+    $h .= '<li style="border:1px solid #ddd;border-radius:12px;padding:1rem;margin:0 0 1rem"><b>' . esc(date('d.m.Y H:i', strtotime((string)$g['zaman']))) . ' · ' . esc(IgYayin::TURLER[$g['tur']] ?? $g['tur']) . '</b> · ' . ($durumAd[$g['durum']] ?? esc($g['durum']))
+      . (!empty($g['link']) ? ' · <a href="' . esc($g['link']) . '" target="_blank" rel="noopener">Instagram’da aç</a>' : '') . (!empty($g['hata']) && $g['durum'] !== 'yayinda' ? '<br><small style="color:#b00">' . esc($g['hata']) . '</small>' : '')
+      . '<div style="display:flex;overflow-x:auto;margin:.6rem 0">' . $on . '</div>';
+    if ($degis) $h .= '<form method="post" action="/admin/instagram/gonderi" class="form"><input type="hidden" name="id" value="' . $id . '"><label>Açıklama<textarea name="aciklama" rows="4" maxlength="2200">' . esc($g['aciklama']) . '</textarea></label><label>Zaman<input type="datetime-local" name="zaman" value="' . $zt . '"></label>'
+      . '<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn" name="islem" value="kaydet">Kaydet</button><button class="btn" name="islem" value="simdi" onclick="return confirm(\'Şimdi Instagram’da paylaşılsın mı?\')">Şimdi paylaş</button><button class="btn" name="islem" value="sil" onclick="return confirm(\'Bu gönderi takvimden silinsin mi?\')">Sil</button></div></form>';
+    else $h .= '<p style="white-space:pre-line;color:#444;margin:0">' . esc(mb_substr((string)$g['aciklama'], 0, 300)) . '</p>';
+    $h .= '</li>';
+  }
+  return $h . '</ul>' . admin_ig_js();
+}
+function admin_ig_js(): string {
+  return <<<'JS'
+<script>
+(()=>{const f=document.querySelector('[data-ig-yukle]');if(!f)return;const tur=f.tur,kk=f.querySelector('[data-kapak-kutu]'),fk=f.querySelector('[data-feed-kutu]'),il=f.querySelector('[data-ilerleme]'),dosya=f.querySelector('[data-dosya]');
+const goster=()=>{kk.style.display=fk.style.display=tur.value==='reels'?'':'none';};tur.onchange=goster;goster();
+const P=4*1024*1024,rid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
+f.onsubmit=async e=>{if(f.dosyalar.value)return;e.preventDefault();const fs=[...dosya.files];if(!fs.length)return;const btn=f.querySelector('button[type=submit]');btn.disabled=true;
+const top=fs.reduce((a,x)=>a+x.size,0);let gitti=0;const liste=[];
+try{for(const x of fs){const yid=rid();for(let i=0,n=0;i<x.size||n===0;i+=P,n++){const r=await fetch('/admin/instagram/parca?y='+yid+'&n='+n,{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Ig':'1'},body:x.slice(i,i+P)});const j=await r.json().catch(()=>({hata:'Sunucu cevap vermedi.'}));if(!r.ok||j.hata)throw new Error(j.hata||'Yükleme hatası');gitti+=Math.min(P,x.size-i);il.textContent='Yükleniyor… %'+Math.round(gitti*100/Math.max(top,1));if(x.size===0)break;}liste.push({yid,ad:x.name});}
+f.dosyalar.value=JSON.stringify(liste);dosya.removeAttribute('required');dosya.value='';il.textContent='Takvime ekleniyor…';f.submit();}
+catch(err){il.textContent='⚠️ '+err.message;btn.disabled=false;}};})();
+</script>
+JS;
 }

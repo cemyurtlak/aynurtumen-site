@@ -509,10 +509,31 @@ Henüz ödeme yapmadı."));
   case $route === 'POST /admin/instagram/tara':
     if (!need_admin()) break;
     $_SESSION['ig_sonuc'] = ['yorum' => IgOto::tara(), 'dm' => IgOto::dmTara()]; redirect('/admin/instagram', 303); break;
+  case $route === 'POST /admin/instagram/parca':
+    if (!admin_ok()) { json_out(['hata' => 'Oturum kapandı, sayfayı yenileyip tekrar giriş yapın.'], 401); break; }
+    if (($_SERVER['HTTP_X_IG'] ?? '') !== '1') { json_out(['hata' => 'Geçersiz istek.'], 400); break; }
+    $e = IgYayin::parca((string)($_GET['y'] ?? ''), (int)($_GET['n'] ?? -1), (string)file_get_contents('php://input'));
+    $e ? json_out(['hata' => $e], 400) : json_out(['ok' => true]); break;
+  case $route === 'POST /admin/instagram/ekle':
+    if (!need_admin()) break;
+    $r = IgYayin::ekle((array)(json_decode((string)($_POST['dosyalar'] ?? ''), true) ?: []), $_FILES['kapak'] ?? null, $_POST);
+    $_SESSION['ig_yayin_not'] = !empty($r['ok']) ? '✅ Takvime eklendi. Zamanı gelince paylaşılacak.' : '⚠️ ' . $r['hata'];
+    redirect('/admin/instagram#takvim', 303); break;
+  case $route === 'POST /admin/instagram/gonderi':
+    if (!need_admin()) break;
+    $id = (string)($_POST['id'] ?? ''); $is = (string)($_POST['islem'] ?? '');
+    if ($is === 'sil') { IgYayin::sil($id); $_SESSION['ig_yayin_not'] = '✅ Silindi.'; }
+    else {
+      $e = IgYayin::guncelle($id, $_POST);
+      if ($e) $_SESSION['ig_yayin_not'] = '⚠️ ' . $e;
+      elseif ($is === 'simdi') { $s = IgYayin::tara($id)['sonuc'][$id] ?? 'kapalı'; $_SESSION['ig_yayin_not'] = ($s === 'yayinda' ? '✅ Paylaşıldı.' : ($s === 'işleniyor' ? '✅ Instagram videoyu işliyor; birkaç dakika içinde paylaşılacak.' : '⚠️ ' . $s)); }
+      else $_SESSION['ig_yayin_not'] = '✅ Kaydedildi.';
+    }
+    redirect('/admin/instagram#takvim', 303); break;
   case $route === 'GET /api/ig-tara':
     $k = env('IG_TARAMA_ANAHTARI');
     if (strlen($k) < 16 || !hash_equals($k, (string)($_GET['k'] ?? ''))) { http_response_code(403); echo 'yetki yok'; break; }
-    json_out(['yorum' => IgOto::tara(), 'dm' => IgOto::dmTara()]); break;
+    json_out(['yorum' => IgOto::tara(), 'dm' => IgOto::dmTara(), 'yayin' => IgYayin::tara()]); break;
   case $method === 'GET' && (bool)preg_match('#^/admin/sohbetler/([wk]_[a-f0-9]{16,40})$#', $path, $m):
     if (!need_admin()) break;
     $h = admin_sohbet($m[1]); $h === null ? html(admin_shell('<p>Sohbet bulunamadı.</p>', 'sohbetler'), 404) : html($h); break;

@@ -39,3 +39,7 @@ app/data/musait-giris-*.txt
 app/data/kitaplar/
 app/data/kitap-ilerleme.json
 app/data/kitap-hiz.json
+# Instagram paylaşım takvimi ve yüklenen videolar (yalnız sunucuda; Aşama 38)
+app/data/ig-plan.json
+app/data/ig-yukleme/
+ig-medya/

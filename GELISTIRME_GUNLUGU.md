@@ -4,6 +4,22 @@
 
 ---
 
+## Aşama 38 – Instagram otomatik paylaşım takvimi (video yükle, zamanı gelince paylaşılsın) (25.12.2026)
+**İstek:** Cem: Aynur Hanım’ın hesabına da otomatik video paylaşımı kurulsun; videoları Aynur Hanım kendisi hazırladığı için önceden yükleyebileceği bir sistem olsun.
+
+**Yapılanlar:**
+- Yeni `app/lib/igyayin.php` (`IgYayin`, alfalen.com’daki sistemin uyarlaması): panelden eklenen gönderileri zamanı gelince Instagram API ile paylaşır. Türler: Reels, tek fotoğraf, 2–10 fotoğraflık kaydırmalı gönderi, hikâye. Reels için isteğe bağlı kapak ve “yalnız Reels sekmesinde” seçeneği.
+- Panel `/admin/instagram` → “Paylaşım takvimi”: telefondan dosya seç, açıklama yaz, zaman seç (önerilen: takvimde boş olan ilk gün 20:00) → “Yükle ve takvime ekle”. Büyük videolar 4 MB’lık parçalarla yüklenir (PHP yükleme sınırına takılmaz, ilerleme yüzdesi görünür). Listede önizleme, durum (bekliyor / Instagram işliyor / paylaşıldı / paylaşılamadı / zamanı geçti), açıklama ve zaman düzenleme, “Şimdi paylaş”, “Sil”.
+- Denetimler: tür–dosya uyumu, açıklama ≤ 2.200 karakter, ≤ 30 etiket, yalnız JPG fotoğraf, video ≤ 300 MB.
+- Paylaşım `IgOto::tick` (ziyaretçi geldikçe) ve `cron.php` ile; video işlenirken sonraki taramada yayınlanır; 3 denemede olmazsa ve 20 saatten fazla gecikirse ekibe WhatsApp bildirimi; paylaşılınca bağlantısıyla bildirim. Paylaşımdan 3 gün sonra dosyalar sunucudan silinir, 2 günden eski yarım yüklemeler temizlenir.
+- `.gitignore`: `app/data/ig-plan.json`, `app/data/ig-yukleme/`, `ig-medya/`. `/api/ig-tara` paylaşım taramasını da yapar.
+
+**Değişen dosyalar:** app/lib/igyayin.php (yeni), app/views/admin.php, app/router.php, app/bootstrap.php, app/lib/igoto.php, app/cron.php, .gitignore, CLAUDE.md, GELISTIRME_GUNLUGU.md.
+
+**Test:** php -l temiz; yerel sunucuda (390 px) Reels (2,7 MB video + kapak) ve 2 fotoğraflı kaydırmalı gönderi yüklendi, hatalı tür (Reels’e fotoğraf) reddedildi, düzenle/sil çalıştı, silinince dosyalar da silindi. Instagram’a gerçek paylaşım hesap bağlanınca denenecek.
+
+---
+
 ## Aşama 37 – Instagram takipçi sayısı kendiliğinden güncelleniyor (25.12.2026)
 **İstek:** Cem: Aynur Hanım'ın takipçisi 213 bin oldu, sitede hâlâ 212 bin yazıyor; otomatik güncellensin.
 

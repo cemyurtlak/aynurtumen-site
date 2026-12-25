@@ -70,7 +70,7 @@ final class IgOto {
     $f = DATA_DIR . '/.ig-tick';
     if (is_file($f) && time() - (int)filemtime($f) < self::ARALIK_SN) return;
     @touch($f);
-    later(function () { self::tara(); if (self::dmOn()) self::dmTara(); });
+    later(function () { self::tara(); if (self::dmOn()) self::dmTara(); IgYayin::tara(); });
   }
 
   /* ---------- yorum → DM ---------- */
